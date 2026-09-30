@@ -1,0 +1,15 @@
+# Nodes of a 24 m, six-bay Pratt truss bridge, 4 m deep: coordinates (m), supports (pin at node 0, roller at node 6)
+# and loads (kN; 60 kN down at each interior bottom-chord node). Columns: node, x_m, y_m, fix_x, fix_y, Fx_kN, Fy_kN.
+node,x_m,y_m,fix_x,fix_y,Fx_kN,Fy_kN
+0,0.0,0.0,1,1,0.0,0.0
+1,4.0,0.0,0,0,0.0,-60.0
+2,8.0,0.0,0,0,0.0,-60.0
+3,12.0,0.0,0,0,0.0,-60.0
+4,16.0,0.0,0,0,0.0,-60.0
+5,20.0,0.0,0,0,0.0,-60.0
+6,24.0,0.0,0,1,0.0,0.0
+7,4.0,4.0,0,0,0.0,0.0
+8,8.0,4.0,0,0,0.0,0.0
+9,12.0,4.0,0,0,0.0,0.0
+10,16.0,4.0,0,0,0.0,0.0
+11,20.0,4.0,0,0,0.0,0.0

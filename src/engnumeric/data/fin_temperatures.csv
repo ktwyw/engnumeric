@@ -1,0 +1,16 @@
+# Steady temperatures along an aluminium pin fin (k = 200 W/(m K), D = 6 mm, L = 100 mm, convective tip) with the
+# base at 80 degC in air at 20 degC. Generated from the exact fin solution with h = 25 W/(m^2 K) and 0.15 K
+# thermocouple noise. Faults: thermocouple 5 logged in kelvin; thermocouple 8 disconnected (-999).
+# Columns: thermocouple, x_mm, T_C.
+thermocouple,x_mm,T_C
+1,0.0,79.88
+2,10.0,76.29
+3,20.0,72.69
+4,30.0,70.34
+5,40.0,340.96
+6,50.0,65.65
+7,60.0,64.01
+8,70.0,-999.0
+9,80.0,61.83
+10,90.0,61.26
+11,100.0,61.18

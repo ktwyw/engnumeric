@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use engnumeric in your work, please cite it as below."
+title: "engnumeric: numerical methods in engineering, in Python"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Yanwei
+    email: wangyanwei@gmail.com
+    orcid: "https://orcid.org/0000-0002-8488-9833"
+    website: "https://github.com/ktwyw"
+version: 0.1.0
+date-released: "2026-09-30"
+license: MIT
+repository-code: "https://github.com/ktwyw/engnumeric"
+keywords:
+  - numerical methods
+  - numerical analysis
+  - scientific computing
+  - linear algebra
+  - differential equations
+  - finite elements
+  - optimisation
+  - engineering education
+abstract: >-
+  From-scratch, validated implementations of the algorithms of numerical analysis for engineers - floating point
+  and error analysis, roots and nonlinear systems, direct and iterative linear algebra with multigrid,
+  eigenvalues and the SVD, approximation, the FFT, differentiation and quadrature, optimisation, ODEs, PDEs and
+  finite elements - depending on NumPy only and checked against SciPy, closed forms and convergence theory, with
+  an 18-notebook course and worked solutions.
