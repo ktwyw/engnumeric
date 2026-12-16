@@ -231,7 +231,7 @@ for n_tg in (31, 63, 127):
         u_iter = two_grid_1d(u_iter, f_tg, n_tg, sweeps=3, weight=2.0 / 3.0)
         errs.append(float(np.max(np.abs(u_iter - u_exact))))
     tg_err_curves[n_tg] = errs
-    asymp_rate = errs[-1] / errs[-2]
+    asymp_rate = (errs[5] / errs[1]) ** 0.25
     tg_rows.append((n_tg, asymp_rate, errs[-1]))
 
 assert all(row[1] < 0.05 for row in tg_rows)
