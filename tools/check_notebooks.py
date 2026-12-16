@@ -116,13 +116,14 @@ def check_markdown_files() -> int:
         path = ROOT / rel
         text = path.read_text(encoding="utf-8")
         check_markdown_hygiene(text, rel)
-        for m in re.finditer(r"\]\(([^)#]+)(?:#[^)]*)?\)", text):
+        cleaned = strip_code_fences_and_spans(text)
+        for m in re.finditer(r"\]\(([^)#]+)(?:#[^)]*)?\)", cleaned):
             target = m.group(1).strip()
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
-            if not (path.parent / target).resolve().exists():
+            if set(target) == {"."} and len(target) >= 3 or not (path.parent / target).resolve().exists():
                 raise AssertionError(f"Broken relative Markdown link {target!r} in {rel}")
-        for m in re.finditer(r'<img\s+[^>]*src="([^"]+)"', text):
+        for m in re.finditer(r'<img\s+[^>]*src="([^"]+)"', cleaned):
             target = m.group(1).strip()
             if not target.startswith(("http://", "https://")) and not (path.parent / target).resolve().exists():
                 raise AssertionError(f"Broken HTML <img src={target!r}> in {rel}")
