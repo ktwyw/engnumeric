@@ -160,9 +160,12 @@ def heat_periodic(u0, L: float, kappa: float, t: float) -> np.ndarray:
 def chebyshev_coefficients_fft(f, n: int) -> np.ndarray:
     """Coefficients of the degree-n Chebyshev interpolant at the n + 1 Chebyshev extrema, by an FFT of the
     even extension of f(cos theta) - the discrete cosine transform behind Clenshaw-Curtis quadrature."""
+    if n < 1:
+        raise ValueError("n must be at least 1.")
     x = np.cos(np.pi * np.arange(n + 1) / n)
     v = np.asarray(f(x), float)
-    V = fft(np.r_[v, v[-2:0:-1]]).real / n
+    ext = np.r_[v, v[-2:0:-1]] if n > 1 else v
+    V = fft(ext).real / n
     c = V[: n + 1].copy()
     c[0] /= 2
     c[n] /= 2

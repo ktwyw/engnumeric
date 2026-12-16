@@ -32,13 +32,17 @@ def _bracket_check(fa, fb):
 def bisection(f, a: float, b: float, tol: float = 1e-12, maxiter: int = 200) -> Result:
     """Halve the bracket until its width is below tol. Linear convergence with ratio 1/2, guaranteed."""
     fa, fb = f(a), f(b)
+    if fa == 0:
+        return Result(float(a), True, 0, [float(a)])
+    if fb == 0:
+        return Result(float(b), True, 0, [float(b)])
     _bracket_check(fa, fb)
     hist = []
     for k in range(1, maxiter + 1):
         m = a + (b - a) / 2
         fm = f(m)
         hist.append(m)
-        if fm == 0 or (b - a) / 2 < tol:
+        if fm == 0 or abs(b - a) / 2 < tol:
             return Result(m, True, k, hist)
         if fa * fm < 0:
             b, fb = m, fm
@@ -52,6 +56,10 @@ def regula_falsi(f, a: float, b: float, tol: float = 1e-12, maxiter: int = 500, 
     linearly and slowly; the Illinois modification halves the stale end's function value, restoring superlinear
     convergence (order about 1.44)."""
     fa, fb = f(a), f(b)
+    if fa == 0:
+        return Result(float(a), True, 0, [float(a)])
+    if fb == 0:
+        return Result(float(b), True, 0, [float(b)])
     _bracket_check(fa, fb)
     hist, side = [], 0
     c = a
@@ -78,6 +86,10 @@ def brent(f, a: float, b: float, tol: float = 1e-14, maxiter: int = 200) -> Resu
     """Brent-Dekker: inverse quadratic interpolation or secant steps when they behave, bisection otherwise.
     Guaranteed like bisection, superlinear like the open methods."""
     fa, fb = f(a), f(b)
+    if fa == 0:
+        return Result(float(a), True, 0, [float(a)])
+    if fb == 0:
+        return Result(float(b), True, 0, [float(b)])
     _bracket_check(fa, fb)
     if abs(fa) < abs(fb):
         a, b, fa, fb = b, a, fb, fa
@@ -158,7 +170,12 @@ def halley(f, df, d2f, x0: float, tol: float = 1e-13, maxiter: int = 100) -> Res
     hist = [x]
     for k in range(1, maxiter + 1):
         fx, d1, d2 = f(x), df(x), d2f(x)
-        x_new = x - 2 * fx * d1 / (2 * d1 * d1 - fx * d2)
+        denom = 2 * d1 * d1 - fx * d2
+        if denom == 0:
+            return Result(x, fx == 0, k, hist, message="zero denominator")
+        x_new = x - 2 * fx * d1 / denom
+        if not np.isfinite(x_new) or abs(x_new) > 1e150:
+            return Result(x, False, k, hist, message="diverged")
         hist.append(x_new)
         if abs(x_new - x) <= tol * max(1.0, abs(x_new)):
             return Result(x_new, True, k, hist)
@@ -215,6 +232,8 @@ def muller(f, x0: complex, x1: complex, x2: complex, tol: float = 1e-13, maxiter
         b = a * h2 + d2
         disc = cmath.sqrt(b * b - 4 * f2 * a)
         den = b + disc if abs(b + disc) > abs(b - disc) else b - disc
+        if den == 0:
+            return Result(x2, abs(f2) == 0, k, hist, message="zero denominator")
         dx = -2 * f2 / den
         x3 = x2 + dx
         hist.append(x3)
@@ -275,6 +294,8 @@ def polynomial_roots(coeffs, method: str = "laguerre", polish: bool = True, tol:
     the original polynomial (deflation accumulates error). 'durand-kerner': simultaneous iteration on all roots.
     Roots whose imaginary part is below 1e3 eps times their size are returned as real."""
     c = np.trim_zeros(np.asarray(coeffs, complex), "f")
+    if len(c) <= 1:
+        return np.array([], dtype=complex)
     c = c / c[0]
     n = len(c) - 1
     if method == "durand-kerner":

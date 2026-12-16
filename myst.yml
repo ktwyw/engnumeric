@@ -1,0 +1,97 @@
+# Jupyter Book 2 (mystmd) configuration
+version: 1
+project:
+  title: "Numerical Methods in Engineering from Scratch in Python"
+  description: "IEEE 754 floating-point arithmetic, roots and nonlinear systems, LU/Cholesky/QR direct solvers, Krylov and geometric multigrid iterations, shifted QR eigenvalues and Jacobi SVD, barycentric/Chebyshev/spline/Remez approximation, radix-2 and Bluestein FFTs, Fornberg/complex-step/automatic differentiation, Golub-Welsch and tanh-sinh quadrature, BFGS/SQP/augmented-Lagrangian/interior-point optimization, Dormand-Prince/BDF/Radau/symplectic ODEs, Chebyshev spectral BVPs, flux-limited finite-volume PDEs, and finite elements — learned by computing in 36 executed Jupyter notebooks backed by a pure-NumPy library."
+  authors:
+    - name: Yanwei Wang
+      email: wangyanwei@gmail.com
+      orcid: 0000-0002-8488-9833
+      url: https://research.nu.edu.kz/en/persons/yanwei-wang/
+      affiliations:
+        - School of Engineering, Nazarbayev University, Astana, Kazakhstan
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  github: https://github.com/ktwyw/engnumeric
+  keywords:
+    - numerical methods
+    - numerical analysis
+    - scientific computing
+    - linear algebra
+    - geometric multigrid
+    - spectral methods
+    - finite element method
+    - stiff differential equations
+    - numerical optimization
+    - learning by computing
+  exclude:
+    - README.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
+    - DATA_LICENSE.md
+    - notebooks/README.md
+    - solutions/README.md
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - title: "Part I — Floating-Point Arithmetic, Roots & Nonlinear Systems"
+      children:
+        - file: notebooks/00_python_for_numerical_computing.ipynb
+        - file: notebooks/01_floating_point_and_error_analysis.ipynb
+        - file: notebooks/02_roots_of_equations.ipynb
+        - file: notebooks/03_nonlinear_systems.ipynb
+    - title: "Part II — Direct, Iterative & Spectral Linear Algebra"
+      children:
+        - file: notebooks/04_linear_systems_direct_methods.ipynb
+        - file: notebooks/05_iterative_methods_and_multigrid.ipynb
+        - file: notebooks/06_eigenvalues_and_the_svd.ipynb
+    - title: "Part III — Approximation, Data Fitting & Fast Fourier Transforms"
+      children:
+        - file: notebooks/07_interpolation_and_approximation.ipynb
+        - file: notebooks/08_least_squares_and_data_fitting.ipynb
+        - file: notebooks/09_fourier_analysis_and_the_fft.ipynb
+    - title: "Part IV — Numerical Calculus, Automatic Differentiation & Optimization"
+      children:
+        - file: notebooks/10_numerical_differentiation_and_integration.ipynb
+        - file: notebooks/11_optimisation.ipynb
+    - title: "Part V — Initial-Value, Stiff & Boundary-Value Differential Equations"
+      children:
+        - file: notebooks/12_initial_value_problems.ipynb
+        - file: notebooks/13_stiffness_and_stability.ipynb
+        - file: notebooks/14_boundary_value_problems_and_spectral_methods.ipynb
+    - title: "Part VI — Partial Differential Equations, Finite Elements & Capstone"
+      children:
+        - file: notebooks/15_parabolic_and_hyperbolic_pdes.ipynb
+        - file: notebooks/16_elliptic_pdes_and_finite_elements.ipynb
+        - file: notebooks/17_project_designing_a_cooling_fin.ipynb
+    - title: "Worked Solutions"
+      children:
+        - file: solutions/00_solutions.ipynb
+        - file: solutions/01_solutions.ipynb
+        - file: solutions/02_solutions.ipynb
+        - file: solutions/03_solutions.ipynb
+        - file: solutions/04_solutions.ipynb
+        - file: solutions/05_solutions.ipynb
+        - file: solutions/06_solutions.ipynb
+        - file: solutions/07_solutions.ipynb
+        - file: solutions/08_solutions.ipynb
+        - file: solutions/09_solutions.ipynb
+        - file: solutions/10_solutions.ipynb
+        - file: solutions/11_solutions.ipynb
+        - file: solutions/12_solutions.ipynb
+        - file: solutions/13_solutions.ipynb
+        - file: solutions/14_solutions.ipynb
+        - file: solutions/15_solutions.ipynb
+        - file: solutions/16_solutions.ipynb
+        - file: solutions/17_solutions.ipynb
+    - title: "Reference & Verification"
+      children:
+        - file: docs/notation.md
+        - file: docs/THEORY.md
+        - file: docs/VALIDATION.md
+        - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: "Numerical Methods in Python"

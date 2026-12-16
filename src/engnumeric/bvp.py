@@ -58,14 +58,17 @@ def nonlinear_fd(
     x = np.linspace(a, b, n + 1)
     h = (b - a) / n
     y = np.linspace(ya, yb, n + 1) if y0 is None else np.array(y0, float)
+    y[0], y[-1] = float(ya), float(yb)
     hist = []
+    eps_fd = np.cbrt(np.finfo(float).eps)
     for k in range(1, maxiter + 1):
         yi = y[1:-1]
         yp = (y[2:] - y[:-2]) / (2 * h)
         F = (y[2:] - 2 * yi + y[:-2]) / h**2 - f(x[1:-1], yi, yp)
-        e = 1e-7
-        fy = (f(x[1:-1], yi + e, yp) - f(x[1:-1], yi - e, yp)) / (2 * e)
-        fyp = (f(x[1:-1], yi, yp + e) - f(x[1:-1], yi, yp - e)) / (2 * e)
+        ey = eps_fd * np.maximum(1.0, np.abs(yi))
+        eyp = eps_fd * np.maximum(1.0, np.abs(yp))
+        fy = (f(x[1:-1], yi + ey, yp) - f(x[1:-1], yi - ey, yp)) / (2 * ey)
+        fyp = (f(x[1:-1], yi, yp + eyp) - f(x[1:-1], yi, yp - eyp)) / (2 * eyp)
         lower = 1 / h**2 + fyp / (2 * h)
         diag = -2 / h**2 - fy
         upper = 1 / h**2 - fyp / (2 * h)

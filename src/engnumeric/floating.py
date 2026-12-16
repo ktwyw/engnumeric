@@ -74,11 +74,15 @@ def ulp(x: float) -> float:
 
 
 def ulp_distance(a: float, b: float) -> int:
-    """Number of representable doubles between a and b (same sign), a scale-free measure of closeness."""
+    """Number of representable doubles between a and b, a scale-free measure of closeness."""
 
     def key(v):
-        i = struct.unpack(">q", struct.pack(">d", float(v)))[0]
-        return i if i >= 0 else -(i & 0x7FFFFFFFFFFFFFFF)
+        fv = float(v)
+        if fv == 0.0:
+            return 0
+        u = struct.unpack(">Q", struct.pack(">d", fv))[0]
+        mag = int(u & 0x7FFFFFFFFFFFFFFF)
+        return -mag if (u >> 63) else mag
 
     return abs(key(a) - key(b))
 
@@ -142,6 +146,11 @@ def quadratic_roots_naive(a: float, b: float, c: float) -> tuple:
 
 def quadratic_roots_stable(a: float, b: float, c: float) -> tuple:
     """Real roots without cancellation: q = -(b + sign(b) sqrt(b^2 - 4ac))/2, x1 = q/a, x2 = c/q."""
+    if a == 0:
+        if b == 0:
+            raise ValueError("Degenerate equation with a = 0 and b = 0.")
+        r = -c / b
+        return (r, r)
     disc = b * b - 4 * a * c
     if disc < 0:
         raise ValueError("Complex roots.")
@@ -182,13 +191,16 @@ def sample_variance_welford(values) -> float:
         d = x - mean
         mean += d / n
         m2 += d * (x - mean)
+    if n < 2:
+        raise ValueError("Sample variance requires at least two observations.")
     return m2 / (n - 1)
 
 
 # ------------------------------------------------------------------ errors and conditioning
 def relative_error(approx, exact) -> float:
     """|approx - exact| / |exact| (absolute error when exact is zero)."""
-    return float(abs(approx - exact) / abs(exact))
+    denom = abs(exact)
+    return float(abs(approx) if denom == 0 else abs(approx - exact) / denom)
 
 
 def significant_digits(approx, exact) -> float:
@@ -200,12 +212,15 @@ def significant_digits(approx, exact) -> float:
 def condition_number(f, x: float, h: float | None = None, df=None) -> float:
     """Relative condition number of evaluating f at x: |x f'(x) / f(x)| (derivative by central differences if
     not supplied)."""
+    fx = f(x)
+    if fx == 0:
+        return math.inf
     if df is None:
         h = h or 1e-6 * max(abs(x), 1.0)
         d = (f(x + h) - f(x - h)) / (2 * h)
     else:
         d = df(x)
-    return abs(x * d / f(x))
+    return abs(x * d / fx)
 
 
 def backward_error_root(p_coeffs, root: complex) -> float:

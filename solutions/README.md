@@ -1,13 +1,24 @@
-# Worked solutions
+# Worked Solutions (`solutions/`)
 
-One executed notebook per course notebook, with a worked solution to every exercise (54 in all): code that
-computes the answer, followed by an explanation of what the result means - and, where the result was not what
-one might expect (a method that fails, an effect that turns out small, a parameter that cannot be identified),
-why.
+Eighteen executed self-study solution tutorials covering all 54 graded `[Verify]`, `[Diagnose]`, and `[Extend]` exercises from [`../notebooks/`](../notebooks/), built deterministically from percent-format sources in [`../solution_lessons/`](../solution_lessons/) via `python tools/build_notebooks.py`.
 
-The solutions are generated from `build_solutions.py`, which takes the exercise texts from the course builder
-(so they never drift apart): `python solutions/build_solutions.py` rebuilds and executes them all; pass notebook
-numbers to rebuild only some.
-
-**For instructors:** if you use the exercises for assessed work, keep the solutions in a private repository
-and remove the `solutions` glob from `.github/workflows/tests.yml`.
+| Ch | Solution Tutorial | Chapter Paired | Google Colab |
+|:-:|---|---|:-:|
+| 00 | [`00_solutions.ipynb`](00_solutions.ipynb) | [Ch 00 · Python for Numerical Computing](../notebooks/00_python_for_numerical_computing.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/00_solutions.ipynb) |
+| 01 | [`01_solutions.ipynb`](01_solutions.ipynb) | [Ch 01 · Floating-Point & Error Analysis](../notebooks/01_floating_point_and_error_analysis.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/01_solutions.ipynb) |
+| 02 | [`02_solutions.ipynb`](02_solutions.ipynb) | [Ch 02 · Roots of Equations](../notebooks/02_roots_of_equations.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/02_solutions.ipynb) |
+| 03 | [`03_solutions.ipynb`](03_solutions.ipynb) | [Ch 03 · Nonlinear Systems](../notebooks/03_nonlinear_systems.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/03_solutions.ipynb) |
+| 04 | [`04_solutions.ipynb`](04_solutions.ipynb) | [Ch 04 · Linear Systems: Direct Methods](../notebooks/04_linear_systems_direct_methods.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/04_solutions.ipynb) |
+| 05 | [`05_solutions.ipynb`](05_solutions.ipynb) | [Ch 05 · Iterative Methods & Multigrid](../notebooks/05_iterative_methods_and_multigrid.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/05_solutions.ipynb) |
+| 06 | [`06_solutions.ipynb`](06_solutions.ipynb) | [Ch 06 · Eigenvalues & the SVD](../notebooks/06_eigenvalues_and_the_svd.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/06_eigenvalues_and_the_svd.ipynb) |
+| 07 | [`07_solutions.ipynb`](07_solutions.ipynb) | [Ch 07 · Interpolation & Approximation](../notebooks/07_interpolation_and_approximation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/07_interpolation_and_approximation.ipynb) |
+| 08 | [`08_solutions.ipynb`](08_solutions.ipynb) | [Ch 08 · Least Squares & Data Fitting](../notebooks/08_least_squares_and_data_fitting.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/08_solutions.ipynb) |
+| 09 | [`09_solutions.ipynb`](09_solutions.ipynb) | [Ch 09 · Fourier Analysis & the FFT](../notebooks/09_fourier_analysis_and_the_fft.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/09_solutions.ipynb) |
+| 10 | [`10_solutions.ipynb`](10_solutions.ipynb) | [Ch 10 · Numerical Differentiation & Integration](../notebooks/10_numerical_differentiation_and_integration.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/10_solutions.ipynb) |
+| 11 | [`11_solutions.ipynb`](11_solutions.ipynb) | [Ch 11 · Numerical Optimisation](../notebooks/11_optimisation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/11_solutions.ipynb) |
+| 12 | [`12_solutions.ipynb`](12_solutions.ipynb) | [Ch 12 · Initial-Value Problems](../notebooks/12_initial_value_problems.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/12_solutions.ipynb) |
+| 13 | [`13_solutions.ipynb`](13_solutions.ipynb) | [Ch 13 · Stiffness & Stability](../notebooks/13_stiffness_and_stability.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/13_solutions.ipynb) |
+| 14 | [`14_solutions.ipynb`](14_solutions.ipynb) | [Ch 14 · Boundary-Value Problems & Spectral Methods](../notebooks/14_boundary_value_problems_and_spectral_methods.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/14_boundary_value_problems_and_spectral_methods.ipynb) |
+| 15 | [`15_solutions.ipynb`](15_solutions.ipynb) | [Ch 15 · Parabolic & Hyperbolic PDEs](../notebooks/15_parabolic_and_hyperbolic_pdes.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/15_solutions.ipynb) |
+| 16 | [`16_solutions.ipynb`](16_solutions.ipynb) | [Ch 16 · Elliptic PDEs & Finite Elements](../notebooks/16_elliptic_pdes_and_finite_elements.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/16_solutions.ipynb) |
+| 17 | [`17_solutions.ipynb`](17_solutions.ipynb) | [Ch 17 · Capstone: Designing a Cooling Fin](../notebooks/17_project_designing_a_cooling_fin.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ktwyw/engnumeric/blob/main/solutions/17_solutions.ipynb) |

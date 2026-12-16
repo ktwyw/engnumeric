@@ -84,12 +84,13 @@ def golden_section(f, a: float, b: float, tol: float = 1e-10) -> Result:
 def brent_minimize(f, a: float, b: float, tol: float = 1e-10, maxiter: int = 500) -> Result:
     """Brent's method: parabolic interpolation through three points when it behaves, golden section otherwise."""
     cgold = 0.3819660112501051
+    zeps = np.finfo(float).eps * 1e-3
     x = w = v = a + cgold * (b - a)
     fx = fw = fv = f(x)
     d = e = 0.0
     for k in range(1, maxiter + 1):
         m = 0.5 * (a + b)
-        tol1 = tol * abs(x) + 1e-12
+        tol1 = tol * abs(x) + max(zeps, 1e-12 * max(abs(b - a), 1.0))
         if abs(x - m) <= 2 * tol1 - 0.5 * (b - a):
             return Result(x, True, k)
         parabolic = False
@@ -327,9 +328,11 @@ def bfgs(f, x0, grad=None, tol: float = 1e-8, maxiter: int = 2000) -> Result:
         g_new = grad(x)
         y = g_new - g
         sy = s @ y
-        if k == 1 and sy > 0:
+        sn = float(np.linalg.norm(s))
+        yn = float(np.linalg.norm(y))
+        if k == 1 and sy > 0 and yn > 0:
             H = (sy / (y @ y)) * np.eye(n)  # scale the initial matrix (Nocedal & Wright eq. 6.20)
-        if sy > 1e-12:
+        if sy > 1e-14 * sn * yn and sy > 0:
             rho = 1.0 / sy
             V = np.eye(n) - rho * np.outer(s, y)
             H = V @ H @ V.T + rho * np.outer(s, s)
@@ -374,7 +377,10 @@ def lbfgs(f, x0, grad, m: int = 7, tol: float = 1e-8, maxiter: int = 5000) -> Re
             return Result(x, False, k, hist, gn, message="stalled: no further decrease")
         g_new = grad(x)
         y = g_new - g
-        if s @ y > 1e-12:
+        sy = float(s @ y)
+        sn = float(np.linalg.norm(s))
+        yn = float(np.linalg.norm(y))
+        if sy > 1e-14 * sn * yn and sy > 0:
             S.append(s)
             Y.append(y)
             if len(S) > m:
@@ -443,7 +449,9 @@ def levenberg_marquardt(residual, x0, jac, lam: float = 1e-3, tol: float = 1e-12
     for k in range(1, maxiter + 1):
         J = jac(x)
         A, g = J.T @ J, J.T @ r
-        p = solve(A + lam * np.diag(np.diag(A) + 1e-12), -g)
+        diag_A = np.diag(A)
+        scale_floor = 1e-12 * max(float(np.max(diag_A)), 1e-30)
+        p = solve(A + lam * np.diag(diag_A + scale_floor), -g)
         r_new = residual(x + p)
         c_new = r_new @ r_new
         if c_new < cost:

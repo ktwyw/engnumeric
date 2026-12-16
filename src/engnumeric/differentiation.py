@@ -129,7 +129,9 @@ class Dual:
     def __pow__(self, p):
         if isinstance(p, Dual):
             return exp(p * log(self))
-        return Dual(self.val**p, p * self.val ** (p - 1) * self.der)
+        if p == 0:
+            return Dual(1.0, 0.0)
+        return Dual(self.val**p, p * (self.val ** (p - 1)) * self.der)
 
     def __rpow__(self, base):
         return exp(self * math.log(base))
@@ -183,7 +185,12 @@ class Var:
     def __pow__(self, p):
         if isinstance(p, Var):
             return exp(p * log(self))
-        return Var(self.val**p, ((self, p * self.val ** (p - 1)),))
+        if p == 0:
+            return Var(1.0, ((self, 0.0),))
+        return Var(self.val**p, ((self, p * (self.val ** (p - 1))),))
+
+    def __rpow__(self, base):
+        return exp(self * math.log(base))
 
     def backward(self):
         order, seen = [], set()
@@ -197,6 +204,8 @@ class Var:
             order.append(v)
 
         visit(self)
+        for v in order:
+            v.grad = 0.0
         self.grad = 1.0
         for v in reversed(order):
             for parent, local in v.parents:

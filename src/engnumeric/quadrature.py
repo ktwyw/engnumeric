@@ -187,6 +187,10 @@ def adaptive_simpson(f, a: float, b: float, tol: float = 1e-10, max_depth: int =
 def clenshaw_curtis(f, a: float, b: float, n: int = 32) -> float:
     """Clenshaw-Curtis on n + 1 Chebyshev extrema: as accurate as Gauss for most smooth functions, with nested
     nodes. Weights from the explicit cosine formula (Trefethen, Spectral Methods in MATLAB)."""
+    if n < 1:
+        raise ValueError("n must be at least 1.")
+    if n == 1:
+        return 0.5 * (b - a) * float(np.sum(np.asarray(f(np.array([a, b], float)), float)))
     theta = np.pi * np.arange(n + 1) / n
     x = np.cos(theta)
     w = np.zeros(n + 1)
@@ -277,6 +281,8 @@ def van_der_corput(n: int, base: int = 2, start: int = 1) -> np.ndarray:
 
 def halton(n: int, dim: int, start: int = 1) -> np.ndarray:
     """First n points of the Halton sequence in [0, 1)^dim (one prime base per coordinate)."""
+    if dim < 1 or dim > len(_PRIMES):
+        raise ValueError(f"dim must be between 1 and {len(_PRIMES)}.")
     return np.column_stack([van_der_corput(n, _PRIMES[d], start) for d in range(dim)])
 
 

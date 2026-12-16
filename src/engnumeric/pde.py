@@ -95,10 +95,14 @@ LIMITERS = {
 
 
 def advect(u0, a: float, dx: float, dt: float, nt: int, scheme: str = "upwind") -> np.ndarray:
-    """u_t + a u_x = 0 with periodic boundaries (a > 0). 'upwind', 'lax-friedrichs', 'lax-wendroff' or a
-    flux-limited finite-volume scheme ('minmod', 'superbee', 'van-leer', 'mc'): the limiter blends upwind (no
+    """u_t + a u_x = 0 with periodic boundaries (any signed wave speed a). 'upwind', 'lax-friedrichs', 'lax-wendroff'
+    or a flux-limited finite-volume scheme ('minmod', 'superbee', 'van-leer', 'mc'): the limiter blends upwind (no
     oscillations, first order) with Lax-Wendroff (second order) according to the local smoothness, giving a TVD
     scheme that is second order in smooth regions and oscillation-free at discontinuities."""
+    if a == 0.0:
+        if scheme != "lax-friedrichs" and scheme not in LIMITERS:
+            raise ValueError(scheme)
+        return np.asarray(u0, float).copy()
     if a < 0:
         return advect(np.asarray(u0)[::-1], -a, dx, dt, nt, scheme)[::-1]
     nu = a * dt / dx

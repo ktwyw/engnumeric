@@ -95,23 +95,31 @@ def rayleigh_quotient_iteration(A, x0, tol: float = 1e-14, maxiter: int = 50) ->
 
 
 def hessenberg(A) -> tuple:
-    """A = Q H Q^T with H upper Hessenberg (zero below the first subdiagonal), by Householder reflections.
+    """A = Q H Q^* with H upper Hessenberg (zero below the first subdiagonal), by Householder reflections.
     Similarity preserves eigenvalues; a QR step on H costs O(n^2) instead of O(n^3)."""
-    H = np.array(A, float)
+    is_cplx = np.iscomplexobj(A)
+    H = np.array(A, complex if is_cplx else float)
     n = H.shape[0]
-    Q = np.eye(n)
+    Q = np.eye(n, dtype=H.dtype)
     for k in range(n - 2):
         x = H[k + 1 :, k]
-        alpha = -np.copysign(np.linalg.norm(x), x[0]) if x[0] != 0 else -np.linalg.norm(x)
+        nx = np.linalg.norm(x)
+        if nx == 0:
+            continue
+        if is_cplx:
+            phase = x[0] / abs(x[0]) if abs(x[0]) != 0 else 1.0 + 0j
+            alpha = -phase * nx
+        else:
+            alpha = -np.copysign(nx, x[0]) if x[0] != 0 else -nx
         v = x.copy()
         v[0] -= alpha
         nv = np.linalg.norm(v)
         if nv == 0:
             continue
         v /= nv
-        H[k + 1 :, :] -= 2 * np.outer(v, v @ H[k + 1 :, :])
-        H[:, k + 1 :] -= 2 * np.outer(H[:, k + 1 :] @ v, v)
-        Q[:, k + 1 :] -= 2 * np.outer(Q[:, k + 1 :] @ v, v)
+        H[k + 1 :, :] -= 2 * np.outer(v, np.conj(v) @ H[k + 1 :, :])
+        H[:, k + 1 :] -= 2 * np.outer(H[:, k + 1 :] @ v, np.conj(v))
+        Q[:, k + 1 :] -= 2 * np.outer(Q[:, k + 1 :] @ v, np.conj(v))
     H[np.tril_indices(n, -2)] = 0.0
     return H, Q
 
@@ -142,11 +150,7 @@ def qr_algorithm(A, shift: str = "wilkinson", tol: float | None = None, maxiter:
     block nearer its last entry (quadratic, in practice cubic for symmetric, convergence); shift='none' is the
     plain QR algorithm (linear convergence with ratios |lambda_{i+1}/lambda_i|). Complex arithmetic lets a real
     matrix's complex-conjugate pairs converge."""
-    H, _ = (
-        hessenberg(np.real_if_close(np.asarray(A)).astype(float))
-        if not np.iscomplexobj(A)
-        else (np.array(A, complex), None)
-    )
+    H, _ = hessenberg(np.real_if_close(np.asarray(A)).astype(float) if not np.iscomplexobj(A) else np.array(A, complex))
     H = H.astype(complex)
     n = H.shape[0]
     tol = tol or np.finfo(float).eps
@@ -279,10 +283,11 @@ def pca(X, k: int | None = None) -> dict:
     U, s, Vt = svd(X - mu)
     var = s**2 / (len(X) - 1)
     k = k or len(s)
+    vsum = float(var.sum())
     return {
         "components": Vt[:k],
         "explained_variance": var[:k],
-        "explained_ratio": var[:k] / var.sum(),
+        "explained_ratio": var[:k] / vsum if vsum > 0 else np.zeros_like(var[:k]),
         "scores": U[:, :k] * s[:k],
         "mean": mu,
     }

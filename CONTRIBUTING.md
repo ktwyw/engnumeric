@@ -1,11 +1,24 @@
-# Contributing
+# Contributing to `engnumeric`
 
-Contributions to engnumeric are welcome - bug reports, new validation cases, notebooks, exercises and methods.
+Contributions that improve mathematical clarity, numerical stability, validation coverage, or pedagogical exposition are welcome via [GitHub Issues](https://github.com/ktwyw/engnumeric/issues) and Pull Requests.
 
-- **Bugs:** please open an issue with a minimal example (data, code, expected and actual result).
-- **New methods:** include a docstring stating the algorithm and its reference, unit tests, and at least one
-  validation check in `docs/validate.py` against an independent reference (an exact solution, a published
-  worked example, or an independent implementation).
-- **Notebooks** are generated from `notebooks/build_notebooks.py`; edit that file and run
-  `python notebooks/build_notebooks.py`, never the `.ipynb` files directly.
-- Run `pytest`, `python docs/validate.py` and `ruff check .` before submitting.
+## Architectural Principles
+
+1. **Pure-NumPy Core (`src/engnumeric/`)**:
+   - `pyproject.toml` declares `dependencies = ["numpy>=1.24"]`. Never import `scipy`, `matplotlib`, `cycler`, or `pandas` at top level in `src/engnumeric/` (except inside the lazy-loaded `src/engnumeric/plotting.py`).
+2. **Modular Notebook Sources (`lessons/` and `solution_lessons/`)**:
+   - Edit percent-format Python sources in `lessons/00_*.py .. 17_*.py` and `solution_lessons/00_solutions.py .. 17_solutions.py`, then rebuild and execute `.ipynb` files deterministically via `tools/build_notebooks.py` and `tools/check_notebooks.py --execute`. Never hand-edit `.ipynb` JSON directly.
+3. **Falsifiable Verification**:
+   - Every mathematical or algorithmic change must pass `pytest -q`, `python docs/validate.py --strict`, `python tools/build_notebooks.py --check`, `python tools/check_notebooks.py --execute`, `ruff check .`, and `jupyter-book build --html` (or `npx --yes mystmd build --html`).
+
+## Local Verification Commands
+
+```bash
+pip install -e ".[dev,book]"
+ruff check .
+pytest -q
+python docs/validate.py --strict
+python tools/build_notebooks.py --check
+python tools/check_notebooks.py --execute --jobs 4
+npx --yes mystmd build --html
+```

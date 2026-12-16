@@ -70,6 +70,10 @@ def barycentric(x, y, w=None):
 
 def chebyshev_points(n: int, kind: int = 2, a: float = -1.0, b: float = 1.0) -> np.ndarray:
     """n Chebyshev points on [a, b]: kind 2 = extrema (including the endpoints), kind 1 = roots of T_n."""
+    if n < 1:
+        raise ValueError("n must be at least 1.")
+    if n == 1:
+        return np.array([0.5 * (a + b)], dtype=float)
     k = np.arange(n)
     t = np.cos(np.pi * k / (n - 1)) if kind == 2 else np.cos(np.pi * (2 * k + 1) / (2 * n))
     return np.sort(0.5 * (a + b) + 0.5 * (b - a) * t)
@@ -141,6 +145,8 @@ class CubicSpline:
                 A[0, 0], A[0, 1], r[0] = 2 * h[0], h[0], 6 * (d[0] - slopes[0])
                 A[-1, -2], A[-1, -1], r[-1] = h[-1], 2 * h[-1], 6 * (slopes[1] - d[-1])
             elif bc == "not-a-knot":
+                if n < 4:
+                    raise ValueError("not-a-knot cubic spline requires at least 4 knots.")
                 A[0, 0], A[0, 1], A[0, 2] = h[1], -(h[0] + h[1]), h[0]
                 A[-1, -3], A[-1, -2], A[-1, -1] = h[-1], -(h[-2] + h[-1]), h[-2]
             elif bc == "periodic":

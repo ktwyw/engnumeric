@@ -226,9 +226,8 @@ def condest(A) -> float:
 def backward_error(A, x, b) -> float:
     """Normwise relative backward error ||b - A x|| / (||A|| ||x|| + ||b||) (Rigal-Gaches)."""
     r = np.asarray(b) - np.asarray(A) @ np.asarray(x)
-    return float(
-        np.linalg.norm(r, np.inf) / (np.linalg.norm(A, np.inf) * np.linalg.norm(x, np.inf) + np.linalg.norm(b, np.inf))
-    )
+    denom = float(np.linalg.norm(A, np.inf) * np.linalg.norm(x, np.inf) + np.linalg.norm(b, np.inf))
+    return float(np.linalg.norm(r, np.inf) / denom) if denom > 0 else float(np.linalg.norm(r, np.inf))
 
 
 def iterative_refinement(A, b, iterations: int = 3, extended: bool = True) -> dict:
@@ -276,9 +275,13 @@ def householder_qr(A) -> tuple:
     m, n = A.shape
     R = A.copy()
     Q = np.eye(m)
-    for k in range(min(m - 1, n)):
+    steps = min(m - 1, n) if m <= n else min(m, n)
+    for k in range(steps):
         x = R[k:, k]
-        alpha = -np.copysign(np.linalg.norm(x), x[0]) if x[0] != 0 else -np.linalg.norm(x)
+        nx = np.linalg.norm(x)
+        if nx == 0:
+            continue
+        alpha = -np.copysign(nx, x[0]) if x[0] != 0 else -nx
         v = x.copy()
         v[0] -= alpha
         nv = np.linalg.norm(v)

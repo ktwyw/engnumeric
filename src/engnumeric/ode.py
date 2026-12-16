@@ -120,7 +120,9 @@ def is_a_stable(tab: Tableau, samples: int = 2001) -> bool:
         return False
     y = np.linspace(-1e3, 1e3, samples)
     on_axis = np.max(np.abs(stability_function(tab, 1j * y))) <= 1 + 1e-12
-    poles = 1 / np.linalg.eigvals(tab.A)
+    eigs = np.linalg.eigvals(tab.A)
+    nonzero = np.abs(eigs) > 1e-15
+    poles = 1 / eigs[nonzero]
     return bool(on_axis and np.all(poles.real > 0))
 
 
@@ -144,7 +146,7 @@ def solve_fixed(f, t_span, y0, h: float, method: str = "rk4") -> dict:
     with Newton)."""
     tab = TABLEAUX[method] if isinstance(method, str) else method
     t0, t1 = t_span
-    n = int(round((t1 - t0) / h))
+    n = max(1, int(round((t1 - t0) / h)))
     h = (t1 - t0) / n
     y = np.array(y0, float)
     ts, ys = [t0], [y.copy()]
@@ -193,7 +195,7 @@ def implicit_rk(f, t_span, y0, h: float, method: str = "radau5", jac=None) -> di
     """Fixed-step integration with an implicit Runge-Kutta tableau ('radau5', 'gauss4', ...), each step by Newton."""
     tab = TABLEAUX[method]
     t0, t1 = t_span
-    n = int(round((t1 - t0) / h))
+    n = max(1, int(round((t1 - t0) / h)))
     h = (t1 - t0) / n
     y = np.array(y0, float)
     ts, ys = [t0], [y.copy()]
@@ -316,7 +318,7 @@ def _hermite(t0, y0, f0, t1, y1, f1):
 def adams_pc(f, t_span, y0, h: float) -> dict:
     """4th-order Adams-Bashforth predictor with Adams-Moulton corrector (PECE), started with RK4."""
     t0, t1 = t_span
-    n = int(round((t1 - t0) / h))
+    n = max(1, int(round((t1 - t0) / h)))
     h = (t1 - t0) / n
     ys = [np.array(y0, float)]
     ts = [t0]
@@ -350,7 +352,7 @@ def bdf(f, t_span, y0, h: float, order: int = 2, jac=None, tol: float = 1e-10) -
     history and cap the global order at 2). A-stable for orders 1 and 2, A(alpha)-stable up to 6: the workhorse
     for stiff problems."""
     t0, t1 = t_span
-    n = int(round((t1 - t0) / h))
+    n = max(1, int(round((t1 - t0) / h)))
     h = (t1 - t0) / n
     ys = [np.array(y0, float)]
     ts = [t0]
@@ -380,7 +382,7 @@ def bdf(f, t_span, y0, h: float, order: int = 2, jac=None, tol: float = 1e-10) -
 def trapezoidal(f, t_span, y0, h: float, jac=None) -> dict:
     """Implicit trapezoidal rule (Crank-Nicolson for ODEs): A-stable, second order, but not L-stable."""
     t0, t1 = t_span
-    n = int(round((t1 - t0) / h))
+    n = max(1, int(round((t1 - t0) / h)))
     h = (t1 - t0) / n
     ys, ts = [np.array(y0, float)], [t0]
     for k in range(n):

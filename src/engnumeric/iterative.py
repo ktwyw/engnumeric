@@ -133,6 +133,8 @@ def incomplete_cholesky(A) -> np.ndarray:
     L = np.tril(A).copy()
     pattern = L != 0
     for k in range(n):
+        if L[k, k] <= 0:
+            raise ValueError(f"IC(0) breakdown at pivot {k} ({L[k, k]:.3g} <= 0).")
         L[k, k] = np.sqrt(L[k, k])
         for i in range(k + 1, n):
             if pattern[i, k]:
@@ -225,14 +227,22 @@ def bicgstab(A, b, x0=None, tol: float = 1e-10, maxiter: int = 2000) -> Result:
         beta = (rho_new / rho) * (alpha / omega)
         p = r + beta * (p - omega * v)
         v = Av(p)
-        alpha = rho_new / (r_hat @ v)
+        denom_alpha = float(r_hat @ v)
+        if denom_alpha == 0.0:
+            return Result(x, False, k, residuals=res, message="breakdown")
+        alpha = rho_new / denom_alpha
         s = r - alpha * v
         if np.linalg.norm(s) / nb < tol:
             x += alpha * p
             res.append(float(np.linalg.norm(s) / nb))
             return Result(x, True, k, residuals=res)
         t = Av(s)
-        omega = (t @ s) / (t @ t)
+        tt = float(t @ t)
+        if tt == 0.0:
+            return Result(x, False, k, residuals=res, message="breakdown")
+        omega = (t @ s) / tt
+        if omega == 0.0:
+            return Result(x, False, k, residuals=res, message="breakdown")
         x += alpha * p + omega * s
         r = s - omega * t
         rho = rho_new
