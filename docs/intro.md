@@ -73,6 +73,10 @@ flowchart TD
 
 ## Four Guided Self-Study Pathways
 
+```{note}
+**First encounter with numerical methods?** `engnumeric` is written at an upper-undergraduate and first-year graduate level. If you prefer a gentler second-year entry point — one method per short lesson, plain `for` loops first, pocket-calculator walkthroughs, and side-by-side `SciPy` calls — start with the companion prequel [**Numerical Methods 101 in Python (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/).
+```
+
 Only first-year calculus, introductory matrix algebra, and basic Python syntax are assumed. Every chapter builds its core algorithm from scratch in 15 to 40 lines of transparent NumPy before calling `engnumeric`.
 
 1. **Pathway A — Undergraduate Engineering Numerical Methods Core (~14 hours)**:
@@ -138,7 +142,7 @@ The core `engnumeric` runtime depends on **NumPy only** (`dependencies = ["numpy
 
 ## Companion Open Textbooks
 
-- [**Computational Thinking (`engthink`)**](https://github.com/ktwyw/engthink), [**From Formulas to Programs (`from-formulas-to-programs`)**](https://github.com/ktwyw/from-formulas-to-programs), and [**SymPy for Engineers (`sympy-for-engineers`)**](https://github.com/ktwyw/sympy-for-engineers) — Problem decomposition, scientific Python foundations, and symbolic-to-numerical derivations.
+- [**Numerical Methods 101 (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/), [**Computational Thinking (`engthink`)**](https://github.com/ktwyw/engthink), [**From Formulas to Programs (`from-formulas-to-programs`)**](https://github.com/ktwyw/from-formulas-to-programs), and [**SymPy for Engineers (`sympy-for-engineers`)**](https://github.com/ktwyw/sympy-for-engineers) — Gentle second-year numerical methods prequel, problem decomposition, scientific Python foundations, and symbolic-to-numerical derivations.
 - [**Computational Fluid Dynamics (`engcfd`)**](https://github.com/ktwyw/engcfd) and [**Transport Phenomena (`engtransport`)**](https://github.com/ktwyw/engtransport) — Finite-volume flow solvers, convection-diffusion discretization, and heat and mass transfer.
 - [**Regression Analysis & Calibration (`engregress`)**](https://ktwyw.github.io/engregress/) and [**Experimental Error Analysis (`error-analysis`)**](https://ktwyw.github.io/error-analysis/) — Linear/nonlinear least squares, GUM uncertainty propagation, bootstrap, and Bayesian calibration.
 - [**Design of Experiments (`engdoe`)**](https://ktwyw.github.io/engdoe/), [**Bayesian Optimization (`engbayesopt`)**](https://ktwyw.github.io/engbayesopt/), and [**Stochastic Processes & Monte Carlo (`engstoch`)**](https://ktwyw.github.io/engstoch/) — Factorial/fractional designs, Gaussian-process surrogates, Markov chains, SDEs, and variance-reduced Monte Carlo.

@@ -31,6 +31,8 @@ Engineering computation turns physical conservation laws, constitutive equations
 
 > **Status:** version `1.2.0`. All 18 chapters and 18 worked-solution notebooks are complete, executed, and checked against 400 automated verification tests.
 
+> **New to numerical methods?** Start with the gentler second-year prequel [**`numerical-methods-101`**](https://github.com/ktwyw/numerical-methods-101) ([interactive book](https://ktwyw.github.io/numerical-methods-101/)): 15 short single-method lessons built with plain `for` loops, pocket-calculator tables, and side-by-side `SciPy` calls before stepping up to `engnumeric`.
+
 ## Why this book?
 
 - **No black boxes.** Every solver in `src/engnumeric/` — IEEE 754 bit decomposition, safeguarded Brent root-finding, Doolittle LU with complete pivoting and Hager–Higham condition estimation, Incomplete-Cholesky preconditioned CG, right-preconditioned GMRES and BiCGSTAB, geometric multigrid V-cycles and Full Multigrid, Wilkinson-shifted Hessenberg QR, QR-preconditioned Jacobi SVD, barycentric Chebyshev and Remez minimax approximation, Cooley–Tukey and Bluestein chirp-z FFTs, complex-step and forward/reverse automatic differentiation, Golub–Welsch and double-exponential tanh–sinh quadrature, BFGS/L-BFGS, SQP and Mehrotra interior-point LP, Dormand–Prince 5(4), `BDF1`–`BDF6`, adaptive L-stable Radau IIA, Sweby TVD flux limiters, and 1D/2D Galerkin finite elements — is written in readable NumPy, and every chapter first builds a 15–40 line minimal prototype before calling the library.
@@ -256,7 +258,7 @@ The chapters are self-contained and cite original algorithms where each method i
 
 ## Companion books
 
-- [`engthink`](https://github.com/ktwyw/engthink), [`from-formulas-to-programs`](https://github.com/ktwyw/from-formulas-to-programs), and [`sympy-for-engineers`](https://github.com/ktwyw/sympy-for-engineers) — Computational thinking, introductory scientific Python, and symbolic-to-numerical derivation workflows.
+- [`numerical-methods-101`](https://github.com/ktwyw/numerical-methods-101), [`engthink`](https://github.com/ktwyw/engthink), [`from-formulas-to-programs`](https://github.com/ktwyw/from-formulas-to-programs), and [`sympy-for-engineers`](https://github.com/ktwyw/sympy-for-engineers) — Gentle Year-2 numerical methods prequel (one method per short loop + `SciPy` notebook), computational thinking, introductory Python, and symbolic-to-numerical derivations.
 - [`engcfd`](https://github.com/ktwyw/engcfd) and [`engtransport`](https://github.com/ktwyw/engtransport) — Computational fluid dynamics, finite-volume transport solvers, and heat and mass transfer.
 - [`engregress`](https://github.com/ktwyw/engregress), [`error-analysis`](https://github.com/ktwyw/error-analysis), [`engdoe`](https://github.com/ktwyw/engdoe), [`engbayesopt`](https://github.com/ktwyw/engbayesopt), and [`engstoch`](https://github.com/ktwyw/engstoch) — Regression analysis, GUM uncertainty propagation, design of experiments, Bayesian optimization, and stochastic simulation.
 - [`engml-1-foundations`](https://github.com/ktwyw/engml-1-foundations), [`engml-2-applied`](https://github.com/ktwyw/engml-2-applied), and [`engml-3-frontier`](https://github.com/ktwyw/engml-3-frontier) — Machine learning and physics-informed modeling for engineers in three volumes.
