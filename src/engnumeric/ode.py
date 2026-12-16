@@ -2,8 +2,9 @@
 the 3/8 rule, Gauss-Legendre, Radau IIA) with their order conditions and stability functions; explicit
 fixed-step integration; the Dormand-Prince 5(4) pair with PI step-size control, dense output and event
 location; the Adams-Bashforth-Moulton predictor-corrector; stiff solvers (backward Euler, the trapezoidal rule,
-BDF of orders 1-4 and implicit Runge-Kutta, all with Newton iterations); stability regions and A-/L-stability;
-and symplectic integrators (symplectic Euler, Stormer-Verlet) for Hamiltonian systems.
+BDF of orders 1-6, fixed-step implicit Runge-Kutta, and adaptive 3-stage order-5 Radau IIA, all with Newton
+iterations); stability regions and A-/L-stability; and symplectic integrators (symplectic Euler, Stormer-Verlet)
+for Hamiltonian systems.
 
 >>> import numpy as np
 >>> from engnumeric import ode

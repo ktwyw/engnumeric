@@ -216,6 +216,8 @@ panel_label(axes[1], "(b)", "Formula vs data conditioning")
 show_figure(fig, "sol01_expm1_and_conditioning")
 
 # %% [markdown]
+# **Figure S1.1.** (a) Relative accuracy of $(e^x - 1)/x$ as $x \to 0$ comparing naive subtraction against Taylor/Padé reformulation. (b) Separation of intrinsic problem conditioning $\kappa_f(x)$ from unstable algorithmic intermediate subtractions.
+#
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Exercise 1:** Naive `(exp(x) - 1)/x` loses one digit per decade of $x$ (slope

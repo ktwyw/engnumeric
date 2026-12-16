@@ -294,8 +294,10 @@ def trust_region(
 
 
 def nonlinear_cg(f, x0, grad=None, variant: str = "PR+", tol: float = 1e-8, maxiter: int = 20000) -> Result:
-    """Nonlinear conjugate gradients, Fletcher-Reeves or Polak-Ribiere+ (beta clipped at zero, which restarts
-    automatically), with a strong Wolfe line search (c2 = 0.1)."""
+    """Nonlinear conjugate gradients, Fletcher-Reeves ('FR') or Polak-Ribiere+ ('PR+', beta clipped at zero, which
+    restarts automatically), with a strong Wolfe line search (c2 = 0.1)."""
+    if variant not in ("FR", "PR+", "PR"):
+        raise ValueError(f"Unknown nonlinear CG variant {variant!r} (expected 'FR', 'PR+', or 'PR').")
     grad = grad or (lambda z: grad_fd(f, z))
     x = np.array(x0, float)
     g = grad(x)
@@ -317,7 +319,12 @@ def nonlinear_cg(f, x0, grad=None, variant: str = "PR+", tol: float = 1e-8, maxi
             gn.append(float(np.linalg.norm(grad(x))))
             return Result(x, False, k, hist, gn, message="stalled: no further decrease")
         g_new = grad(x)
-        beta = (g_new @ g_new) / (g @ g) if variant == "FR" else max(0.0, g_new @ (g_new - g) / (g @ g))
+        if variant == "FR":
+            beta = (g_new @ g_new) / (g @ g)
+        elif variant == "PR":
+            beta = float(g_new @ (g_new - g) / (g @ g))
+        else:
+            beta = max(0.0, float(g_new @ (g_new - g) / (g @ g)))
         p = -g_new + beta * p
         g = g_new
         hist.append(x.copy())
@@ -449,14 +456,17 @@ def nelder_mead(f, x0, step: float = 0.5, tol: float = 1e-10, maxiter: int = 200
 
 
 # ------------------------------------------------------------------ nonlinear least squares
-def gauss_newton(residual, x0, jac, tol: float = 1e-12, maxiter: int = 100) -> Result:
-    """min 1/2 ||r(x)||^2 by solving the linearised least-squares problem J p = -r each step (by QR)."""
+def gauss_newton(residual, x0, jac=None, tol: float = 1e-12, maxiter: int = 100) -> Result:
+    """min 1/2 ||r(x)||^2 by solving the linearised least-squares problem J p = -r each step (by QR; finite-difference
+    Jacobian when `jac=None`)."""
     from .linalg import lstsq_qr
+    from .roots import jacobian_fd
 
+    jac_fn = jac if jac is not None else (lambda z: jacobian_fd(residual, z))
     x = np.array(x0, float)
     hist = [x.copy()]
     for k in range(1, maxiter + 1):
-        p = lstsq_qr(jac(x), -residual(x))["x"]
+        p = lstsq_qr(jac_fn(x), -residual(x))["x"]
         x = x + p
         hist.append(x.copy())
         if np.linalg.norm(p) <= tol * max(1.0, np.linalg.norm(x)):
@@ -464,15 +474,18 @@ def gauss_newton(residual, x0, jac, tol: float = 1e-12, maxiter: int = 100) -> R
     return Result(x, False, maxiter, hist, message="maximum iterations")
 
 
-def levenberg_marquardt(residual, x0, jac, lam: float = 1e-3, tol: float = 1e-12, maxiter: int = 500) -> Result:
+def levenberg_marquardt(residual, x0, jac=None, lam: float = 1e-3, tol: float = 1e-12, maxiter: int = 500) -> Result:
     """(J^T J + lambda diag(J^T J)) p = -J^T r with lambda decreased after a successful step and increased after
-    a failed one: Gauss-Newton near the solution, scaled steepest descent far from it."""
+    a failed one: Gauss-Newton near the solution, steepest descent far away (`jac=None` uses `jacobian_fd`)."""
+    from .roots import jacobian_fd
+
+    jac_fn = jac if jac is not None else (lambda z: jacobian_fd(residual, z))
     x = np.array(x0, float)
     r = residual(x)
     cost = r @ r
     hist = [x.copy()]
     for k in range(1, maxiter + 1):
-        J = jac(x)
+        J = jac_fn(x)
         A, g = J.T @ J, J.T @ r
         diag_A = np.diag(A)
         scale_floor = 1e-12 * max(float(np.max(diag_A)), 1e-30)
@@ -519,7 +532,9 @@ def penalty(f, x0, eq=(), ineq=(), mu0: float = 1.0, growth: float = 10.0, outer
     return {"x": x, "history": hist}
 
 
-def augmented_lagrangian(f, x0, eq=(), ineq=(), mu: float = 10.0, outer: int = 30, tol: float = 1e-9) -> dict:
+def augmented_lagrangian(
+    f, x0, eq=(), ineq=(), mu: float = 10.0, outer: int = 30, tol: float = 1e-9, grad=None
+) -> dict:
     """Augmented Lagrangian (method of multipliers, with the Powell-Hestenes-Rockafellar treatment of
     inequalities): minimise f + sum lambda_i h_i + mu/2 sum h_i^2 (+ the inequality terms), then update the
     multipliers lambda <- lambda + mu h. Converges with mu fixed, so the subproblems stay well conditioned.
@@ -531,7 +546,17 @@ def augmented_lagrangian(f, x0, eq=(), ineq=(), mu: float = 10.0, outer: int = 3
     k = 0
     while k < outer:
         k += 1
-        x = bfgs(_augmented(f, eq, ineq, lam.copy(), nu.copy(), mu), x, tol=1e-11, maxiter=5000).x
+        lam_c, nu_c = lam.copy(), nu.copy()
+        aug_grad = (
+            (
+                lambda z, lc=lam_c, nc=nu_c: np.asarray(grad(z), float)
+                + sum((lc[i] + mu * h(z)) * grad_fd(h, z) for i, h in enumerate(eq))
+                + sum(max(0.0, nc[j] + mu * g(z)) * grad_fd(g, z) for j, g in enumerate(ineq))
+            )
+            if grad is not None
+            else None
+        )
+        x = bfgs(_augmented(f, eq, ineq, lam_c, nu_c, mu), x, grad=aug_grad, tol=1e-11, maxiter=5000).x
         hv = np.array([h(x) for h in eq])
         gv = np.array([g(x) for g in ineq])
         lam = lam + mu * hv

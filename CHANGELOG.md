@@ -2,6 +2,25 @@
 
 All notable changes to `engnumeric` are documented in this file.
 
+## [1.2.0] - 2026-12-16
+
+### Added
+- **24 Core Numerical Methods Atlas, 18-Week Syllabus & 18-Chapter Gallery (`docs/atlas.md`, `docs/syllabus.md`, `tools/make_readme_map.py`, `tools/make_readme_gallery.py`)**:
+  - Added `datasets.atlas()` (`METHODS_ATLAS`) cataloging the 24 foundational algorithms across Parts I–VI with their primary literature citations, introducing chapters, and `engnumeric` call signatures, rendered visually in `docs/images/methods_atlas.png` and `docs/atlas.md`.
+  - Authored `docs/syllabus.md` with a 15-week lecture + 3-week project semester plan, exercise mapping across all 54 graded problems, and software laboratory milestones; added both pages to `myst.yml`.
+  - Extracted 18 chapter gallery panels (`docs/images/gallery_00.png`–`gallery_17.png`) directly from the executed notebooks and expanded `README.md` with concrete computed-vs-reference benchmark tables, chapter verification targets, repository layout, scope and limitations, and roadmap.
+- **Numbered Figure Captions, Complete 118-Source Bibliography & Stored-Notebook Pytest Suite (`lessons/`, `solution_lessons/`, `docs/references.md`, `tests/test_notebooks.py`, `tests/test_validation.py`)**:
+  - Added 54 sequential numbered bold figure captions (`**Figure 0.1.**`–`**Figure 17.2.**` and `**Figure S0.1.**`–`**Figure S17.1.**`) across all 36 notebooks and rebuilt all `.ipynb` outputs deterministically.
+  - Completed `docs/references.md` to 118 primary sources so 100% of chapter bibliography citations resolve to verified archival papers or monographs (and corrected Bergman et al. 8th ed. publication year to 2017).
+  - Added `tests/test_notebooks.py` and `tests/test_validation.py` (and renamed prototype test files to descriptive domain suites `test_algebra_and_roots.py`, `test_approx_and_calculus.py`, `test_diffeq_and_optimize.py`) so `pytest -q` runs all 400 validation checks and verifies notebook execution, zero stderr/error outputs, numbered captions, `myst.yml` TOC coverage, and bibliography completeness.
+- **Solver Option Hardening, FD-Jacobian Nonlinear Least Squares & 400-Check Validation (`src/engnumeric/`, `docs/validate.py`, `docs/VALIDATION.md`)**:
+  - Added `method="multigrid"` to `pde.laplace_2d`, normalized hyphen/underscore scheme names across `pde.advect`, `pde.amplification`, `iterative.iteration_matrix`, and `roots.polynomial_roots`, and added explicit `ValueError` validation for unrecognized solver options across `linalg.lu`, `eigen.qr_algorithm`, `roots.polynomial_roots`, `optimize.nonlinear_cg`, `pde.laplace_2d`, `pde.burgers`, and `fem.solve_1d`.
+  - Made `jac=None` optional in `optimize.gauss_newton` and `optimize.levenberg_marquardt` (defaulting to central-difference `roots.jacobian_fd`) and added optional analytical `grad=None` to `optimize.augmented_lagrangian`.
+  - Expanded `docs/validate.py` and `docs/VALIDATION.md` from `390 / 390` to **`400 / 400` automated checks** across 15 domains and added root `requirements.txt`.
+
+### Fixed
+- `README.md` & `docs/notation.md`: Resolved CommonMark / GitHub MathJax `$` delimiter collisions, corrected `fem.errors_1d` 5-point Gauss quadrature documentation, fixed `linalg.lu` reference in `docs/notation.md`, removed conversational draft wording in `lessons/00_python_for_numerical_computing.py`, and extended `tools/check_notebooks.py` to scan standalone Markdown documentation files.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

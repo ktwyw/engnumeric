@@ -1,0 +1,11 @@
+numpy>=1.24
+scipy>=1.11
+matplotlib>=3.7
+cycler>=0.11
+pandas>=1.5
+jupyterlab>=4
+nbformat>=5.9
+nbclient>=0.9
+ipykernel>=6
+pytest>=7
+pillow>=10

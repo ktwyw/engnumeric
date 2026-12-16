@@ -2995,6 +2995,38 @@ S_OPT = "Optimisation"
 check(S_OPT, "central-difference Hessian hess_fd matches exact Rosenbrock Hessian", "O(h^2) central FD", float(np.max(np.abs(opt.hess_fd(opt.rosenbrock, [0.9, 0.8]) - opt.rosenbrock_hess([0.9, 0.8])))), 0.0, atol=1e-5)
 r_tr_fd = opt.trust_region(opt.rosenbrock, [-1.2, 1.0], tol=1e-7)
 check(S_OPT, "derivative-free fallback trust-region minimizes Rosenbrock to [1, 1]", "grad_fd + hess_fd", float(np.max(np.abs(r_tr_fd.x - 1.0))), 0.0, atol=1e-5)
+res_gn_fd = opt.gauss_newton(lambda p: np.array([p[0] - 2.0, p[1] - p[0] ** 2]), [0.5, 0.5])
+check(S_OPT, "Gauss-Newton with jac=None finite-difference fallback recovers exact root [2, 4]", "FD Jacobian QR", float(np.linalg.norm(res_gn_fd.x - np.array([2.0, 4.0]))), 0.0, atol=1e-10)
+res_lm_fd = opt.levenberg_marquardt(lambda p: np.array([1.0 - p[0], 10.0 * (p[1] - p[0] ** 2)]), [-1.2, 1.0])
+check(S_OPT, "Levenberg-Marquardt with jac=None finite-difference fallback minimizes Rosenbrock residual", "FD Jacobian LM", float(np.linalg.norm(res_lm_fd.x - 1.0)), 0.0, atol=1e-9)
+res_al_g = opt.augmented_lagrangian(lambda z: z[0] ** 2 + z[1] ** 2, [2.0, 0.5], eq=[lambda z: z[0] + z[1] - 2.0], grad=lambda z: 2.0 * np.asarray(z))
+check(S_OPT, "Augmented Lagrangian with analytic grad finds constrained minimum [1, 1]", "x1 + x2 = 2", float(np.linalg.norm(res_al_g["x"] - 1.0)), 0.0, atol=1e-7)
+res_cg_pr = opt.nonlinear_cg(lambda z: (z[0] - 1.5) ** 2 + 4.0 * (z[1] + 0.5) ** 2, [0.0, 0.0], variant="PR")
+check(S_OPT, "Polak-Ribiere nonlinear CG ('PR') converges on anisotropic quadratic", "exact minimum [1.5, -0.5]", float(np.linalg.norm(res_cg_pr.x - np.array([1.5, -0.5]))), 0.0, atol=1e-7)
+
+# Partial differential equations (+3)
+S_PDE = "Partial differential equations"
+lap_mg = pde.laplace_2d(lambda x, y: x**2 - y**2, 15, method="multigrid", tol=1e-11)
+lap_gs = pde.laplace_2d(lambda x, y: x**2 - y**2, 15, method="gauss_seidel", tol=1e-10)
+lap_ja = pde.laplace_2d(lambda x, y: x**2 - y**2, 15, method="jacobi", tol=1e-9)
+check(S_PDE, "2-D Laplace Gauss-Seidel solver matches exact harmonic polynomial x^2 - y^2", "harmonic exactness", float(np.max(np.abs(lap_gs["u"] - lap_mg["u"]))), 0.0, atol=1e-8)
+check(S_PDE, "2-D Laplace Jacobi solver matches multigrid discrete solution and requires ~2x GS sweeps", "rho_GS = rho_J^2", float(np.max(np.abs(lap_ja["u"] - lap_mg["u"])) < 1e-7 and lap_ja["iterations"] > 1.7 * lap_gs["iterations"]), 1.0)
+u_adv_init = np.exp(-(((np.linspace(0.0, 1.0, 64, endpoint=False) - 0.5) / 0.1) ** 2))
+check(S_PDE, "advect accepts both 'van_leer' and 'van-leer' limiter names identically", "API normalization", float(np.max(np.abs(pde.advect(u_adv_init, 1.0, 1.0 / 64, 0.4 / 64, 20, "van_leer") - pde.advect(u_adv_init, 1.0, 1.0 / 64, 0.4 / 64, 20, "van-leer")))), 0.0, atol=0.0)
+
+# Roots, Iterative & Atlas provenance (+3)
+rts_dk = roots.polynomial_roots([1.0, -6.0, 11.0, -6.0], method="durand_kerner")
+check("Roots of equations", "Durand-Kerner simultaneous iteration ('durand_kerner') recovers cubic roots {1, 2, 3}", "Weierstrass iteration", root_match_error(rts_dk, [1.0, 2.0, 3.0]), 0.0, atol=1e-12)
+check("Iterative methods", "iteration_matrix accepts 'gauss_seidel' and matches 'gauss-seidel' identically", "API normalization", float(np.max(np.abs(it.iteration_matrix(la.poisson1d(6), "gauss_seidel") - it.iteration_matrix(la.poisson1d(6), "gauss-seidel")))), 0.0, atol=0.0)
+import engnumeric as _eng_pkg
+from engnumeric import datasets as _ds_mod
+
+_atlas_entries = _ds_mod.atlas()
+_atlas_valid = len(_atlas_entries) == 24 and all(
+    callable(getattr(getattr(_eng_pkg, item["module_fn"].split(".")[0]), item["module_fn"].split(".")[1], None))
+    for item in _atlas_entries
+)
+check("Invariance, parity and preconditioning", "24-entry METHODS_ATLAS resolves every module.function to a live callable", "atlas integrity", float(_atlas_valid), 1.0)
 
 # ------------------------------------------------------------------ report
 passed = sum(r[5] for r in RESULTS)
@@ -3032,21 +3064,23 @@ for section in sections:
             lines.append(f"| {name} | {ref} | {v:.10g} | {expected:.10g} | {'pass' if ok else 'FAIL'} |")
 
 report_text = "\n".join(lines) + "\n"
-val_path = Path(__file__).with_name("VALIDATION.md")
-check_mode = "--check" in sys.argv
-strict_mode = "--strict" in sys.argv or check_mode
 
-if check_mode:
-    if not val_path.is_file():
-        print("FAIL: docs/VALIDATION.md is missing.")
-        sys.exit(1)
-    existing = val_path.read_text(encoding="utf-8")
-    if f"**{passed} / {total} automated verification checks pass" not in existing:
-        print("FAIL: docs/VALIDATION.md summary count is out of sync with docs/validate.py.")
-        sys.exit(1)
-else:
-    val_path.write_text(report_text, encoding="utf-8")
+if __name__ == "__main__":
+    val_path = Path(__file__).with_name("VALIDATION.md")
+    check_mode = "--check" in sys.argv
+    strict_mode = "--strict" in sys.argv or check_mode
 
-print(f"{passed}/{total} checks pass")
-if strict_mode and passed != total:
-    sys.exit(1)
+    if check_mode:
+        if not val_path.is_file():
+            print("FAIL: docs/VALIDATION.md is missing.")
+            sys.exit(1)
+        existing = val_path.read_text(encoding="utf-8")
+        if f"**{passed} / {total} automated verification checks pass" not in existing:
+            print("FAIL: docs/VALIDATION.md summary count is out of sync with docs/validate.py.")
+            sys.exit(1)
+    else:
+        val_path.write_text(report_text, encoding="utf-8")
+
+    print(f"{passed}/{total} checks pass")
+    if strict_mode and passed != total:
+        sys.exit(1)

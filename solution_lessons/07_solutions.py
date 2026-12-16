@@ -268,6 +268,8 @@ panel_label(axes[1], "(b)", "Scratch natural spline convergence")
 show_figure(fig, "sol07_remez_exp_and_natural_spline")
 
 # %% [markdown]
+# **Figure S7.1.** (a) Pointwise error of the degree-4 Remez minimax polynomial for $e^x$ on $[-1, 1]$ versus truncated Maclaurin and Chebyshev projections. (b) Fourth-order convergence of a from-scratch natural cubic spline.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # Our standalone `natural_spline_scratch` reproduces `approx.CubicSpline` to `< 3e-16` across all

@@ -223,6 +223,8 @@ panel_label(axes[1], "(b)", "Hilbert envelope demodulation")
 show_figure(fig, "sol09_gearbox_padding_and_envelope")
 
 # %% [markdown]
+# **Figure S9.1.** (a) Zero-padding interpolation of a fixed window versus true frequency-resolution gain from longer observation time. (b) Analytic-signal Hilbert envelope demodulation of bearing fault impacts.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **True shaft fault (`25.0 Hz`, `0.278 g`) versus alias beat (`23.0 Hz`, `0.381 g`):** The

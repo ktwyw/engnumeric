@@ -98,7 +98,7 @@ All monographs and journal articles cited across the 18 chapters, 18 worked-solu
 ## Differential Equations, Spectral Methods, Finite Elements, and Visualization
 
 76. **Ascher, U. M., & Petzold, L. R.** (1998). *Computer Methods for Ordinary Differential Equations and Differential-Algebraic Equations*. SIAM. DOI: [10.1137/1.9781611971392](https://doi.org/10.1137/1.9781611971392)
-77. **Bergman, T. L., Lavine, A. S., Incropera, F. P., & DeWitt, D. P.** (2020). *Fundamentals of Heat and Mass Transfer* (8th ed.). Wiley. ISBN: `978-1-119-35388-1`.
+77. **Bergman, T. L., Lavine, A. S., Incropera, F. P., & DeWitt, D. P.** (2017). *Fundamentals of Heat and Mass Transfer* (8th ed.). Wiley. ISBN: `978-1-119-35388-1`.
 78. **Courant, R., Friedrichs, K., & Lewy, H.** (1928). Über die partiellen Differenzengleichungen der mathematischen Physik. *Mathematische Annalen*, 100(1), 32–74. DOI: [10.1007/BF01448839](https://doi.org/10.1007/BF01448839)
 79. **Crank, J., & Nicolson, P.** (1947). A practical method for numerical evaluation of solutions of partial differential equations of the heat-conduction type. *Mathematical Proceedings of the Cambridge Philosophical Society*, 43(1), 50–67. DOI: [10.1017/S0305004100023197](https://doi.org/10.1017/S0305004100023197)
 80. **Curtiss, C. F., & Hirschfelder, J. O.** (1952). Integration of stiff equations. *Proceedings of the National Academy of Sciences*, 38(3), 235–243. DOI: [10.1073/pnas.38.3.235](https://doi.org/10.1073/pnas.38.3.235)
@@ -126,3 +126,17 @@ All monographs and journal articles cited across the 18 chapters, 18 worked-solu
 102. **Drmač, Z., & Veselić, K.** (2008). New fast and accurate Jacobi SVD algorithm. I. *SIAM Journal on Matrix Analysis and Applications*, 29(4), 1322–1342. DOI: [10.1137/050639193](https://doi.org/10.1137/050639193)
 103. **Dunavant, D. A.** (1985). High degree efficient symmetrical Gaussian quadrature rules for the triangle. *International Journal for Numerical Methods in Engineering*, 21(6), 1129–1148. DOI: [10.1002/nme.1620210612](https://doi.org/10.1002/nme.1620210612)
 104. **Gear, C. W.** (1971). *Numerical Initial Value Problems in Ordinary Differential Equations*. Prentice-Hall. ISBN: `978-0-13-626606-8`.
+105. **Ascher, U. M., Mattheij, R. M. M., & Russell, R. D.** (1995). *Numerical Solution of Boundary Value Problems for Ordinary Differential Equations*. SIAM. DOI: [10.1137/1.9781611971231](https://doi.org/10.1137/1.9781611971231)
+106. **Bates, D. M., & Watts, D. G.** (1988). *Nonlinear Regression Analysis and Its Applications*. Wiley. DOI: [10.1002/9780470316757](https://doi.org/10.1002/9780470316757)
+107. **Boyd, S., & Vandenberghe, L.** (2004). *Convex Optimization*. Cambridge University Press. DOI: [10.1017/CBO9780511804441](https://doi.org/10.1017/CBO9780511804441)
+108. **Butcher, J. C.** (2016). *Numerical Methods for Ordinary Differential Equations* (3rd ed.). Wiley. DOI: [10.1002/9781119121534](https://doi.org/10.1002/9781119121534)
+109. **Cook, R. D., Malkus, D. S., Plesha, M. E., & Witt, R. J.** (2002). *Concepts and Applications of Finite Element Analysis* (4th ed.). Wiley. ISBN: `978-0-471-35605-9`.
+110. **Francis, J. G. F.** (1961). The QR transformation: A unitary analogue to the LR transformation — Part 1. *The Computer Journal*, 4(3), 265–271. DOI: [10.1093/comjnl/4.3.265](https://doi.org/10.1093/comjnl/4.3.265)
+111. **Ostrowski, A. M.** (1973). *Solution of Equations in Euclidean and Banach Spaces* (3rd ed.). Academic Press. ISBN: `978-0-12-530260-9`.
+112. **Parlett, B. N.** (1998). *The Symmetric Eigenvalue Problem*. SIAM. DOI: [10.1137/1.9781611971163](https://doi.org/10.1137/1.9781611971163)
+113. **Rockafellar, R. T.** (1973). A dual approach to solving nonlinear programming problems by unconstrained optimization. *Mathematical Programming*, 5(1), 354–373. DOI: [10.1007/BF01580138](https://doi.org/10.1007/BF01580138)
+114. **Strikwerda, J. C.** (2004). *Finite Difference Schemes and Partial Differential Equations* (2nd ed.). SIAM. DOI: [10.1137/1.9780898717938](https://doi.org/10.1137/1.9780898717938)
+115. **Timoshenko, S. P., & Goodier, J. N.** (1970). *Theory of Elasticity* (3rd ed.). McGraw-Hill. ISBN: `978-0-07-064720-6`.
+116. **Trefethen, L. N.** (2013). *Approximation Theory and Approximation Practice* (1st ed.; extended ed. 2019). SIAM. ISBN: `978-1-61197-239-9`.
+117. **Trefethen, L. N., & Weideman, J. A. C.** (2014). The exponentially convergent trapezoidal rule. *SIAM Review*, 56(3), 385–458. DOI: [10.1137/130932132](https://doi.org/10.1137/130932132)
+118. **Wilkinson, J. H.** (1961). Error analysis of direct methods of matrix inversion. *Journal of the ACM*, 8(3), 281–330. DOI: [10.1145/321075.321076](https://doi.org/10.1145/321075.321076)

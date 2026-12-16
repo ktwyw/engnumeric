@@ -1,8 +1,8 @@
 """Iterative methods for large linear systems: the stationary methods (Jacobi, Gauss-Seidel, SOR) with their
 iteration matrices, spectral radii and the optimal relaxation factor; the Krylov methods (conjugate gradients,
-preconditioned CG with Jacobi or incomplete-Cholesky preconditioners, restarted GMRES, BiCGSTAB); and geometric
-multigrid V-cycles for the 1-D and 2-D Poisson equations. Matrices may be given as arrays or as matrix-vector
-product functions. Every method returns its residual history.
+preconditioned CG with Jacobi or incomplete-Cholesky preconditioners, right-preconditioned restarted GMRES,
+and BiCGSTAB); and geometric multigrid V-cycles and Full Multigrid (fmg) for the 1-D and 2-D Poisson equations.
+Matrices may be given as arrays or as matrix-vector product functions. Every method returns its residual history.
 
 >>> import numpy as np
 >>> from engnumeric import iterative, linalg
@@ -26,17 +26,18 @@ def _matvec(A):
 # ------------------------------------------------------------------ stationary methods
 def iteration_matrix(A, method: str = "jacobi", omega: float = 1.0) -> np.ndarray:
     """G such that x_{k+1} = G x_k + c for Jacobi, Gauss-Seidel or SOR (splitting A = D - L - U)."""
+    key = method.replace("_", "-")
     A = np.asarray(A, float)
     D = np.diag(np.diag(A))
     L = -np.tril(A, -1)
     U = -np.triu(A, 1)
-    if method == "jacobi":
+    if key == "jacobi":
         return np.linalg.solve(D, L + U)
-    if method == "gauss-seidel":
+    if key == "gauss-seidel":
         return np.linalg.solve(D - L, U)
-    if method == "sor":
+    if key == "sor":
         return np.linalg.solve(D - omega * L, (1 - omega) * D + omega * U)
-    raise ValueError(method)
+    raise ValueError(f"Unknown stationary iteration {method!r}.")
 
 
 def spectral_radius(G) -> float:

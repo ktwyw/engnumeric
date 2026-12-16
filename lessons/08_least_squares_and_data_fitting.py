@@ -344,6 +344,8 @@ panel_label(axes[1], "(b)", "Ramberg-Osgood elastoplastic fit")
 show_figure(fig, "ch08_vandermonde_stability_and_ramberg_osgood")
 
 # %% [markdown]
+# **Figure 8.1.** (a) Loss of precision in normal equations at $\kappa(\mathbf{V})^2 \approx 10^{16}$ versus backward-stable Householder QR and SVD least squares. (b) Ramberg–Osgood elastoplastic parameter fit to uniaxial tensile data (`stress_strain.csv`, synthetic data).
+#
 # ### ODE-Embedded Kinetic Estimation and Weighted Least Squares Verification
 #
 # Next we load `reaction_kinetics.csv` (21 timestamps $t \in [0, 20]\text{ min}$ for consecutive
@@ -461,6 +463,8 @@ panel_label(axes[1], "(b)", "Weighted vs ordinary LS (2000 trials)")
 show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 
 # %% [markdown]
+# **Figure 8.2.** (a) Levenberg–Marquardt ODE-embedded rate-constant fit and concentration trajectories for consecutive batch kinetics $A \to B \to C$ (`reaction_kinetics.csv`, synthetic data). (b) Empirical parameter variance reduction of heteroscedastic WLS over OLS across 2,000 Monte Carlo trials.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Vandermonde linear least-squares stability:** Normal equations (crimson squares)

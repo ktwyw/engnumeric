@@ -358,6 +358,8 @@ panel_label(axes[1], "(b)", "Armijo globalisation on $\\arctan(x)$")
 show_figure(fig, "ch03_newton_broyden_convergence")
 
 # %% [markdown]
+# **Figure 3.1.** (a) Nonlinear residual norm contraction versus cumulative linear-algebra cost for full Newton and Broyden's rank-one secant update. (b) Globalisation of diverging undamped Newton steps on $\arctan(x) = 0$ via Armijo merit-function backtracking.
+#
 # ### Grashof Four-Bar Linkage Continuation and Global Homotopy Path Following
 #
 # Next we solve the planar four-bar loop-closure equations (3.6) with link lengths
@@ -460,6 +462,8 @@ panel_label(axes[1], "(b)", "Homotopy paths to root $(0, 0)$")
 show_figure(fig, "ch03_fourbar_and_homotopy")
 
 # %% [markdown]
+# **Figure 3.2.** (a) Coupler and rocker angle branches of a Grashof planar four-bar linkage tracked by parameter continuation. (b) Homotopy continuation trajectories deforming a trivial starter system from $t = 0$ to the target nonlinear root at $t = 1$.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Multivariate convergence versus** $\mathbf{F}$ evaluations: When analytical

@@ -322,6 +322,8 @@ panel_label(axes[1], "(b)", "Cholesky vs LU stiffness pivots")
 show_figure(fig, "sol04_truss_conditioning_and_cholesky")
 
 # %% [markdown]
+# **Figure S4.1.** (a) Blow-up of stiffness matrix condition number $\kappa_1(\mathbf{K})$ as truss geometry approaches a kinematic mechanism. (b) Factorisation cost and pivot stability of Cholesky versus partial-pivoting LU.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # Our standalone `cholesky_scratch` reproduces `linalg.cholesky` to machine precision

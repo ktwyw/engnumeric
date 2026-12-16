@@ -181,6 +181,8 @@ panel_label(axes[1], "(b)", "Trapezoid pre-asymptotic drop")
 show_figure(fig, "sol00_dottie_and_trapezoid")
 
 # %% [markdown]
+# **Figure S0.1.** (a) Root error on Dottie's equation $\cos x - x = 0$ versus cumulative scalar evaluations for bisection, secant, and Newton iterations. (b) Pre-asymptotic super-convergence of the trapezoid rule on $e^{-x^2}$ transitioning onto the Euler–Maclaurin $\mathcal{O}(h^2)$ boundary asymptote.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - At $n = 2 \to 4$, the trapezoid error plunges nearly a thousand-fold from $2.20 \times 10^{-2}$

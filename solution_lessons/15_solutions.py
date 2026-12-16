@@ -222,6 +222,8 @@ panel_label(axes[1], "(b)", "Ex. 2: Rannacher startup smoothing")
 show_figure(fig, "sol15_river_diffusion_and_rannacher")
 
 # %% [markdown]
+# **Figure S15.1.** (a) Modified-equation numerical diffusion $\frac{1}{2}a\Delta x(1 - \nu)$ of first-order upwind advection against exact Gaussian spreading. (b) Restoration of $\mathcal{O}(\Delta t^2)$ accuracy on discontinuous initial data by two half-step Rannacher Backward-Euler startups.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Why plain Crank-Nicolson stalls until coarse-mode resolution** ( $r \sim O(1)$ ): From $n_t = 2$ ( $r = 50$ ) down to

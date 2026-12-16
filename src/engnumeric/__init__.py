@@ -5,13 +5,13 @@ Modules
 floating         IEEE 754 doubles, machine epsilon, ULPs, compensated summation, stable formulas, convergence order
 roots            bracketing and open methods, acceleration, polynomial roots, Newton/Broyden/homotopy for systems
 linalg           triangular solves, LU pivoting, Cholesky, LDL^T, banded, conditioning, iterative refinement, QR
-iterative        Jacobi, Gauss-Seidel, SOR, preconditioned CG, GMRES, BiCGSTAB, multigrid V-cycles
+iterative        Jacobi, Gauss-Seidel, SOR, preconditioned CG, right-preconditioned GMRES/BiCGSTAB, multigrid & FMG
 eigen            power/inverse/Rayleigh iteration, Hessenberg, shifted QR algorithm, Jacobi, SVD, pseudoinverse, PCA
 approx           divided differences, barycentric and Chebyshev interpolation, splines, B-splines, PCHIP, Remez, RBF
 quadrature       Newton-Cotes, Romberg, Golub-Welsch Gauss, Gauss-Kronrod adaptive, Clenshaw-Curtis, tanh-sinh, QMC
 differentiation  finite-difference weights, optimal steps, Richardson, complex step, forward and reverse-mode AD
 fourier          DFT, radix-2 and Bluestein FFTs, windows and leakage, aliasing, fast convolution, spectral derivatives
-ode              Butcher tableaux, Dormand-Prince with events, Adams, BDF, implicit RK, stability, symplectic Verlet
+ode              Butcher tableaux, Dormand-Prince with events, Adams, BDF1-6, adaptive Radau IIA, symplectic Verlet
 bvp              finite differences (linear, Robin, nonlinear), shooting, Sturm-Liouville, Chebyshev collocation
 pde              heat (theta method), von Neumann analysis, flux-limited advection, wave, ADI, Laplace, Burgers
 fem              1-D linear/quadratic elements, beams and beam modes, trusses, 2-D linear triangles for Poisson
@@ -43,7 +43,7 @@ from . import (
 )
 from ._common import Result
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "Result",

@@ -105,6 +105,8 @@ MARKDOWN_DOCS = (
     "notebooks/README.md",
     "solutions/README.md",
     "docs/intro.md",
+    "docs/atlas.md",
+    "docs/syllabus.md",
     "docs/notation.md",
     "docs/THEORY.md",
     "docs/references.md",

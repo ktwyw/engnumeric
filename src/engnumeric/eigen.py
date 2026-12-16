@@ -150,6 +150,8 @@ def qr_algorithm(A, shift: str = "wilkinson", tol: float | None = None, maxiter:
     block nearer its last entry (quadratic, in practice cubic for symmetric, convergence); shift='none' is the
     plain QR algorithm (linear convergence with ratios |lambda_{i+1}/lambda_i|). Complex arithmetic lets a real
     matrix's complex-conjugate pairs converge."""
+    if shift not in ("wilkinson", "none"):
+        raise ValueError(f"Unknown QR shift strategy {shift!r} (expected 'wilkinson' or 'none').")
     H, _ = hessenberg(np.real_if_close(np.asarray(A)).astype(float) if not np.iscomplexobj(A) else np.array(A, complex))
     H = H.astype(complex)
     n = H.shape[0]

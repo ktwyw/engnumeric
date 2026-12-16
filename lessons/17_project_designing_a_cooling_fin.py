@@ -380,6 +380,8 @@ panel_label(axes[1], "(b)", "Out-of-sample transient validation")
 show_figure(fig, "ch17_calibration_and_transient_validation")
 
 # %% [markdown]
+# **Figure 17.1.** (a) Nonlinear least-squares calibration of convective heat-transfer coefficient $h$ and 95% confidence band on audited steady pin-fin telemetry (`fin_temperatures.csv`, synthetic data). (b) Out-of-sample stiff `BDF2` transient tip-temperature prediction validated against `fin_transient.csv`.
+#
 # ### Constrained Minimum-Mass Design, Resonance Check, and Traceable Report
 #
 # With the thermal model validated, we size $(D, L)$ to meet $Q(D, L, \hat{h}) \ge 5.0\text{ W}$,
@@ -522,6 +524,8 @@ panel_label(axes[1], "(b)", "Hermite FEM vibration margin")
 show_figure(fig, "ch17_design_optimisation_and_modal_check")
 
 # %% [markdown]
+# **Figure 17.2.** (a) Augmented-Lagrangian minimum-mass cooling-fin design contours subject to the 5 W heat-rejection and aspect-ratio constraints. (b) Hermite cubic FEM natural frequencies confirming more than $3\times$ resonance clearance above the 150 Hz cooling-fan blade-pass frequency.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Calibrated steady BVP with** $95\text{ \%}$ confidence band:

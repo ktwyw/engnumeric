@@ -414,6 +414,8 @@ panel_label(axes[1], "(b)", "High-temperature radiating fin (600 K)")
 show_figure(fig, "ch14_fin_convergence_and_radiating")
 
 # %% [markdown]
+# **Figure 14.1.** (a) Second-order $\mathcal{O}(h^2)$ temperature and ghost-point base-flux convergence on a Robin convective pin fin. (b) Nonlinear tridiagonal Newton temperature profile of a 600 K radiative–convective fin compared against pure convection.
+#
 # ### Bratu Thermal Ignition, Variable-Rigidity Buckling, and Chebyshev Spectral Collocation
 #
 # Next we examine three phenomena where local linear intuition breaks down or can be accelerated:
@@ -527,6 +529,8 @@ panel_label(axes[1], "(b)", "Exponential spectral vs algebraic FD")
 show_figure(fig, "ch14_bratu_eigen_spectral")
 
 # %% [markdown]
+# **Figure 14.2.** (a) Lower stable and upper unstable thermal-ignition branches of the nonlinear Bratu BVP up to the critical turning point $\lambda_c \approx 3.5138$. (b) Exponential Chebyshev spectral collocation convergence to machine precision at $N = 16$ versus algebraic finite differences.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Independent Tier-1 grid-refinement benchmark:**

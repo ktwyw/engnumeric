@@ -319,6 +319,8 @@ panel_label(axes[1], "(b)", "Cubic spline boundary convergence")
 show_figure(fig, "ch07_runge_chebyshev_and_spline_order")
 
 # %% [markdown]
+# **Figure 7.1.** (a) Runge boundary oscillation on equispaced nodes versus uniform barycentric convergence on Chebyshev nodes for $1 / (1 + 25x^2)$. (b) Fourth-order $\mathcal{O}(h^4)$ mesh convergence of clamped and not-a-knot $C^2$ cubic splines.
+#
 # ### Wind-Turbine Power Curve Shape Preservation, B-Splines, Remez Minimax, and 2D RBFs
 #
 # Next we load `power_curve.csv` (2 MW turbine) to compare `CubicSpline(..., "not-a-knot")` against
@@ -422,6 +424,8 @@ panel_label(axes[1], "(b)", "Remez equioscillation on sqrt(x)")
 show_figure(fig, "ch07_wind_power_pchip_and_remez")
 
 # %% [markdown]
+# **Figure 7.2.** (a) Overshoot-free Fritsch–Carlson PCHIP versus $C^2$ cubic spline interpolation of a 2 MW wind-turbine power curve (`power_curve.csv`, synthetic data). (b) Chebyshev equioscillation of the Remez minimax polynomial error on $\sqrt{x}$.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Runge's phenomenon and Chebyshev resolution:** On 15 equispaced nodes (crimson

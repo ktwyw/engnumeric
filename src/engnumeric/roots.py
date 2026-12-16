@@ -293,12 +293,15 @@ def polynomial_roots(coeffs, method: str = "laguerre", polish: bool = True, tol:
     """All roots of a polynomial. 'laguerre': find a root, deflate, repeat, then polish every root with Newton on
     the original polynomial (deflation accumulates error). 'durand-kerner': simultaneous iteration on all roots.
     Roots whose imaginary part is below 1e3 eps times their size are returned as real."""
+    key = method.replace("_", "-")
+    if key not in ("laguerre", "durand-kerner"):
+        raise ValueError(f"Unknown polynomial root method {method!r} (expected 'laguerre' or 'durand-kerner').")
     c = np.trim_zeros(np.asarray(coeffs, complex), "f")
     if len(c) <= 1:
         return np.array([], dtype=complex)
     c = c / c[0]
     n = len(c) - 1
-    if method == "durand-kerner":
+    if key == "durand-kerner":
         z = (0.4 + 0.9j) ** np.arange(n)
         for _ in range(2000):
             z_old = z.copy()

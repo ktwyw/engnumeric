@@ -314,6 +314,8 @@ panel_label(axes[1], "(b)", "Nonsymmetric convection-diffusion")
 show_figure(fig, "ch05_stationary_and_krylov_convergence")
 
 # %% [markdown]
+# **Figure 5.1.** (a) Residual histories comparing Jacobi, Gauss–Seidel, Young's optimal SOR, unpreconditioned CG, and `IC(0)`-preconditioned CG. (b) Restarted GMRES and BiCGSTAB convergence on a nonsymmetric advection–diffusion discretisation.
+#
 # ### Geometric Multigrid Optimal Complexity and Steady Conduction in a Heated Plate
 #
 # Next we test `iterative.multigrid` across four nested two-dimensional meshes
@@ -389,6 +391,8 @@ panel_label(axes[1], "(b)", "Steady conduction in heated cold plate")
 show_figure(fig, "ch05_multigrid_scaling_and_heated_plate")
 
 # %% [markdown]
+# **Figure 5.2.** (a) Grid-independent residual contraction of geometric multigrid V-cycles across $15^2$ to $127^2$ interior unknowns. (b) Steady two-dimensional temperature distribution in a dual-source heated plate solved by `iterative.multigrid`.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Stationary splittings versus Preconditioned CG:** On semi-log axes, stationary

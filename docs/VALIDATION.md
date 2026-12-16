@@ -4,27 +4,27 @@ Generated deterministically by `python docs/validate.py` (`seed = 2026`) and ver
 Checks compare `engnumeric` (pure-NumPy core) against exact algebraic/analytical identities, `scipy`/`LAPACK`/`HiGHS`
 reference solvers, theoretical asymptotic convergence orders, and physical invariance/conservation laws.
 
-**390 / 390 automated verification checks pass across 15 domains.**
+**400 / 400 automated verification checks pass across 15 domains.**
 
 ## Summary by Domain
 
 | Domain | Checks Passed | Status |
 |---|---:|:-:|
 | Floating point | `26 / 26` | PASS |
-| Roots of equations | `35 / 35` | PASS |
+| Roots of equations | `36 / 36` | PASS |
 | Linear systems: direct methods | `33 / 33` | PASS |
-| Iterative methods | `25 / 25` | PASS |
+| Iterative methods | `26 / 26` | PASS |
 | Eigenvalues and the SVD | `27 / 27` | PASS |
 | Interpolation and approximation | `29 / 29` | PASS |
 | Quadrature | `28 / 28` | PASS |
 | Differentiation | `16 / 16` | PASS |
 | Initial-value problems | `42 / 42` | PASS |
 | Boundary-value problems | `12 / 12` | PASS |
-| Partial differential equations | `27 / 27` | PASS |
+| Partial differential equations | `30 / 30` | PASS |
 | Finite elements | `25 / 25` | PASS |
-| Optimisation | `39 / 39` | PASS |
+| Optimisation | `43 / 43` | PASS |
 | Fourier analysis | `20 / 20` | PASS |
-| Invariance, parity and preconditioning | `6 / 6` | PASS |
+| Invariance, parity and preconditioning | `7 / 7` | PASS |
 
 ## Floating point
 
@@ -96,6 +96,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... superlinearly (order between 1 and 2) | Dennis & More 1974 | 1.160017734 | 1.5 | pass |
 | Newton without line search diverges on atan x from x0 = 2 (and says so) | ∣x0∣ > 1.39 diverges | 1 | 1 | pass |
 | ... homotopy continuation reaches the root 0 | continuation | 0 | 0 | pass |
+| Durand-Kerner simultaneous iteration ('durand_kerner') recovers cubic roots {1, 2, 3} | Weierstrass iteration | 0 | 0 | pass |
 
 ## Linear systems: direct methods
 
@@ -164,6 +165,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | Full Multigrid (1-D, n = 63, 2 cycles/level) matches exact quadratic u = x(1-x)/2 | exact discrete | 9.175154689e-07 | 0 | pass |
 | right-preconditioned GMRES accelerates badly scaled nonsymmetric system | iters_prec < 0.5 iters_unprec | 1 | 1 | pass |
 | right-preconditioned BiCGSTAB matches direct LU solve to 10^-10 | van der Vorst 1992 | 2.497292156e-11 | 0 | pass |
+| iteration_matrix accepts 'gauss_seidel' and matches 'gauss-seidel' identically | API normalization | 0 | 0 | pass |
 
 ## Eigenvalues and the SVD
 
@@ -380,6 +382,9 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... Rannacher-damped Crank-Nicolson retains second-order O(dt^2) temporal accuracy | error ratio ~ 4 | 3.874179706 | 4 | pass |
 | inhomogeneous 2-D Poisson: SOR with residual stopping matches multigrid | same discrete solution | 7.831818527e-12 | 0 | pass |
 | ... inhomogeneous 2-D SOR achieves true discrete residual below tolerance | ∣∣f + Lap U∣∣_2 < 10^-7 | 1.091738783e-08 | 0 | pass |
+| 2-D Laplace Gauss-Seidel solver matches exact harmonic polynomial x^2 - y^2 | harmonic exactness | 3.318311736e-10 | 0 | pass |
+| 2-D Laplace Jacobi solver matches multigrid discrete solution and requires ~2x GS sweeps | rho_GS = rho_J^2 | 1 | 1 | pass |
+| advect accepts both 'van_leer' and 'van-leer' limiter names identically | API normalization | 0 | 0 | pass |
 
 ## Finite elements
 
@@ -454,6 +459,10 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... at the minimiser to the accuracy the noise allows | exact (1, -2) | 1.716848518e-07 | 0 | pass |
 | central-difference Hessian hess_fd matches exact Rosenbrock Hessian | O(h^2) central FD | 1.998680659e-06 | 0 | pass |
 | derivative-free fallback trust-region minimizes Rosenbrock to [1, 1] | grad_fd + hess_fd | 4.188448477e-10 | 0 | pass |
+| Gauss-Newton with jac=None finite-difference fallback recovers exact root [2, 4] | FD Jacobian QR | 0 | 0 | pass |
+| Levenberg-Marquardt with jac=None finite-difference fallback minimizes Rosenbrock residual | FD Jacobian LM | 0 | 0 | pass |
+| Augmented Lagrangian with analytic grad finds constrained minimum [1, 1] | x1 + x2 = 2 | 3.823839292e-10 | 0 | pass |
+| Polak-Ribiere nonlinear CG ('PR') converges on anisotropic quadratic | exact minimum [1.5, -0.5] | 4.327019279e-09 | 0 | pass |
 
 ## Fourier analysis
 
@@ -490,3 +499,4 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | IC(0) preconditioning speedup on 10^4-contrast heterogeneous diffusion | iters_IC < 0.25 iters_CG | 1 | 1 | pass |
 | flux-limited advection signed-velocity reflection parity (+a vs -a) | exact reflection | 0 | 0 | pass |
 | van Leer flux limiter is strictly TVD (TV(u^n) <= TV(u^0)) | Harten 1983 | 1 | 1 | pass |
+| 24-entry METHODS_ATLAS resolves every module.function to a live callable | atlas integrity | 1 | 1 | pass |

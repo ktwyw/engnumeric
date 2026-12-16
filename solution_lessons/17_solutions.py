@@ -243,6 +243,8 @@ panel_label(axes[1], "(b)", "Ex. 2: Hilpert h(D) design shift")
 show_figure(fig, "sol17_identifiability_and_hilpert_design")
 
 # %% [markdown]
+# **Figure S17.1.** (a) Joint $(h, k)$ least-squares objective contours illustrating dimensionless Biot/fin-parameter $m L = \sqrt{4 h L^2 / (k D)}$ collinearity. (b) Shift in optimal minimum-mass pin diameter when constant $h$ is replaced by a velocity-dependent Hilpert cross-flow correlation $h(D)$.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Why constant convection under-sizes the fin in cross-flow:** If the constant $h$ design

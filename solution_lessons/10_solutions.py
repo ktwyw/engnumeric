@@ -317,6 +317,8 @@ panel_label(axes[1], "(b)", "Adaptive Simpson vs tanh-sinh cost")
 show_figure(fig, "sol10_truss_adjoint_and_simpson")
 
 # %% [markdown]
+# **Figure S10.1.** (a) Agreement between single-solve self-adjoint compliance sensitivities and central finite differences across 21 truss bar areas. (b) Function-evaluation cost of adaptive Simpson versus double-exponential tanh–sinh on an endpoint singularity.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Why adaptive Simpson climbs to >1000 evaluations at `tol = 1e-12` while `tanh-sinh` needs <150:**

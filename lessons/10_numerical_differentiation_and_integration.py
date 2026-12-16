@@ -414,6 +414,8 @@ panel_label(axes[1], "(b)", "Adaptive Gauss-Kronrod refinement")
 show_figure(fig, "ch10_diff_vcurve_and_adaptive_gk")
 
 # %% [markdown]
+# **Figure 10.1.** (a) Truncation-versus-cancellation step-size V-curves for forward and central finite differences contrasted with subtraction-free complex-step differentiation down to $h = 10^{-15}$. (b) Automatic subinterval clustering by adaptive `G7`–`K15` Gauss–Kronrod quadrature around a sharp peak.
+#
 # ### Wall-Singular Turbulent Pipe Flow and Eight-Dimensional Quasi-Monte Carlo
 #
 # Next we compute the volumetric flow rate $Q = \int_0^R 2\pi r U_{\max}(1 - r / R)^{1/7} dr$ of
@@ -509,6 +511,8 @@ panel_label(axes[1], "(b)", "8-D Monte Carlo vs Halton QMC")
 show_figure(fig, "ch10_pipe_flow_and_qmc")
 
 # %% [markdown]
+# **Figure 10.2.** (a) Double-exponential tanh–sinh convergence on a wall-singular turbulent pipe-velocity profile where fixed polynomial rules stall. (b) Multidimensional error scaling of eight-dimensional Halton quasi-Monte Carlo versus $\mathcal{O}(N^{-1/2})$ pseudo-random Monte Carlo.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Truncation-versus-roundoff V-curves (Tier 1 analytical derivative benchmark):**

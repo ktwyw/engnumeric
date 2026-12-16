@@ -414,6 +414,8 @@ panel_label(axes[1], "(b)", "Quadratic, superlinear & linear rates")
 show_figure(fig, "ch11_unconstrained_paths_and_rates")
 
 # %% [markdown]
+# **Figure 11.1.** (a) Optimization trajectories of steepest descent, BFGS, and dogleg trust-region Newton along Rosenbrock's curved valley. (b) Linear, superlinear, and quadratic gradient-norm decay rates.
+#
 # ### Minimum-Weight Tubular Steel Column, Interior-Point LP, and Global Search
 #
 # Next we execute our full engineering design study on the $5.0\text{ m}$ tubular steel column using
@@ -576,6 +578,8 @@ panel_label(axes[1], "(b)", "Constrained & interior-point rates")
 show_figure(fig, "ch11_column_design_and_interior_point")
 
 # %% [markdown]
+# **Figure 11.2.** (a) Feasible region, active buckling and yield-stress boundaries, and KKT minimum-mass optimum for a tubular steel column. (b) Constraint-violation decay in augmented Lagrangian / equality SQP and superlinear duality-gap contraction in Mehrotra's primal–dual interior-point LP solver.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Rosenbrock banana-valley trajectories (Tier 1 analytical test surface):**

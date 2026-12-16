@@ -271,6 +271,8 @@ panel_label(axes[1], "(b)", "Ex. 2: Bratu ignition fold diagram")
 show_figure(fig, "sol14_radiating_fin_and_bratu_fold")
 
 # %% [markdown]
+# **Figure S14.1.** (a) Global energy balance verification between base conduction and integrated surface convection + $T^4$ radiation along the 600 K pin fin. (b) Pseudo-arclength fold continuation around Bratu's critical ignition turning point $\lambda_c$.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Jacobian singularity diagnosis:** At $\lambda = 0.10$, the discrete operator is close to the

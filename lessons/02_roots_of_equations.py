@@ -380,6 +380,8 @@ panel_label(axes[1], "(b)", "Open convergence orders ($p = 1..3$)")
 show_figure(fig, "ch02_bracketing_and_orders")
 
 # %% [markdown]
+# **Figure 2.1.** (a) Plain Regula Falsi stagnation on $x^{10} - 1 = 0$ compared with Illinois halving and safeguarded Brent-Dekker steps. (b) Asymptotic convergence orders $p = 1$, $1.618$, $2$, and $3$ for bisection, secant, Newton/Steffensen, and Halley iterations.
+#
 # ### Complex Newton Basins, Polynomial Solvers, Kepler's Orbit, and Real-Gas $\mathrm{CO}_2$
 #
 # Next we map which cube root of unity $\omega_j = e^{2\pi i j / 3}$ ( $j = 0, 1, 2$ ) complex Newton
@@ -487,6 +489,8 @@ panel_label(axes[1], "(b)", "Van der Waals $\\mathrm{CO}_2$ isotherms")
 show_figure(fig, "ch02_basins_and_engineering")
 
 # %% [markdown]
+# **Figure 2.2.** (a) Complex-plane Newton fractal basins of attraction for the cube roots of unity $z^3 - 1 = 0$. (b) Subcritical, critical, and supercritical Van der Waals isotherms of real-gas $\mathrm{CO}_2$ solved for molar volume.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Bracketing solvers on** $x^{10} - 1 = 0$: Plain regula falsi (grey curve) crawls

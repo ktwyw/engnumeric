@@ -244,6 +244,8 @@ panel_label(axes[1], "(b)", "SVD denoising spectral knee")
 show_figure(fig, "sol06_tmd_modes_and_svd_denoising")
 
 # %% [markdown]
+# **Figure S6.1.** (a) Resonance peak splitting when a tuned mass damper is coupled to the four-storey shear building (5-DOF eigenproblem). (b) Singular-value knee separating rank-3 signal structure from additive noise.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # Shifted inverse iteration at $6.0\text{ Hz}$ locks onto `f_2 = 6.273145 Hz` in a few triangular

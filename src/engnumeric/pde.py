@@ -83,23 +83,24 @@ def heat_1d(
 def amplification(scheme: str, r: float = 0.0, nu: float = 0.0, theta=0.0):
     """von Neumann amplification factor g(theta) for the Fourier mode e^{i j theta}: heat equation schemes use
     r = kappa dt/dx^2, advection schemes the Courant number nu = a dt/dx. Stable iff |g| <= 1 for all theta."""
+    key = scheme.replace("_", "-")
     th = np.asarray(theta, float)
     s = np.sin(th / 2) ** 2
-    if scheme == "ftcs":
+    if key == "ftcs":
         return 1 - 4 * r * s
-    if scheme == "implicit":
+    if key == "implicit":
         return 1 / (1 + 4 * r * s)
-    if scheme == "crank-nicolson":
+    if key == "crank-nicolson":
         return (1 - 2 * r * s) / (1 + 2 * r * s)
-    if scheme == "upwind":
+    if key == "upwind":
         return 1 - nu * (1 - np.exp(-1j * th))
-    if scheme == "lax-friedrichs":
+    if key == "lax-friedrichs":
         return np.cos(th) - 1j * nu * np.sin(th)
-    if scheme == "lax-wendroff":
+    if key == "lax-wendroff":
         return 1 - 1j * nu * np.sin(th) - 2 * nu**2 * s
-    if scheme == "ftcs-advection":
+    if key == "ftcs-advection":
         return 1 - 1j * nu * np.sin(th)
-    raise ValueError(scheme)
+    raise ValueError(f"Unknown amplification scheme {scheme!r}.")
 
 
 # ------------------------------------------------------------------ advection
@@ -118,24 +119,25 @@ def advect(u0, a: float, dx: float, dt: float, nt: int, scheme: str = "upwind") 
     or a flux-limited finite-volume scheme ('minmod', 'superbee', 'van-leer', 'mc'): the limiter blends upwind (no
     oscillations, first order) with Lax-Wendroff (second order) according to the local smoothness, giving a TVD
     scheme that is second order in smooth regions and oscillation-free at discontinuities."""
+    key = scheme.replace("_", "-")
+    if key != "lax-friedrichs" and key not in LIMITERS:
+        raise ValueError(f"Unknown advection scheme {scheme!r}.")
     if a == 0.0:
-        if scheme != "lax-friedrichs" and scheme not in LIMITERS:
-            raise ValueError(scheme)
         return np.asarray(u0, float).copy()
     if a < 0:
-        return advect(np.asarray(u0)[::-1], -a, dx, dt, nt, scheme)[::-1]
+        return advect(np.asarray(u0)[::-1], -a, dx, dt, nt, key)[::-1]
     nu = a * dt / dx
     u = np.asarray(u0, float).copy()
     for _ in range(nt):
         up, um = np.roll(u, -1), np.roll(u, 1)
-        if scheme == "lax-friedrichs":
+        if key == "lax-friedrichs":
             u = 0.5 * (up + um) - 0.5 * nu * (up - um)
             continue
         du = up - u  # u_{i+1} - u_i
         dum = u - um
         with np.errstate(divide="ignore", invalid="ignore"):
             rr = np.where(du != 0, dum / np.where(du != 0, du, 1.0), 0.0)
-        phi = LIMITERS[scheme](rr)
+        phi = LIMITERS[key](rr)
         flux = a * u + 0.5 * a * (1 - nu) * phi * du  # numerical flux at i + 1/2
         u = u - dt / dx * (flux - np.roll(flux, 1))
     return u
@@ -199,7 +201,10 @@ def laplace_2d(
 ) -> dict:
     """-Laplacian u = f on the unit square with u = boundary(x, y) on the edges, n interior points per side
     (n = 2^k - 1 for multigrid). The boundary values move to the right-hand side; the interior is solved by
-    multigrid or by SOR (optimal omega by default)."""
+    'multigrid', 'sor' (Young's optimal omega by default), 'gauss-seidel' (omega = 1), or 'jacobi'."""
+    key = method.replace("_", "-")
+    if key not in ("multigrid", "sor", "gauss-seidel", "jacobi"):
+        raise ValueError(f"Unknown 2-D elliptic solver method {method!r}.")
     h = 1.0 / (n + 1)
     g = np.linspace(0, 1, n + 2)
     Xf, Yf = np.meshgrid(g, g, indexing="ij")
@@ -207,18 +212,28 @@ def laplace_2d(
     edge = np.ones_like(U, bool)
     edge[1:-1, 1:-1] = False
     U[edge] = boundary(Xf[edge], Yf[edge])
-    rhs = (f(Xf[1:-1, 1:-1], Yf[1:-1, 1:-1]) if f else np.zeros((n, n))).astype(float)
+    f_int = (f(Xf[1:-1, 1:-1], Yf[1:-1, 1:-1]) if f else np.zeros((n, n))).astype(float)
+    rhs = f_int.copy()
     rhs[0, :] += U[0, 1:-1] / h**2
     rhs[-1, :] += U[-1, 1:-1] / h**2
     rhs[:, 0] += U[1:-1, 0] / h**2
     rhs[:, -1] += U[1:-1, -1] / h**2
-    if method == "multigrid":
+    if key == "multigrid":
         r = multigrid(rhs, h, tol=tol)
         U[1:-1, 1:-1] = r.x
         its = r.iterations
+    elif key == "jacobi":
+        h2_f = h * h * f_int
+        norm_rhs = float(np.linalg.norm(rhs)) or 1.0
+        its = 0
+        while its < 50000:
+            its += 1
+            U[1:-1, 1:-1] = 0.25 * (U[:-2, 1:-1] + U[2:, 1:-1] + U[1:-1, :-2] + U[1:-1, 2:] + h2_f)
+            lap = (4.0 * U[1:-1, 1:-1] - U[:-2, 1:-1] - U[2:, 1:-1] - U[1:-1, :-2] - U[1:-1, 2:]) / (h * h)
+            if float(np.linalg.norm(f_int - lap)) / norm_rhs < tol:
+                break
     else:
-        w = omega or 2 / (1 + np.sin(np.pi * h))
-        f_int = (f(Xf[1:-1, 1:-1], Yf[1:-1, 1:-1]) if f else np.zeros((n, n))).astype(float)
+        w = 1.0 if key == "gauss-seidel" else (omega if omega is not None else 2 / (1 + np.sin(np.pi * h)))
         h2_f = h * h * f_int
         norm_rhs = float(np.linalg.norm(rhs)) or 1.0
         its = 0
@@ -248,6 +263,8 @@ def godunov_flux(ul, ur):
 def burgers(u0, dx: float, dt: float, nt: int, boundary: str = "periodic") -> np.ndarray:
     """u_t + (u^2/2)_x = 0 by Godunov's first-order finite-volume method: shocks move at the Rankine-Hugoniot
     speed, rarefactions fan out, and the solution stays monotone (conservative, entropy-satisfying)."""
+    if boundary not in ("periodic", "transmissive", "outflow"):
+        raise ValueError(f"Unknown Burgers boundary condition {boundary!r}.")
     u = np.asarray(u0, float).copy()
     for _ in range(nt):
         if boundary == "periodic":

@@ -208,6 +208,8 @@ panel_label(axes[1], "(b)", "Crank-Nicolson ringing vs BDF2")
 show_figure(fig, "sol13_vanderpol_and_mol_ringing")
 
 # %% [markdown]
+# **Figure S13.1.** (a) Relaxation oscillations of the stiff Van der Pol oscillator at $\mu = 100$ solved by implicit `BDF` and adaptive Radau IIA. (b) Elimination of Crank–Nicolson spatial sawtooth ringing on step-initial heat data by L-stable `BDF2`.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Violation of thermodynamic positivity under Trapezoidal (`min u = -0.205`):** Even though heat

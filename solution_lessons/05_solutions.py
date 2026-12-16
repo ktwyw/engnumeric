@@ -278,6 +278,8 @@ panel_label(axes[1], "(b)", "Scratch 1D two-grid error decay")
 show_figure(fig, "sol05_composite_jump_and_twogrid")
 
 # %% [markdown]
+# **Figure S5.1.** (a) Preconditioned CG acceleration across a $10^4$ composite conductivity jump using Jacobi and `IC(0)` preconditioners. (b) Two-grid error-mode smoothing and coarse-grid defect correction in 1D.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # Across $n = 31, 63, 127$, the asymptotic two-grid error contraction factor remains locked at

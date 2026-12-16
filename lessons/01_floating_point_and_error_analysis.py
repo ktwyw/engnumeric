@@ -351,6 +351,8 @@ panel_label(axes[1], "(b)", "Cancellation vs half-angle identity")
 show_figure(fig, "ch01_ulp_and_cancellation")
 
 # %% [markdown]
+# **Figure 1.1.** (a) Staircase scaling of IEEE 754 `binary64` ULP spacing across binary decades $2^e$. (b) Catastrophic subtractive cancellation in $(1 - \cos x)/x^2$ as $x \to 0$ versus the subtraction-free half-angle identity $2\sin^2(x/2)/x^2$.
+#
 # ### Million-Term Summation Accumulation and Wilkinson's Polynomial Conditioning
 #
 # Next we examine error accumulation across $N = 10^1, 10^2, \dots, 10^6$ additions of $0.1$ using
@@ -458,6 +460,8 @@ panel_label(axes[1], "(b)", "Wilkinson $W_{20}$ root errors")
 show_figure(fig, "ch01_summation_and_wilkinson")
 
 # %% [markdown]
+# **Figure 1.2.** (a) Accumulated rounding error when summing $10^6$ terms by naive left-to-right, pairwise, and Kahan compensated summation against exact rational arithmetic. (b) Root perturbation amplification on Wilkinson's degree-20 polynomial $W_{20}(x)$ under a single-ULP coefficient perturbation.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Binary64 ULP staircase:** $\operatorname{ulp}(x)$ stays constant across each

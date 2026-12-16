@@ -324,6 +324,8 @@ panel_label(axes[1], "(b)", "Advection: dissipation vs TVD")
 show_figure(fig, "ch15_heat_stability_and_advection_tvd")
 
 # %% [markdown]
+# **Figure 15.1.** (a) One-dimensional heat-equation profiles contrasting unstable explicit FTCS above $r = \frac{1}{2}$, oscillatory Crank–Nicolson on rough data, and smooth L-stable Rannacher damping. (b) Square-wave periodic advection showing upwind smearing, Lax–Wendroff Gibbs oscillations, and monotone Sweby TVD flux limiters.
+#
 # ### Wave CFL Limit, Burgers Shock Formation, and a 10 km River Pollutant Spill
 #
 # We now verify three hyperbolic and advection-diffusion benchmarks:
@@ -460,6 +462,8 @@ panel_label(axes[1], "(b)", "River pollutant plume over 3 hours")
 show_figure(fig, "ch15_burgers_shocks_and_river_spill")
 
 # %% [markdown]
+# **Figure 15.2.** (a) Steepening and shock formation at $t_b = (2\pi)^{-1} \approx 0.159$ in the inviscid Burgers equation solved with conservative Godunov Riemann fluxes. (b) Three-hour downstream transport of a 10 km river pollutant spill comparing first-order upwind against van Leer TVD finite volumes.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Parabolic high-mode damping comparison:**

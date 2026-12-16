@@ -44,6 +44,8 @@ def lu(A, pivoting: str = "partial") -> dict:
     the largest pivot in the column), 'complete' (PAQ = LU, largest pivot in the remaining submatrix).
     Returns L (unit lower), U, the row permutation p (and column permutation q), the permutation matrices P and
     Q, and the growth factor max|U| / max|A|."""
+    if pivoting not in ("none", "partial", "complete"):
+        raise ValueError(f"Unknown pivoting strategy {pivoting!r} (expected 'none', 'partial', or 'complete').")
     A = np.array(A, float)
     n = A.shape[0]
     U = A.copy()

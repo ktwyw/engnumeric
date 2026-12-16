@@ -257,6 +257,8 @@ panel_label(axes[1], "(b)", "Steam-reforming solver robustness")
 show_figure(fig, "sol03_truss_and_reforming")
 
 # %% [markdown]
+# **Figure S3.1.** (a) Load–deflection equilibrium curve and snap-through limit point of a shallow Von Mises two-bar truss. (b) Residual convergence of Armijo-damped Newton versus undamped Newton on coupled steam-reforming chemical equilibrium.
+#
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Exercise 1:** The solid cobalt curve shows the exact smooth displacement-controlled

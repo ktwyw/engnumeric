@@ -355,6 +355,8 @@ panel_label(axes[1], "(b)", "PI step adaptation on e = 0.9 orbit")
 show_figure(fig, "ch12_rk_orders_and_kepler_adaptivity")
 
 # %% [markdown]
+# **Figure 12.1.** (a) Global truncation error slopes $\mathcal{O}(h^p)$ for explicit Euler, Heun, RK3, classical RK4, and Adams PECE integrators. (b) Automatic PI step-size contraction near periapsis on an eccentric $e = 0.9$ Kepler orbit under `ode.dopri45`.
+#
 # ### Projectile Event Location and Long-Time Symplectic Energy Conservation
 #
 # Next we launch a projectile at initial speed $v_0 = 50.0\text{ m s}^{-1}$ under gravity
@@ -474,6 +476,8 @@ panel_label(axes[1], "(b)", "Symplectic bound vs RK4 secular drift")
 show_figure(fig, "ch12_projectile_events_and_symplectic")
 
 # %% [markdown]
+# **Figure 12.2.** (a) Quadratic-drag projectile trajectories with ground-impact zero-crossings located via cubic Hermite dense output and Brent root-finding. (b) Bounded oscillatory Hamiltonian energy error of symplectic Störmer–Verlet over 200 orbits versus secular RK4 energy drift.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Global convergence orders (Tier 1 analytical ODE benchmark):** On log-log axes

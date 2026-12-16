@@ -300,6 +300,8 @@ panel_label(axes[1], "(b)", "Exact vs Armijo steepest descent")
 show_figure(fig, "sol11_column_freq_and_armijo")
 
 # %% [markdown]
+# **Figure S11.1.** (a) Shift of the optimal tubular-column design when a 5 Hz fundamental frequency constraint becomes active. (b) Exact line search versus Armijo backtracking steepest-descent trajectories.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Why inexact Armijo backtracking beats exact line search (`166` vs `214` iterations):** Exact line

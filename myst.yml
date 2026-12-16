@@ -35,6 +35,7 @@ project:
     - _build/**
   toc:
     - file: docs/intro.md
+    - file: docs/atlas.md
     - title: "Part I — Floating-Point Arithmetic, Roots & Nonlinear Systems"
       children:
         - file: notebooks/00_python_for_numerical_computing.ipynb
@@ -87,6 +88,7 @@ project:
         - file: solutions/17_solutions.ipynb
     - title: "Reference & Verification"
       children:
+        - file: docs/syllabus.md
         - file: docs/notation.md
         - file: docs/THEORY.md
         - file: docs/VALIDATION.md

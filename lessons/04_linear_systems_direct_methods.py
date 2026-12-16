@@ -394,6 +394,8 @@ panel_label(axes[1], "(b)", "Hilbert forward vs backward error")
 show_figure(fig, "ch04_growth_and_hilbert_conditioning")
 
 # %% [markdown]
+# **Figure 4.1.** (a) Exponential $2^{n-1}$ element growth under partial pivoting on Wilkinson's worst-case matrix versus bounded complete pivoting. (b) Divergence between forward error $\kappa(\mathbf{H}_n) u$ and $\mathcal{O}(u)$ Rigal–Gaches backward error on Hilbert systems.
+#
 # ### Engineering Case Study: Six-Bay Steel Pratt Truss Bridge
 #
 # Next we load `truss_nodes.csv` (12 joints across $x \in [0, 24]\text{ m}$, $y \in \{0, 4\}\text{ m}$,
@@ -509,6 +511,8 @@ panel_label(axes[1], "(b)", "Axial forces across 21 truss bars")
 show_figure(fig, "ch04_pratt_truss_stiffness")
 
 # %% [markdown]
+# **Figure 4.2.** (a) Undeformed and $50\times$ magnified deformed geometry of the six-bay steel Pratt truss bridge (`truss_nodes.csv`, `truss_members.csv`, synthetic data). (b) Tension and compression axial member forces across all 21 bars from the direct-stiffness Cholesky solve.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Pivot growth factor scaling:** On Wilkinson's contrived matrix (unit diagonal,

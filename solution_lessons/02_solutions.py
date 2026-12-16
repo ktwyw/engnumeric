@@ -179,6 +179,8 @@ panel_label(axes[1], "(b)", "Colebrook friction convergence")
 show_figure(fig, "sol02_kepler_and_colebrook")
 
 # %% [markdown]
+# **Figure S2.1.** (a) Iteration counts across mean anomalies on a high-eccentricity $e = 0.99$ Kepler orbit for fixed-point, Brent, Newton, and Halley solvers. (b) Safeguarded Brent and Newton convergence on the implicit Colebrook turbulent pipe-friction equation.
+#
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Exercise 1:** `Newton (E0 = M)` (crimson circles) surges sharply as $M \to 0$

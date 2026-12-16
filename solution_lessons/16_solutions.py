@@ -236,6 +236,8 @@ panel_label(axes[1], "(b)", "Ex. 2: Consistent vs HRZ mass")
 show_figure(fig, "sol16_keyway_torsion_and_beam_mass")
 
 # %% [markdown]
+# **Figure S16.1.** (a) Shear-stress concentration around a re-entrant shaft keyway notch on a 2D $P_1$ triangular mesh. (b) Natural-frequency convergence of consistent Hermite beam mass matrices versus lumped HRZ diagonal mass.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Two-sided frequency bracketing:** Consistent mass approaches from above (`+0.847 %` $\to$

@@ -144,9 +144,8 @@ from engnumeric import datasets, floating, quadrature, roots
 # 3. **Observed order:** Substituting into equation (0.4) eliminates $C = 0.5$ identically:
 #    $p_2 = \ln(0.0025) / \ln(0.05) = \ln(0.05^2) / \ln(0.05) = 2\ln(0.05) / \ln(0.05) = 2.000$.
 #    Conversely, for a linearly convergent scheme with $e_1 = 10^{-2}$, $e_2 = 5 \times 10^{-3}$,
-#    and $e_3 = 2.5 \times 10^{-3}$, both ratios equal $0.5$, so $\ln(0.5)/\ln(0.5)$ is not used
-#    directly when $e_{k+1}/e_k = e_k/e_{k-1}$? Wait: $e_2/e_1 = 0.5$ and $e_3/e_2 = 0.5$, so
-#    $p_2 = \ln(0.5)/\ln(0.5) = 1.000$, recovering $p = 1$ immediately.
+#    and $e_3 = 2.5 \times 10^{-3}$, both consecutive ratios equal $e_2 / e_1 = e_3 / e_2 = 0.5$,
+#    so $p_2 = \ln(0.5) / \ln(0.5) = 1.000$, recovering $p = 1$ immediately.
 
 # %% [markdown]
 # ## 3. Inside the Algorithm: From-Scratch Derivation and Numerical Watch-Outs
@@ -349,6 +348,8 @@ panel_label(axes[1], "(b)", "Factorisation vs reuse flop scaling")
 show_figure(fig, "ch00_convergence_and_flops")
 
 # %% [markdown]
+# **Figure 0.1.** (a) Semi-logarithmic root-error trajectories comparing linear bisection against superlinear secant and quadratic Newton iterations. (b) Asymptotic floating-point operation scaling contrasting dense LU factorisation at $\frac{2}{3}n^3$ flops with $2n^2$ triangular back-substitutions.
+#
 # ### Reproducible Experiments, Grid Convergence, and Bundled Course Datasets
 #
 # Every stochastic or noisy test in `engnumeric` uses an explicitly seeded PCG64 generator
@@ -439,6 +440,8 @@ panel_label(axes[1], "(b)", "Course dataset audit: cooling fin")
 show_figure(fig, "ch00_quadrature_and_fin_dataset")
 
 # %% [markdown]
+# **Figure 0.2.** (a) Log-log mesh-refinement slopes of composite trapezoid at $\mathcal{O}(n^{-2})$ and composite Simpson at $\mathcal{O}(n^{-4})$ quadrature against exact integral (0.1). (b) Aluminium pin-fin telemetry audit (`fin_temperatures.csv`, synthetic data) restoring the Kelvin-offset channel and flagging the dead sensor.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Semi-logarithmic iteration trajectories:** On semi-log axes, bisection (cerulean

@@ -281,6 +281,8 @@ panel_label(axes[1], "(b)", "Jacobian SVD identifiability")
 show_figure(fig, "sol08_lm_trajectory_and_identifiability")
 
 # %% [markdown]
+# **Figure S8.1.** (a) Damping-parameter adaptation along the curved Levenberg–Marquardt sum-of-squares valley. (b) Jacobian singular-value decay diagnosing parameter collinearity under narrow time windows.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # From `[150.0, 3.0]`, our standalone `levenberg_marquardt_scratch` converges smoothly to

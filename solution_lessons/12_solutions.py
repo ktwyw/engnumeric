@@ -197,6 +197,8 @@ panel_label(axes[1], "(b)", "e = 0.99 orbit: adaptivity vs Verlet")
 show_figure(fig, "sol12_drag_optimum_and_eccentric_kepler")
 
 # %% [markdown]
+# **Figure S12.1.** (a) Aerodynamic drag reduction of the maximum-range projectile launch angle below $45^\circ$ via Brent 1D optimization over event-terminated flights. (b) Adaptive `dopri45` step clustering versus fixed-step symplectic Verlet on an $e = 0.99$ Kepler orbit.
+#
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Symplecticity does not replace step resolution:** Backward error analysis guarantees a shadow

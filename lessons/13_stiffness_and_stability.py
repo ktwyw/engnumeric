@@ -356,6 +356,8 @@ panel_label(axes[1], "(b)", "A-stable ringing vs L-stable damping")
 show_figure(fig, "ch13_stability_regions_and_ringing")
 
 # %% [markdown]
+# **Figure 13.1.** (a) Complex absolute-stability boundaries $\lvert R(h\lambda)\rvert = 1$ for explicit RK1–RK4 and implicit `BDF1`–`BDF6` integrators. (b) Spurious stiff transient ringing of the A-stable trapezoidal rule versus immediate damping by L-stable Radau IIA.
+#
 # ### Robertson's Nine-Decade Chemical Kinetics and the Method-of-Lines Heat Equation
 #
 # Next we integrate Robertson's (1966) stiff autocatalytic system from pure reactant
@@ -479,6 +481,8 @@ panel_label(axes[1], "(b)", "Method-of-lines stiffness scaling")
 show_figure(fig, "ch13_robertson_and_mol_heat")
 
 # %% [markdown]
+# **Figure 13.2.** (a) Nine-decade species evolution of Robertson's autocatalytic reaction integrated across $t \in [10^{-6}, 10^5] \text{ s}$ with exact mass conservation. (b) Quadratic growth of method-of-lines parabolic stiffness ratio $\lvert\lambda_{\max}/\lambda_{\min}\rvert \propto N^2$ with spatial refinement.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Interior versus exterior stability geometries:** Solid cool-to-warm contours

@@ -357,6 +357,8 @@ panel_label(axes[1], "(b)", "1D Lagrange FEM convergence orders")
 show_figure(fig, "ch16_laplace_multigrid_and_1d_fem")
 
 # %% [markdown]
+# **Figure 16.1.** (a) Iteration scaling of 2D structured Laplace solvers showing $\mathcal{O}(1)$ multigrid V-cycles against $\mathcal{O}(n)$ optimal SOR. (b) Optimal $L^2$ and $H^1$ seminorm mesh-convergence slopes for 1D linear $P_1$ and quadratic $P_2$ Lagrange finite elements.
+#
 # ### 2D Linear-Triangle Convergence and Saint-Venant Torsion of a Square Steel Shaft
 #
 # Finally, we verify $O(h^2)$ nodal convergence of `fem.poisson_p1` on
@@ -471,6 +473,8 @@ panel_label(axes[1], "(b)", "Hermite cantilever bending modes")
 show_figure(fig, "ch16_p1_poisson_and_shaft_torsion")
 
 # %% [markdown]
+# **Figure 16.2.** (a) Prandtl stress-function contours for Saint-Venant torsion of a square steel shaft computed on a 2D $P_1$ triangular Galerkin mesh against the exact Fourier series. (b) First three transverse bending vibration modes of a cantilevered Euler–Bernoulli beam from Hermite cubic elements.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Algorithmic scaling of elliptic solvers:**

@@ -395,6 +395,8 @@ panel_label(axes[1], "(b)", "900 Hz folds to 100 Hz at 1 kHz")
 show_figure(fig, "ch09_leakage_windows_aliasing")
 
 # %% [markdown]
+# **Figure 9.1.** (a) Spectral leakage trade-offs among rectangular, Hann, Hamming, and flat-top windows on off-bin sinusoids. (b) Nyquist folding of a 900 Hz tone onto its 100 Hz alias when sampled at 1 kHz.
+#
 # ### Gearbox Fault Diagnosis, Fast Convolution, and Spectral Differentiation
 #
 # Now we load `gearbox_vibration.csv` ( $n = 4096$ samples at $f_s = 2048\text{ Hz}$, duration
@@ -533,6 +535,8 @@ panel_label(axes[1], "(b)", "Spectral vs finite-difference accuracy")
 show_figure(fig, "ch09_gearbox_and_spectral_diff")
 
 # %% [markdown]
+# **Figure 9.2.** (a) Windowed amplitude spectrum of `gearbox_vibration.csv` (synthetic data) isolating gear-mesh sidebands and an aliased bearing fault tone. (b) Exponential accuracy of Fourier spectral differentiation versus algebraic finite-difference stencils.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Window leakage and dynamic range (Tier 2 synthetic two-tone verification):**

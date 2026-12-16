@@ -22,6 +22,8 @@ _G3 = (np.array([-np.sqrt(0.6), 0.0, np.sqrt(0.6)]), np.array([5 / 9, 8 / 9, 5 /
 
 # ------------------------------------------------------------------ 1-D Lagrange elements
 def _shape(order, xi):
+    if order not in (1, 2):
+        raise ValueError(f"1-D Lagrange FEM order must be 1 or 2 (got {order}).")
     if order == 1:
         N = np.array([(1 - xi) / 2, (1 + xi) / 2])
         dN = np.array([-0.5 + 0 * xi, 0.5 + 0 * xi])
@@ -67,6 +69,8 @@ def solve_1d(
         K[np.ix_(idx, idx)] += Ke
         F[idx] += Fe
     for end, bc in ((0, bc_left), (n - 1, bc_right)):
+        if bc[0] not in ("dirichlet", "neumann", "robin"):
+            raise ValueError(f"Unknown 1-D FEM boundary condition {bc[0]!r}.")
         if bc[0] == "neumann":  # natural condition: the boundary term k u' n contributes the given flux
             F[end] += bc[1]
         elif bc[0] == "robin":  # k u' n + alpha u = g

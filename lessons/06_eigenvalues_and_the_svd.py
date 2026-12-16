@@ -353,6 +353,8 @@ panel_label(axes[1], "(b)", "Shear building sway mode shapes")
 show_figure(fig, "ch06_eigen_convergence_and_building_modes")
 
 # %% [markdown]
+# **Figure 6.1.** (a) Linear power/inverse iteration versus cubic Rayleigh-quotient eigenvalue convergence on a symmetric stiffness matrix. (b) First four lateral sway mode shapes of a four-storey shear building.
+#
 # ### The SVD: Eckart–Young Field Compression and Multi-Sensor PCA
 #
 # Finally we apply `eigen.svd` to two rectangular benchmarks: (1) a smooth but non-separable
@@ -446,6 +448,8 @@ panel_label(axes[1], "(b)", "Six-sensor PCA variance separation")
 show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 
 # %% [markdown]
+# **Figure 6.2.** (a) Singular-value spectrum and exact Eckart–Young Frobenius tail error for low-rank field reconstructions. (b) Principal-component variance separation across a correlated six-sensor structural array.
+#
 # ### How to Read Figures 1 and 2
 #
 # - **Figure 1(a) — Single-vector eigenvalue iteration rates:** Symmetric power iteration (grey solid)
