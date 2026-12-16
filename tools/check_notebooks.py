@@ -20,10 +20,10 @@ BAD_MATH_PATTERNS = [
     (re.compile(r"\(\$"), "adjacent opening paren before inline math '($'"),
     (re.compile(r"\$\)"), "adjacent closing paren after inline math '$)'"),
     (re.compile(r"\w-\$|\S\$-[A-Za-z0-9]"), "hyphen touching inline math delimiter (e.g. 'word-$x$' or '$x$-word')"),
+    (re.compile(r"/\$|\$/"), "slash touching inline math delimiter '/$' or '$/'"),
     (re.compile(r"\^\*"), "unbraced superscript asterisk '^*' (use '^{\\ast}')"),
     (re.compile(r"\$[–—]|[–—]\$"), "en/em-dash touching math delimiter"),
     (re.compile(r"\\,|\\;|\\!"), "LaTeX thin/negative space '\\,', '\\;', or '\\!'"),
-    (re.compile(r"\*\*[^*\n]*\$[^$\n]+\$[^*\n]*\*\*"), "inline math nested inside **bold** delimiters"),
     (re.compile(r"<summary>.*?\$.*?</summary>", re.DOTALL), "raw '$' math inside <summary>...</summary> (MyST HTML renders literal '$')"),
     (re.compile(r"[0-9)]\s*\\text\{[A-Za-z\\]"), "missing leading space inside '\\text{ ...}' after number/closing paren (renders glued unit)"),
 ]
@@ -53,6 +53,11 @@ def check_markdown_hygiene(md: str, label: str) -> None:
         match = regex.search(cleaned)
         if match:
             raise AssertionError(f"MathJax hygiene violation in {label}: {description} near {match.group(0)!r}")
+    for bold_match in re.finditer(r"\*\*([^*\n]+?)\*\*", cleaned):
+        if re.search(r"\$[^$\n]+\$", bold_match.group(1)):
+            raise AssertionError(
+                f"MathJax hygiene violation in {label}: inline math nested inside **bold** delimiters near {bold_match.group(0)!r}"
+            )
     for line in cleaned.splitlines():
         if line.lstrip().startswith("|"):
             for match in re.finditer(r"\$[^$]+\$", line):
@@ -87,6 +92,41 @@ def check_markdown_hygiene(md: str, label: str) -> None:
     promo = PROMO_WORDS.search(prose_no_links)
     if promo:
         raise AssertionError(f"Promotional adjective {promo.group(0)!r} in prose of {label}")
+    for ch in md:
+        if "\u4e00" <= ch <= "\u9fff" or ch == "\ufffd" or "\u0080" <= ch <= "\u009f":
+            raise AssertionError(f"Possible UTF-8 mojibake character {ch!r} (U+{ord(ch):04X}) in {label}")
+
+
+MARKDOWN_DOCS = (
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "DATA_LICENSE.md",
+    "notebooks/README.md",
+    "solutions/README.md",
+    "docs/intro.md",
+    "docs/notation.md",
+    "docs/THEORY.md",
+    "docs/references.md",
+)
+
+
+def check_markdown_files() -> int:
+    for rel in MARKDOWN_DOCS:
+        path = ROOT / rel
+        text = path.read_text(encoding="utf-8")
+        check_markdown_hygiene(text, rel)
+        for m in re.finditer(r"\]\(([^)#]+)(?:#[^)]*)?\)", text):
+            target = m.group(1).strip()
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            if not (path.parent / target).resolve().exists():
+                raise AssertionError(f"Broken relative Markdown link {target!r} in {rel}")
+        for m in re.finditer(r'<img\s+[^>]*src="([^"]+)"', text):
+            target = m.group(1).strip()
+            if not target.startswith(("http://", "https://")) and not (path.parent / target).resolve().exists():
+                raise AssertionError(f"Broken HTML <img src={target!r}> in {rel}")
+    return len(MARKDOWN_DOCS)
 
 
 def discover_notebooks(pattern: str) -> list[Path]:
@@ -176,7 +216,8 @@ def main() -> None:
         for path in notebooks:
             print(check_one(path, args.execute), flush=True)
 
-    print(f"Passed {len(notebooks)} notebooks.")
+    md_count = check_markdown_files()
+    print(f"Passed {len(notebooks)} notebooks and {md_count} Markdown documentation files.")
 
 
 if __name__ == "__main__":

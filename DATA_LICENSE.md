@@ -2,7 +2,7 @@
 
 This repository uses a dual-license structure separating executable software from educational prose, figures, and bundled datasets:
 
-1. **Software and Source Code (`src/engnumeric/`, `tests/`, `tools/`, `lessons/`, `solution_lessons/`)**:
+1. **Software and Source Code (`src/engnumeric/*.py`, `tests/`, `tools/`, `lessons/`, `solution_lessons/`)**:
    Licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
 
 2. **Original Educational Text, Rendered Notebook Outputs, Figures, and Synthetic Course Datasets (`docs/`, `notebooks/*.ipynb`, `solutions/*.ipynb`, `src/engnumeric/data/*.csv`)**:
