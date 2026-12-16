@@ -33,7 +33,7 @@ $$
 | Turbulent pipe Darcy factor ([Ch 02](../notebooks/02_roots_of_equations.ipynb)) | $\kappa \approx 0.2$ | Unsafeguarded secant can leave $[0.005, 0.08]$ | `roots.brent` guarantees bracket & $16$ digits in $9$ evals |
 | Degree-$8$ polynomial curve fit ([Ch 08](../notebooks/08_least_squares_and_data_fitting.ipynb)) | $\kappa(\mathbf{V}) \approx 10^8$ | Normal equations $\kappa(\mathbf{V}^\top\mathbf{V}) \approx 10^{16} \to 0$ digits | Chebyshev basis + Householder QR (`linalg.lstsq_qr`) $\to 8$ digits |
 | Numerical derivative $f'(x)$ ([Ch 10](../notebooks/10_numerical_differentiation_and_integration.ipynb)) | $h \in [10^{-15}, 10^{-1}]$ | Central difference bottoms out at $\sim 10^{-11}$ | Complex step $\operatorname{Im} f(x + ih)/h$ at $h = 10^{-100} \to 16$ digits |
-| Stiff Robertson kinetics $t \in [0, 10^5]\text{ s}$ ([Ch 13](../notebooks/13_stiffness_and_stability.ipynb)) | $\lvert\lambda_{\max}/\lambda_{\min}\rvert \approx 10^9$ | Explicit RK4 needs $\Delta t < 2.8 \times 10^{-4}\text{ s}$ ($> 10^8$ steps) | L-stable Radau IIA / BDF (`ode.radau`, `ode.bdf`) $\to < 250$ steps |
+| Stiff Robertson kinetics $t \in [0, 10^5]\text{ s}$ ([Ch 13](../notebooks/13_stiffness_and_stability.ipynb)) | $\lvert\lambda_{\max}/\lambda_{\min}\rvert \approx 10^9$ | Explicit RK4 needs $\Delta t < 2.8 \times 10^{-4}\text{ s}$ ($> 10^8$ steps) | L-stable adaptive Radau IIA (`ode.radau_adaptive`) $\to 166$ steps |
 
 ---
 
@@ -129,12 +129,12 @@ xb, ub = bvp.spectral_bvp(zero, zero, lambda x: -np.pi**2 * np.sin(np.pi * x), (
 ## Verification and Reproducibility
 
 ```{image} images/checks_overview.png
-:alt: Stratified 370-check verification pass counts across 15 numerical domains alongside spectral vs algebraic convergence rates
+:alt: Stratified 390-check verification pass counts across 15 numerical domains alongside spectral vs algebraic convergence rates
 :width: 680px
 :align: center
 ```
 
-The core `engnumeric` runtime depends on **NumPy only** (`dependencies = ["numpy>=1.24"]`). In the [Stratified Validation Report](VALIDATION.md), **370 automated checks** across 15 domains verify every solver against IEEE 754 bit identities, closed-form analytical solutions, `scipy` / LAPACK / QUADPACK / HiGHS reference solvers, asymptotic convergence slopes, and coordinate-rotation / unit-scaling / parity invariants. Mathematical derivations and primary references are collected in [Notation](notation.md), [Mathematical Theory](THEORY.md), and [Bibliography](references.md).
+The core `engnumeric` runtime depends on **NumPy only** (`dependencies = ["numpy>=1.24"]`). In the [Stratified Validation Report](VALIDATION.md), **390 automated checks** across 15 domains verify every solver against IEEE 754 bit identities, closed-form analytical solutions, `scipy` / LAPACK / QUADPACK / HiGHS reference solvers, asymptotic convergence slopes, and coordinate-rotation / unit-scaling / parity invariants. Mathematical derivations and primary references are collected in [Notation](notation.md), [Mathematical Theory](THEORY.md), and [Bibliography](references.md).
 
 ## Companion Open Textbooks
 

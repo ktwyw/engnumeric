@@ -1,4 +1,4 @@
-# Notation and Mathematical Conventions
+﻿# Notation and Mathematical Conventions
 
 Throughout the 18 chapters, worked-solution tutorials, and `engnumeric` modules:
 
@@ -32,7 +32,7 @@ Throughout the 18 chapters, worked-solution tutorials, and `engnumeric` modules:
 | $\operatorname{ulp}(x)$ | $2^{e - 52}$ for normal $x = (-1)^s (1.f)_2 2^e$ | **Unit in the last place**: physical spacing between adjacent floats near $x$ (`floating.ulp`) |
 | $e_{\text{abs}}, e_{\text{rel}}$ | $\lvert\hat{x} - x\rvert$, $\lvert\hat{x} - x\rvert / \lvert x\rvert$ | Absolute error (carries physical units) and relative error (dimensionless; $-\log_{10} e_{\text{rel}}$ counts accurate significant digits) |
 | $\kappa_f(x)$ | $\lvert x f'(x) / f(x)\rvert$ | Relative condition number of scalar evaluation $y = f(x)$ (`floating.condition_number`) |
-| $\eta(\hat{\mathbf{x}})$ | $\lVert\mathbf{b} - \mathbf{A}\hat{\mathbf{x}}\rVert / (\lVert\mathbf{A}\rVert\,\lVert\hat{\mathbf{x}}\rVert + \lVert\mathbf{b}\rVert)$ | Normwise Rigal–Gaches backward error of an approximate linear solution $\hat{\mathbf{x}}$ (`linalg.backward_error`) |
+| $\eta(\hat{\mathbf{x}})$ | $\lVert\mathbf{b} - \mathbf{A}\hat{\mathbf{x}}\rVert / (\lVert\mathbf{A}\rVert\,\lVert\hat{\mathbf{x}}\rVert + \lVert\mathbf{b}\rVert)$ | Normwise Rigal鈥揋aches backward error of an approximate linear solution $\hat{\mathbf{x}}$ (`linalg.backward_error`) |
 
 ---
 
@@ -61,7 +61,7 @@ Throughout the 18 chapters, worked-solution tutorials, and `engnumeric` modules:
 | $\mathbf{A} = \mathbf{Q}\mathbf{R}$ | $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$, $\mathbf{R}$ upper triangular | Orthogonal Householder QR factorization solving full-rank least squares without squaring $\kappa(\mathbf{A})$ (`linalg.householder_qr`) |
 | $\rho(\mathbf{G})$ | $\max_i \lvert\lambda_i(\mathbf{G})\rvert$ | **Spectral radius** of iteration matrix $\mathbf{G}$; stationary splittings converge for all $\mathbf{x}_0$ iff $\rho(\mathbf{G}) < 1$ |
 | $\mathcal{K}_k(\mathbf{A}, \mathbf{r}_0)$ | $\operatorname{span}\{\mathbf{r}_0, \mathbf{A}\mathbf{r}_0, \dots, \mathbf{A}^{k-1}\mathbf{r}_0\}$ | **Krylov subspace** over which CG minimizes energy error $\lVert\mathbf{e}_k\rVert_{\mathbf{A}}$ and GMRES minimizes residual $\lVert\mathbf{r}_k\rVert_2$ |
-| $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ | $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$ | **Singular Value Decomposition**; truncating at rank $k$ gives the Eckart–Young best rank-$k$ approximation with error $\sigma_{k+1}$ in 2-norm |
+| $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ | $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$ | **Singular Value Decomposition**; truncating at rank $k$ gives the Eckart鈥揧oung best rank-$k$ approximation with error $\sigma_{k+1}$ in 2-norm |
 
 ---
 
@@ -72,10 +72,10 @@ Throughout the 18 chapters, worked-solution tutorials, and `engnumeric` modules:
 | $x_j = \cos(j\pi / n)$ | $j = 0, 1, \dots, n$ on $[-1, 1]$ | **Chebyshev nodes of the second kind** (extrema of $T_n$), clustering quadratically near $\pm 1$ to eliminate Runge's phenomenon (`approx.chebyshev_points`) |
 | $p(x)$ (barycentric) | $\dfrac{\sum_{j=0}^n \frac{w_j}{x - x_j} f_j}{\sum_{j=0}^n \frac{w_j}{x - x_j}}$ | **Second barycentric interpolation formula**: $\mathcal{O}(n)$ evaluation that is forward-stable for Chebyshev weights $w_j = (-1)^j \delta_j$ (`approx.barycentric`) |
 | $\Lambda_n$ | $\max_{x \in [-1, 1]} \sum_{j=0}^n \lvert\ell_j(x)\rvert$ | **Lebesgue constant**: grows as $\mathcal{O}(2^n / (n\ln n))$ on equispaced grids vs. $\frac{2}{\pi}\ln(n+1) + 1$ on Chebyshev grids |
-| $X_k = \sum_{j=0}^{N-1} x_j e^{-2\pi i j k / N}$ | $k = 0, \dots, N-1$; $f_{\text{Nyq}} = f_s / 2$ | **Discrete Fourier Transform** computed in $\mathcal{O}(N\log N)$ via radix-2 Cooley–Tukey or Bluestein chirp-$z$ (`fourier.fft`), with Nyquist folding frequency $f_s / 2$ |
+| $X_k = \sum_{j=0}^{N-1} x_j e^{-2\pi i j k / N}$ | $k = 0, \dots, N-1$; $f_{\text{Nyq}} = f_s / 2$ | **Discrete Fourier Transform** computed in $\mathcal{O}(N\log N)$ via radix-2 Cooley鈥揟ukey or Bluestein chirp-$z$ (`fourier.fft`), with Nyquist folding frequency $f_s / 2$ |
 | $\operatorname{Im}[f(x + i h)] / h$ | $f'(x) + \mathcal{O}(h^2)$ with zero subtraction | **Complex-step derivative**: achieves full machine precision at $h = 10^{-100}$ without subtractive cancellation (`differentiation.complex_step`) |
 | $x + \varepsilon\dot{x}$ ($\varepsilon^2 = 0$) | $g(x + \varepsilon\dot{x}) = g(x) + \varepsilon g'(x)\dot{x}$ | **Dual number** for exact forward-mode automatic differentiation (`differentiation.Dual`); reverse-mode backpropagates adjoints $\bar{v} = \partial L / \partial v$ (`differentiation.Var`) |
-| $\sum_{i=1}^n w_i f(x_i)$ | Golub–Welsch Jacobi eigenproblem | **$n$-point Gaussian quadrature**, exact for all polynomials up to degree $2n - 1$ (`quadrature.gauss_legendre`) |
+| $\sum_{i=1}^n w_i f(x_i)$ | Golub鈥揥elsch Jacobi eigenproblem | **$n$-point Gaussian quadrature**, exact for all polynomials up to degree $2n - 1$ (`quadrature.gauss_legendre`) |
 | $\mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\mu})$ | $f(\mathbf{x}) + \boldsymbol{\lambda}^\top\mathbf{h}(\mathbf{x}) + \boldsymbol{\mu}^\top\mathbf{g}(\mathbf{x})$ | **Lagrangian** for equality $\mathbf{h}(\mathbf{x}) = \mathbf{0}$ and inequality $\mathbf{g}(\mathbf{x}) \le \mathbf{0}$ constraints; KKT optimality adds primal feasibility, $\boldsymbol{\mu} \ge \mathbf{0}$, and complementarity $\mu_i g_i(\mathbf{x}) = 0$ |
 
 ---
@@ -84,9 +84,9 @@ Throughout the 18 chapters, worked-solution tutorials, and `engnumeric` modules:
 
 | Symbol | Definition | Plain-English Numerical Meaning |
 |---|---|---|
-| $(\mathbf{A}, \mathbf{b}, \mathbf{c})$ | Butcher tableau ($s$ stages, $c_i = \sum_j a_{ij}$) | Coefficients defining an explicit ($a_{ij} = 0$ for $j \ge i$) or implicit Runge–Kutta integrator |
+| $(\mathbf{A}, \mathbf{b}, \mathbf{c})$ | Butcher tableau ($s$ stages, $c_i = \sum_j a_{ij}$) | Coefficients defining an explicit ($a_{ij} = 0$ for $j \ge i$) or implicit Runge鈥揔utta integrator |
 | $R(z)$ | $1 + z\mathbf{b}^\top(\mathbf{I} - z\mathbf{A})^{-1}\mathbf{1}$, $z = h\lambda \in \mathbb{C}$ | **Linear stability function** on Dahlquist's test equation $y' = \lambda y$; method is stable at step $h$ when $\lvert R(h\lambda)\rvert \le 1$, **A-stable** if $\mathbb{C}^{-} \subseteq \{\lvert R(z)\rvert \le 1\}$, and **L-stable** if also $\lim_{\lvert z\rvert \to \infty} R(z) = 0$ |
 | $\mathbf{D}_N \in \mathbb{R}^{(N+1)\times(N+1)}$ | Chebyshev differentiation matrix on $[-1, 1]$ | Spectral collocation operator achieving exponential $\mathcal{O}(C^{-N})$ accuracy on analytic boundary-value problems (`bvp.cheb`) |
-| $r = \dfrac{\kappa \Delta t}{\Delta x^2}$, $\nu = \dfrac{a \Delta t}{\Delta x}$ | Parabolic Fourier number $r$; hyperbolic Courant number $\nu$ | Dimensionless time-step ratios: explicit 1D heat FTCS requires $r \le \frac{1}{2}$ ($r \le \frac{1}{4}$ in 2D); explicit upwind/Lax–Wendroff advection requires CFL condition $\lvert\nu\rvert \le 1$ |
-| $\phi(\theta)$ | Sweby TVD flux limiter (`minmod`, `superbee`, `van_leer`, `mc`) | Blends first-order upwind near shocks ($\phi = 0$) with second-order Lax–Wendroff on smooth waves ($\phi \approx 1$) to circumvent Godunov's linear monotonicity barrier (`pde.advect`) |
-| $a(u, v) = \ell(v)$ | $\int_\Omega \kappa\nabla u \cdot \nabla v\,\mathrm{d}\Omega = \int_\Omega f v\,\mathrm{d}\Omega + \int_{\Gamma_N} g_N v\,\mathrm{d}\Gamma$ | **Galerkin weak form**: assembled over $P_1$ triangles into $\mathbf{K}\mathbf{u} = \mathbf{f}$, converging as $\mathcal{O}(h)$ in the $H^1$ energy norm and $\mathcal{O}(h^2)$ in the $L^2$ norm (`fem.solve_poisson_2d`) |
+| $r = \dfrac{\kappa \Delta t}{\Delta x^2}$, $\nu = \dfrac{a \Delta t}{\Delta x}$ | Parabolic Fourier number $r$; hyperbolic Courant number $\nu$ | Dimensionless time-step ratios: explicit 1D heat FTCS requires $r \le \frac{1}{2}$ ($r \le \frac{1}{4}$ in 2D); explicit upwind/Lax鈥揥endroff advection requires CFL condition $\lvert\nu\rvert \le 1$ |
+| $\phi(\theta)$ | Sweby TVD flux limiter (`minmod`, `superbee`, `van_leer`, `mc`) | Blends first-order upwind near shocks ($\phi = 0$) with second-order Lax鈥揥endroff on smooth waves ($\phi \approx 1$) to circumvent Godunov's linear monotonicity barrier (`pde.advect`) |
+| $a(u, v) = \ell(v)$ | $\int_\Omega \kappa\nabla u \cdot \nabla v\,\mathrm{d}\Omega = \int_\Omega f v\,\mathrm{d}\Omega + \int_{\Gamma_N} g_N v\,\mathrm{d}\Gamma$ | **Galerkin weak form**: assembled over $P_1$ triangles into $\mathbf{K}\mathbf{u} = \mathbf{f}$, converging as $\mathcal{O}(h)$ in the $H^1$ energy norm and $\mathcal{O}(h^2)$ in the $L^2$ norm (`fem.poisson_p1`, `fem.errors_2d`) |

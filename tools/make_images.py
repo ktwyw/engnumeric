@@ -106,19 +106,19 @@ def make_hero() -> None:
 
 
 def make_checks_overview() -> None:
-    """Two-panel verification summary: 370/370 domain pass counts and algebraic vs spectral convergence."""
+    """Two-panel verification summary: 390/390 domain pass counts and algebraic vs spectral convergence."""
     domains = [
-        ("IVP & stiff ODEs", 38),
-        ("Optimisation", 37),
+        ("IVP & stiff ODEs", 42),
+        ("Optimisation", 39),
         ("Scalar & system roots", 35),
         ("Direct linear algebra", 33),
         ("Approximation & splines", 29),
         ("Quadrature & QMC", 28),
+        ("Eigenvalues & SVD", 27),
+        ("Parabolic & hyperbolic PDEs", 27),
         ("IEEE 754 floating point", 26),
-        ("Eigenvalues & SVD", 24),
-        ("Parabolic & hyperbolic PDEs", 23),
-        ("Galerkin finite elements", 22),
-        ("Iterative & multigrid", 21),
+        ("Iterative & multigrid", 25),
+        ("Galerkin finite elements", 25),
         ("Fourier & Bluestein FFT", 20),
         ("AD & differentiation", 16),
         ("BVPs & spectral methods", 12),
@@ -136,8 +136,8 @@ def make_checks_overview() -> None:
         ax1.text(c + 0.8, yi, f"{c}/{c}", va="center", ha="left", fontsize=7.6, color=COLORS["ink"])
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(names, fontsize=7.9)
-    ax1.set_xlim(0, 46)
-    ax1.set_xlabel("Automated checks passed (370 / 370 total)")
+    ax1.set_xlim(0, 50)
+    ax1.set_xlabel("Automated checks passed (390 / 390 total)")
     ax1.tick_params(axis="y", which="minor", left=False, right=False)
     panel_label(ax1, "(a)", "Stratified validation by domain")
 

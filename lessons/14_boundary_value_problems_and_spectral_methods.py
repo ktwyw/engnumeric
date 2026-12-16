@@ -578,7 +578,7 @@ show_figure(fig, "ch14_bratu_eigen_spectral")
 # ### Self-Check Questions
 #
 # <details>
-# <summary><strong>Self-Check Question 1: Why does eliminating a ghost point y_(n+1) at a convective fin tip preserve tridiagonal structure instead of creating a new extra unknown?</strong></summary>
+# <summary><strong>Self-Check Question 1: Why does eliminating a ghost point yₙ₊₁ at a convective fin tip preserve tridiagonal structure instead of creating a new extra unknown?</strong></summary>
 #
 # Because two independent second-order equations hold simultaneously at the boundary node $x_n = L$:
 # the interior differential equation $(y_{n+1} - 2y_n + y_{n-1})/h^2 = m^2 y_n$ and the centred
@@ -589,7 +589,7 @@ show_figure(fig, "ch14_bratu_eigen_spectral")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: In Bratu's slab problem y'' + lambda exp(y) = 0, why does starting Newton from y = 0 find one physical solution while starting from 6 sin(pi x) finds a second solution?</strong></summary>
+# <summary><strong>Self-Check Question 2: In Bratu's slab problem y″ + λ exp(y) = 0, why does starting Newton from y = 0 find one physical solution while starting from 6 sin(π x) finds a second solution?</strong></summary>
 #
 # Below the critical ignition threshold $\lambda_c \approx 3.5138$, the nonlinear reaction-diffusion
 # operator possesses two distinct fixed points separated by a basin boundary: a low-temperature

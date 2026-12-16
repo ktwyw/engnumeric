@@ -154,11 +154,12 @@ def ic_preconditioner(A):
     return lambda r: back_substitution(L.T, forward_substitution(L, r))
 
 
-def gmres(A, b, x0=None, restart: int = 50, tol: float = 1e-10, maxiter: int = 1000) -> Result:
-    """Restarted GMRES(m) for general nonsingular A: Arnoldi builds an orthonormal Krylov basis, Givens rotations
-    keep the small least-squares problem triangular, and the residual norm is known at every step without
-    forming x. Minimises ||b - A x|| over the Krylov space."""
+def gmres(A, b, x0=None, restart: int = 50, tol: float = 1e-10, maxiter: int = 1000, M=None) -> Result:
+    """Restarted GMRES(m) for general nonsingular A (optionally right-preconditioned by callable M applying M^-1):
+    Arnoldi builds an orthonormal Krylov basis, Givens rotations keep the small least-squares problem triangular,
+    and the true unpreconditioned residual norm ||b - A x|| is known at every step without forming x."""
     Av = _matvec(A)
+    Minv = M if M is not None else (lambda v: v)
     b = np.asarray(b, float)
     n = len(b)
     x = np.zeros(n) if x0 is None else np.array(x0, float)
@@ -179,7 +180,7 @@ def gmres(A, b, x0=None, restart: int = 50, tol: float = 1e-10, maxiter: int = 1
         V[:, 0] = r / beta
         j_done = 0
         for j in range(m):
-            w = Av(V[:, j])
+            w = Av(Minv(V[:, j]))
             for i in range(j + 1):  # modified Gram-Schmidt Arnoldi
                 H[i, j] = V[:, i] @ w
                 w -= H[i, j] * V[:, i]
@@ -203,15 +204,17 @@ def gmres(A, b, x0=None, restart: int = 50, tol: float = 1e-10, maxiter: int = 1
         y = np.zeros(j_done)
         for i in range(j_done - 1, -1, -1):
             y[i] = (g[i] - H[i, i + 1 : j_done] @ y[i + 1 :]) / H[i, i]
-        x = x + V[:, :j_done] @ y
+        x = x + Minv(V[:, :j_done] @ y)
         if res[-1] < tol:
             return Result(x, True, total, residuals=res)
     return Result(x, False, total, residuals=res, message="maximum iterations")
 
 
-def bicgstab(A, b, x0=None, tol: float = 1e-10, maxiter: int = 2000) -> Result:
-    """Bi-conjugate gradient stabilised (van der Vorst 1992) for nonsymmetric A: short recurrences, no restart."""
+def bicgstab(A, b, x0=None, tol: float = 1e-10, maxiter: int = 2000, M=None) -> Result:
+    """Bi-conjugate gradient stabilised (van der Vorst 1992) for nonsymmetric A, optionally right-preconditioned
+    by callable M applying M^-1: short recurrences, no restart."""
     Av = _matvec(A)
+    Minv = M if M is not None else (lambda u: u)
     b = np.asarray(b, float)
     x = np.zeros_like(b) if x0 is None else np.array(x0, float)
     r = b - Av(x)
@@ -226,24 +229,26 @@ def bicgstab(A, b, x0=None, tol: float = 1e-10, maxiter: int = 2000) -> Result:
             return Result(x, False, k, residuals=res, message="breakdown")
         beta = (rho_new / rho) * (alpha / omega)
         p = r + beta * (p - omega * v)
-        v = Av(p)
+        p_hat = Minv(p)
+        v = Av(p_hat)
         denom_alpha = float(r_hat @ v)
         if denom_alpha == 0.0:
             return Result(x, False, k, residuals=res, message="breakdown")
         alpha = rho_new / denom_alpha
         s = r - alpha * v
         if np.linalg.norm(s) / nb < tol:
-            x += alpha * p
+            x += alpha * p_hat
             res.append(float(np.linalg.norm(s) / nb))
             return Result(x, True, k, residuals=res)
-        t = Av(s)
+        s_hat = Minv(s)
+        t = Av(s_hat)
         tt = float(t @ t)
         if tt == 0.0:
             return Result(x, False, k, residuals=res, message="breakdown")
         omega = (t @ s) / tt
         if omega == 0.0:
             return Result(x, False, k, residuals=res, message="breakdown")
-        x += alpha * p + omega * s
+        x += alpha * p_hat + omega * s_hat
         r = s - omega * t
         rho = rho_new
         res.append(float(np.linalg.norm(r) / nb))
@@ -303,11 +308,24 @@ def _prolong(e, n_fine):
     return out
 
 
+def _check_mg_grid(arr: np.ndarray) -> int:
+    if arr.ndim not in (1, 2):
+        raise ValueError(f"Multigrid expects a 1-D or 2-D interior array (got ndim={arr.ndim}).")
+    n = arr.shape[0]
+    if arr.ndim == 2 and arr.shape[1] != n:
+        raise ValueError(f"2-D multigrid requires a square n x n interior grid (got {arr.shape}).")
+    if n < 1 or ((n + 1) & n) != 0:
+        raise ValueError(f"Geometric multigrid requires n = 2^k - 1 interior points per side (got n={n}).")
+    return n
+
+
 def v_cycle(u, f, h, pre: int = 2, post: int = 2, weight: float | None = None):
     """One multigrid V-cycle for -Laplacian u = f with zero Dirichlet boundaries on a grid of 2^k - 1 interior
     points per side: weighted-Jacobi smoothing, full-weighting restriction, recursive coarse solve, linear
     interpolation. Smoothing damps high-frequency error; the coarse grid removes the smooth error."""
-    n = u.shape[0]
+    u = np.asarray(u, float)
+    f = np.asarray(f, float)
+    n = _check_mg_grid(u)
     weight = weight if weight is not None else (2 / 3 if u.ndim == 1 else 0.8)
     if n <= 3:  # coarsest grid: solve exactly
         M = (2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1)) / h**2 if u.ndim == 1 else poisson2d(n) / h**2
@@ -320,9 +338,27 @@ def v_cycle(u, f, h, pre: int = 2, post: int = 2, weight: float | None = None):
     return _smooth(u, f, h, post, weight)
 
 
+def fmg(f, h: float, cycles: int = 1, pre: int = 2, post: int = 2) -> np.ndarray:
+    """Full Multigrid (nested iteration, Briggs et al. 2000): restrict the right-hand side to the coarsest grid,
+    solve directly, and prolongate upward with `cycles` V-cycles per level. Reaches discretization-level accuracy
+    in O(N) total work."""
+    f = np.asarray(f, float)
+    n = _check_mg_grid(f)
+    if n <= 3:
+        M = (2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1)) / h**2 if f.ndim == 1 else poisson2d(n) / h**2
+        return np.linalg.solve(M, f.ravel()).reshape(f.shape)
+    fc = _restrict(f)
+    uc = fmg(fc, 2 * h, cycles=cycles, pre=pre, post=post)
+    u = _prolong(uc, n)
+    for _ in range(cycles):
+        u = v_cycle(u, f, h, pre=pre, post=post)
+    return u
+
+
 def multigrid(f, h: float, tol: float = 1e-10, maxiter: int = 50, u0=None) -> Result:
     """Repeated V-cycles; the residual falls by a roughly grid-independent factor per cycle."""
     f = np.asarray(f, float)
+    _check_mg_grid(f)
     u = np.zeros_like(f) if u0 is None else np.array(u0, float)
     nf = np.linalg.norm(f) or 1.0
     res = [float(np.linalg.norm(f - _apply_poisson(u, h)) / nf)]

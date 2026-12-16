@@ -592,7 +592,7 @@ show_figure(fig, "ch17_design_optimisation_and_modal_check")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 3: At the minimum-mass 5 W design, why does the Augmented Lagrangian multiplier nu_1 on the heat-duty constraint take a positive value (5.47) while nu_2 and nu_3 equal zero?</strong></summary>
+# <summary><strong>Self-Check Question 3: At the minimum-mass 5 W design, why does the Augmented Lagrangian multiplier ν₁ on the heat-duty constraint take a positive value (5.47) while ν₂ and ν₃ equal zero?</strong></summary>
 #
 # By Karush-Kuhn-Tucker complementary slackness ( $\nu_j g_j(\mathbf{z}^{\ast}) = 0$, $\nu_j \ge 0$ ),
 # inactive geometric bounds ( $L^{\ast} = 125.7\text{ mm} < 200\text{ mm}$ and

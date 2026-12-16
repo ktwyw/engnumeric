@@ -1,4 +1,4 @@
-# Power curve of a 2 MW wind turbine (kW) at integer wind speeds: cut-in 3 m/s, cubic rise to rated power at 12 m/s,
+# [SYNTHETIC TEACHING DATASET] Power curve of a 2 MW wind turbine (kW) at integer wind speeds: cut-in 3 m/s, cubic rise to rated power at 12 m/s,
 # flat to cut-out at 25 m/s, zero beyond. A manufacturer-style table: exact values, no noise.
 # Columns: wind_m_s, power_kW.
 wind_m_s,power_kW

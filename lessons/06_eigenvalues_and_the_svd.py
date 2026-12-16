@@ -505,7 +505,7 @@ show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: Suppose a 100 x 100 matrix A has singular values s_k = 2^(-k) for k = 0, 1, ..., 99. What is its 2-norm condition number, and what rank k is required for a 2-norm low-rank approximation error below 1e-6?</strong></summary>
+# <summary><strong>Self-Check Question 2: Suppose a 100 × 100 matrix A has singular values σₖ = 2⁻ᵏ for k = 0, 1, …, 99. What is its 2-norm condition number, and what rank k is required for a 2-norm low-rank approximation error below 10⁻⁶?</strong></summary>
 #
 # Here $\sigma_1 = 2^0 = 1$ and $\sigma_{100} = 2^{-99} \approx 1.58 \times 10^{-30}$, so
 # $\kappa_2(\mathbf{A}) = \sigma_1 / \sigma_{100} = 2^{99} \approx 6.34 \times 10^{29}$ (numerically
@@ -517,7 +517,7 @@ show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 3: When solving the structural vibration problem K v = omega^2 M v with non-uniform floor masses M = diag(m_1, ..., m_n), are the physical mode shapes v_i orthogonal in the standard Euclidean dot product v_i^T v_j?</strong></summary>
+# <summary><strong>Self-Check Question 3: When solving the structural vibration problem K v = ω² M v with non-uniform floor masses M = diag(m₁, …, mₙ), are the physical mode shapes vᵢ orthogonal in the standard Euclidean dot product vᵢᵀ vⱼ?</strong></summary>
 #
 # No. The eigenvectors $\mathbf{w}_i$ of the symmetrised matrix $\mathbf{M}^{-1/2}\mathbf{K}\mathbf{M}^{-1/2}$
 # satisfy standard Euclidean orthonormality $\mathbf{w} _i^{\mathsf{T}}\mathbf{w} _j = \delta_{ij}$.

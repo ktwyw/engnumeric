@@ -31,10 +31,12 @@ def heat_1d(
     bc=(0.0, 0.0),
     source=None,
     snapshots: int = 5,
+    rannacher: bool = False,
 ) -> dict:
     """u_t = kappa u_xx on [0, L] with Dirichlet values bc, nx intervals, nt steps: theta = 0 explicit (FTCS,
     stable only for r = kappa dt/dx^2 <= 1/2), 1 fully implicit, 1/2 Crank-Nicolson (second order in time,
-    unconditionally stable but oscillatory for large r). Each implicit step is one tridiagonal (Thomas) solve."""
+    unconditionally stable but oscillatory for rough initial/boundary data at large r unless rannacher=True
+    replaces step 1 with two Backward-Euler half-steps of size dt/2). Each implicit step is one Thomas solve."""
     x = np.linspace(0, L, nx + 1)
     dx, dt = L / nx, T / nt
     r = kappa * dt / dx**2
@@ -47,7 +49,24 @@ def heat_1d(
     lower[0] = upper[-1] = 0.0
     keep = set(np.linspace(0, nt, snapshots).astype(int))
     snaps = {0: u.copy()}
-    for n in range(1, nt + 1):
+    start_step = 1
+    if rannacher and nt >= 1:
+        r_half = 0.5 * r
+        lo_be = np.full(m, -r_half)
+        di_be = np.full(m, 1.0 + 2.0 * r_half)
+        up_be = np.full(m, -r_half)
+        lo_be[0] = up_be[-1] = 0.0
+        for sub in range(2):
+            rhs_be = u[1:-1].copy()
+            if source is not None:
+                rhs_be = rhs_be + 0.5 * dt * source(x[1:-1], (0.5 * (sub + 1)) * dt)
+            rhs_be[0] += r_half * bc[0]
+            rhs_be[-1] += r_half * bc[1]
+            u[1:-1] = thomas(lo_be, di_be, up_be, rhs_be)
+        if 1 in keep:
+            snaps[1] = u.copy()
+        start_step = 2
+    for n in range(start_step, nt + 1):
         ui = u[1:-1]
         explicit = ui + (1 - theta) * r * (u[2:] - 2 * ui + u[:-2])
         if source is not None:
@@ -199,22 +218,19 @@ def laplace_2d(
         its = r.iterations
     else:
         w = omega or 2 / (1 + np.sin(np.pi * h))
-        its, delta = 0, np.inf
-        while delta >= tol and its < 20000:
+        f_int = (f(Xf[1:-1, 1:-1], Yf[1:-1, 1:-1]) if f else np.zeros((n, n))).astype(float)
+        h2_f = h * h * f_int
+        norm_rhs = float(np.linalg.norm(rhs)) or 1.0
+        its = 0
+        while its < 20000:
             its += 1
-            delta = 0.0
             for i in range(1, n + 1):
                 for j in range(1, n + 1):
-                    new = 0.25 * (
-                        U[i - 1, j]
-                        + U[i + 1, j]
-                        + U[i, j - 1]
-                        + U[i, j + 1]
-                        + h * h * (f(Xf[i, j], Yf[i, j]) if f else 0.0)
-                    )
-                    d = w * (new - U[i, j])
-                    U[i, j] += d
-                    delta = max(delta, abs(d))
+                    new = 0.25 * (U[i - 1, j] + U[i + 1, j] + U[i, j - 1] + U[i, j + 1] + h2_f[i - 1, j - 1])
+                    U[i, j] += w * (new - U[i, j])
+            lap = (4.0 * U[1:-1, 1:-1] - U[:-2, 1:-1] - U[2:, 1:-1] - U[1:-1, :-2] - U[1:-1, 2:]) / (h * h)
+            if float(np.linalg.norm(f_int - lap)) / norm_rhs < tol:
+                break
     return {"x": g, "u": U, "iterations": its}
 
 

@@ -206,6 +206,128 @@ def implicit_rk(f, t_span, y0, h: float, method: str = "radau5", jac=None) -> di
     return {"t": np.array(ts), "y": np.array(ys)}
 
 
+def radau_adaptive(
+    f,
+    t_span,
+    y0,
+    rtol: float = 1e-6,
+    atol: float = 1e-9,
+    h0: float | None = None,
+    jac=None,
+    max_steps: int = 20000,
+) -> dict:
+    """Adaptive L-stable 3-stage order-5 Radau IIA integrator for stiff initial-value problems (Hairer & Wanner 1996,
+    Solving ODEs II, Ch. IV.8). Uses an embedded stabilized companion error estimator filtered by (I - h gamma_0 J)^-1
+    so ultra-stiff modes damped by Radau IIA do not trigger spurious step rejections."""
+    from .linalg import lu, lu_solve
+
+    tab = TABLEAUX["radau5"]
+    s = 3
+    t0, t1 = float(t_span[0]), float(t_span[1])
+    y = np.array(y0, float)
+    n = len(y)
+    t = t0
+    jf = jac or (lambda tt, yy: _jac_fd(f, tt, yy))
+
+    # Hairer-Wanner stabilized embedded error weights: sum_{i=0}^3 e_i c_i^q = 0 for q = 0, 1, 2 with c_0 = 0
+    eigs_A = np.linalg.eigvals(tab.A)
+    gamma0 = float(np.real(eigs_A[np.argmin(np.abs(eigs_A.imag))]))
+    V_err = np.vstack([np.ones(s), tab.c, tab.c**2])
+    e_stages = np.linalg.solve(V_err, np.array([-gamma0, 0.0, 0.0]))
+
+    f0 = np.asarray(f(t, y), float)
+    evals = 1
+    jac_evals = 0
+    if h0 is None:
+        sc0 = atol + rtol * np.maximum(1.0, np.abs(y))
+        nrm = float(np.sqrt(np.mean((f0 / sc0) ** 2)))
+        h = min(abs(t1 - t0), max(1e-6, 0.01 / max(nrm, 1e-4)))
+    else:
+        h = min(float(h0), t1 - t0)
+
+    ts, ys = [t], [y.copy()]
+    accepted = rejected = 0
+    err_prev = 1e-2
+
+    while t < t1 and accepted + rejected < max_steps:
+        if t + h > t1:
+            h = t1 - t
+        J0 = jf(t, y)
+        jac_evals += 1
+        # Solve 3-stage implicit Radau IIA equations by Newton
+        K = np.tile(f0, (s, 1))
+        converged_newton = False
+        newton_tol = 0.05 * min(rtol, 1e-3)
+        for it_n in range(12):
+            Y = y + h * (tab.A @ K)
+            F_st = np.array([f(t + tab.c[i] * h, Y[i]) for i in range(s)], dtype=float)
+            evals += s
+            G = K - F_st
+            Js = [J0 if it_n == 0 else jf(t + tab.c[i] * h, Y[i]) for i in range(s)]
+            if it_n > 0:
+                jac_evals += s
+            M = np.eye(s * n)
+            for i in range(s):
+                for j in range(s):
+                    M[i * n : (i + 1) * n, j * n : (j + 1) * n] -= h * tab.A[i, j] * Js[i]
+            try:
+                dK = np.linalg.solve(M, -G.ravel()).reshape(s, n)
+            except np.linalg.LinAlgError:
+                break
+            K += dK
+            sc_k = atol / max(h, 1e-30) + rtol * np.maximum(1.0, np.max(np.abs(K), axis=0))
+            if float(np.sqrt(np.mean((dK / sc_k) ** 2))) <= newton_tol:
+                converged_newton = True
+                break
+
+        if not converged_newton:
+            rejected += 1
+            h *= 0.5
+            if h < 1e-15 * max(1.0, abs(t)):
+                raise RuntimeError("radau_adaptive step size underflow during Newton solve.")
+            continue
+
+        y_new = y + h * (tab.b @ K)  # stiffly accurate: equals Y[-1]
+        f_new = F_st[-1]
+        # Stabilized companion error estimate: (I - h gamma0 J0) err_vec = h (gamma0 f0 + e_stages @ K)
+        lu_filt = lu(np.eye(n) - h * gamma0 * J0)
+        rhs_err = h * (gamma0 * f0 + e_stages @ K)
+        err_vec = lu_solve(lu_filt, rhs_err)
+        sc = atol + rtol * np.maximum(np.abs(y), np.abs(y_new))
+        err = float(np.sqrt(np.mean((err_vec / sc) ** 2)))
+        if err > 1.0:
+            # Hairer-Wanner second-pass stabilized filter to distinguish genuine error from initial stiff transient
+            f_pert = np.asarray(f(t, y + err_vec), float)
+            evals += 1
+            err_vec = lu_solve(lu_filt, h * (gamma0 * f_pert + e_stages @ K))
+            err = float(np.sqrt(np.mean((err_vec / sc) ** 2)))
+
+        if err <= 1.0:
+            t = t + h
+            y = y_new
+            f0 = np.asarray(f(t, y), float) if accepted == 0 else f_new
+            if accepted == 0:
+                evals += 1
+            ts.append(t)
+            ys.append(y.copy())
+            accepted += 1
+            fac = 0.9 * (err ** (-0.25)) * ((max(err_prev, 1e-4) / max(err, 1e-12)) ** 0.08) if err > 1e-14 else 5.0
+            h *= min(8.0, max(0.2, fac))
+            err_prev = max(err, 1e-4)
+        else:
+            rejected += 1
+            h *= max(0.2, 0.9 * (err ** (-0.25)))
+
+    return {
+        "t": np.array(ts),
+        "y": np.array(ys),
+        "accepted": accepted,
+        "rejected": rejected,
+        "evaluations": evals,
+        "jacobian_evaluations": jac_evals,
+    }
+
+
 # ------------------------------------------------------------------ Dormand-Prince 5(4)
 _DP_C = np.array([0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1])
 _DP_A = np.array(
@@ -342,15 +464,19 @@ _BDF = {
     2: ([4 / 3, -1 / 3], 2 / 3),
     3: ([18 / 11, -9 / 11, 2 / 11], 6 / 11),
     4: ([48 / 25, -36 / 25, 16 / 25, -3 / 25], 12 / 25),
+    5: ([300 / 137, -300 / 137, 200 / 137, -75 / 137, 12 / 137], 60 / 137),
+    6: ([360 / 147, -450 / 147, 400 / 147, -225 / 147, 72 / 147, -10 / 147], 60 / 147),
 }
 
 
 def bdf(f, t_span, y0, h: float, order: int = 2, jac=None, tol: float = 1e-10) -> dict:
-    """Backward differentiation formulas y_{n+1} = sum a_j y_{n-j} + h beta f(t_{n+1}, y_{n+1}), orders 1-4
+    """Backward differentiation formulas y_{n+1} = sum a_j y_{n-j} + h beta f(t_{n+1}, y_{n+1}), orders 1-6
     (BDF1 = backward Euler), each step solved by Newton's method. The first order - 1 values come from the
     5th-order, L-stable Radau IIA method (starting with lower-order BDF steps would leave an O(h^2) error in the
-    history and cap the global order at 2). A-stable for orders 1 and 2, A(alpha)-stable up to 6: the workhorse
-    for stiff problems."""
+    history and cap the global order at 2). A-stable for orders 1 and 2, A(alpha)-stable up to 6 (orders >= 7 are
+    zero-unstable): the workhorse for stiff problems."""
+    if order not in _BDF:
+        raise ValueError(f"BDF order must be in 1..6 (got {order}); orders >= 7 are zero-unstable.")
     t0, t1 = t_span
     n = max(1, int(round((t1 - t0) / h)))
     h = (t1 - t0) / n

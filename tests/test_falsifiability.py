@@ -322,6 +322,99 @@ def test_plotting_helpers_and_datasets():
     assert len(datasets.available()) == 8
     for name in datasets.available():
         assert datasets.path(name).is_file()
-        assert len(datasets.describe(name)) > 10
+        assert "[SYNTHETIC TEACHING DATASET]" in datasets.describe(name)
+        loaded = datasets.load(name)
+        assert "[SYNTHETIC TEACHING DATASET]" in loaded["header"]
+        assert loaded["data"].ndim == 2 and loaded["data"].shape[1] == len(loaded["columns"])
+        for col in loaded["columns"]:
+            assert len(loaded[col]) == loaded["data"].shape[0]
     with pytest.raises(KeyError):
         datasets.path("nonexistent.csv")
+    with pytest.raises(KeyError):
+        datasets.describe("nonexistent.csv")
+
+
+def test_v11_stiff_radau_adaptive_bdf6_rannacher_fmg_qr_svd_and_fem2d():
+    """Verify v1.1.0 numerical upgrades: BDF5/6, radau_adaptive, Rannacher damping, FMG, preconditioned GMRES/BiCGSTAB,
+    QR-preconditioned tall/wide SVD, variable-kappa 2D FEM with Dunavant errors_2d, and FD-fallback optimizers."""
+    from engnumeric import ode
+
+    # 1. BDF5 & BDF6 + order > 6 barrier guard
+    with pytest.raises(ValueError):
+        ode.bdf(lambda t, y: -y, (0.0, 1.0), [1.0], 0.1, order=7)
+    e5_coarse = abs(ode.bdf(lambda t, y: -y, (0.0, 1.0), [1.0], 0.05, order=5)["y"][-1, 0] - math.exp(-1.0))
+    e5_fine = abs(ode.bdf(lambda t, y: -y, (0.0, 1.0), [1.0], 0.025, order=5)["y"][-1, 0] - math.exp(-1.0))
+    assert e5_coarse / e5_fine > 28.0
+    e6_fine = abs(ode.bdf(lambda t, y: -y, (0.0, 1.0), [1.0], 0.05, order=6)["y"][-1, 0] - math.exp(-1.0))
+    assert e6_fine < 1e-9
+
+    # 2. Adaptive L-stable Radau IIA on stiff Robertson kinetics over [0, 10^5]
+    rob = lambda t, y: np.array(
+        [-0.04 * y[0] + 1e4 * y[1] * y[2], 0.04 * y[0] - 1e4 * y[1] * y[2] - 3e7 * y[1] ** 2, 3e7 * y[1] ** 2]
+    )
+    sol_r = ode.radau_adaptive(rob, (0.0, 1.0e5), [1.0, 0.0, 0.0], rtol=1e-6, atol=1e-10)
+    assert sol_r["accepted"] < 300
+    assert float(np.sum(sol_r["y"][-1])) == pytest.approx(1.0, abs=1e-10)
+    assert np.all(sol_r["y"][-1] >= -1e-12)
+    assert sol_r["y"][-1, 0] == pytest.approx(0.017866, abs=2e-4)
+
+    # 3. Rannacher damping eliminates Crank-Nicolson non-physical negative spike undershoot at high r
+    u0_spike = np.zeros(41)
+    u0_spike[20] = 1.0
+    cn_ring = pde.heat_1d(u0_spike, 1.0, 1.0, 0.12, 40, 3, theta=0.5, rannacher=False)["u"]
+    cn_damp = pde.heat_1d(u0_spike, 1.0, 1.0, 0.12, 40, 3, theta=0.5, rannacher=True)["u"]
+    assert float(np.min(cn_ring)) < -0.2  # plain CN violates heat minimum principle on rough spike at large r
+    assert float(np.min(cn_damp)) >= -1e-14  # Rannacher preserves M-matrix positivity u >= 0 everywhere
+
+    # 4. Multigrid n = 2^k - 1 guard, FMG, and right-preconditioned GMRES/BiCGSTAB
+    with pytest.raises(ValueError):
+        it.multigrid(np.ones((10, 10)), 1.0 / 11.0)
+    u_fmg = it.fmg(np.ones((31, 31)), 1.0 / 32.0, cycles=1)
+    u_mg = it.multigrid(np.ones((31, 31)), 1.0 / 32.0, tol=1e-12).x
+    assert float(np.max(np.abs(u_fmg - u_mg))) < 2e-4
+
+    rng = np.random.default_rng(123)
+    scales = 10.0 ** np.linspace(0.0, 4.0, 30)
+    A_ns = np.diag(scales) @ (4.0 * np.eye(30) - 1.2 * np.eye(30, k=1) - 0.6 * np.eye(30, k=-1))
+    b_ns = rng.normal(size=30)
+    M_jac = it.jacobi_preconditioner(A_ns)
+    gm_plain = it.gmres(A_ns, b_ns, restart=15, tol=1e-10, maxiter=200)
+    gm_prec = it.gmres(A_ns, b_ns, restart=15, tol=1e-10, maxiter=200, M=M_jac)
+    bi_prec = it.bicgstab(A_ns, b_ns, tol=1e-10, M=M_jac)
+    assert gm_prec.converged and gm_prec.iterations < gm_plain.iterations
+    assert bi_prec.converged and np.allclose(A_ns @ bi_prec.x, b_ns, atol=1e-8)
+
+    # 5. QR-preconditioned tall and wide SVD
+    for shape in ((140, 7), (6, 130)):
+        M_mat = rng.normal(size=shape) * (10.0 ** np.linspace(0, -8, shape[1]))
+        U, s, Vt = eigen.svd(M_mat)
+        k_min = min(shape)
+        assert U.shape == (shape[0], k_min) and Vt.shape == (k_min, shape[1])
+        assert np.allclose(U.T @ U, np.eye(k_min), atol=1e-12)
+        assert np.allclose(Vt @ Vt.T, np.eye(k_min), atol=1e-12)
+        assert np.allclose((U * s) @ Vt, M_mat, atol=1e-11)
+
+    # 6. Variable-kappa 2D FEM + Dunavant errors_2d + FD-fallback optimizers
+    ex_u = lambda x, y: np.sin(math.pi * x) * np.sin(math.pi * y)
+    gex_u = lambda x, y: (
+        math.pi * np.cos(math.pi * x) * np.sin(math.pi * y),
+        math.pi * np.sin(math.pi * x) * np.cos(math.pi * y),
+    )
+    kap_xy = lambda x, y: 1.0 + x + 0.5 * y
+    rhs_xy = lambda x, y: (
+        -math.pi * np.cos(math.pi * x) * np.sin(math.pi * y)
+        - 0.5 * math.pi * np.sin(math.pi * x) * np.cos(math.pi * y)
+        + 2.0 * (math.pi**2) * kap_xy(x, y) * ex_u(x, y)
+    )
+    e2_list = []
+    for nm in (6, 12):
+        pts, tris = fem.unit_square_mesh(nm)
+        bnd = np.where((pts[:, 0] == 0) | (pts[:, 0] == 1) | (pts[:, 1] == 0) | (pts[:, 1] == 1))[0]
+        uf = fem.poisson_p1(pts, tris, rhs_xy, lambda x, y: np.zeros_like(x), bnd, kappa=kap_xy)["u"]
+        e2_list.append(fem.errors_2d(pts, tris, uf, ex_u, gex_u))
+    assert e2_list[0]["L2"] / e2_list[1]["L2"] > 3.6
+    assert e2_list[0]["H1"] / e2_list[1]["H1"] > 1.85
+
+    assert np.allclose(opt.hess_fd(opt.rosenbrock, [0.8, 0.7]), opt.rosenbrock_hess([0.8, 0.7]), atol=1e-5)
+    assert np.allclose(opt.lbfgs(opt.rosenbrock, [-1.2, 1.0], tol=1e-6).x, [1.0, 1.0], atol=1e-4)
+    assert np.allclose(opt.trust_region(opt.rosenbrock, [-1.2, 1.0], tol=1e-7).x, [1.0, 1.0], atol=1e-5)

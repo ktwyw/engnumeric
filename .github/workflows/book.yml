@@ -26,6 +26,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install ".[book]"
+      - name: Convert HTML <details> cards to MyST KaTeX dropdowns for web build
+        run: python tools/prepare_myst_book.py
       - name: Build the HTML site (notebooks are stored executed)
         env:
           BASE_URL: /${{ github.event.repository.name }}

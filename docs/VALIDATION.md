@@ -4,7 +4,7 @@ Generated deterministically by `python docs/validate.py` (`seed = 2026`) and ver
 Checks compare `engnumeric` (pure-NumPy core) against exact algebraic/analytical identities, `scipy`/`LAPACK`/`HiGHS`
 reference solvers, theoretical asymptotic convergence orders, and physical invariance/conservation laws.
 
-**370 / 370 automated verification checks pass across 15 domains.**
+**390 / 390 automated verification checks pass across 15 domains.**
 
 ## Summary by Domain
 
@@ -13,16 +13,16 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | Floating point | `26 / 26` | PASS |
 | Roots of equations | `35 / 35` | PASS |
 | Linear systems: direct methods | `33 / 33` | PASS |
-| Iterative methods | `21 / 21` | PASS |
-| Eigenvalues and the SVD | `24 / 24` | PASS |
+| Iterative methods | `25 / 25` | PASS |
+| Eigenvalues and the SVD | `27 / 27` | PASS |
 | Interpolation and approximation | `29 / 29` | PASS |
 | Quadrature | `28 / 28` | PASS |
 | Differentiation | `16 / 16` | PASS |
-| Initial-value problems | `38 / 38` | PASS |
+| Initial-value problems | `42 / 42` | PASS |
 | Boundary-value problems | `12 / 12` | PASS |
-| Partial differential equations | `23 / 23` | PASS |
-| Finite elements | `22 / 22` | PASS |
-| Optimisation | `37 / 37` | PASS |
+| Partial differential equations | `27 / 27` | PASS |
+| Finite elements | `25 / 25` | PASS |
+| Optimisation | `39 / 39` | PASS |
 | Fourier analysis | `20 / 20` | PASS |
 | Invariance, parity and preconditioning | `6 / 6` | PASS |
 
@@ -51,9 +51,9 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | softmax sums to 1 for huge inputs | identity | 1 | 1 | pass |
 | variance of 1e9 + [4, 7, 13, 16]: textbook one-pass formula is wrong | cancellation (true 30) | 1 | 1 | pass |
 | ... Welford's algorithm gives 30 | Welford 1962 | 30 | 30 | pass |
-| condition number of sqrt is 1/2 | /x f'/f/ | 0.5000000001 | 0.5 | pass |
-| condition number of log near 1 is 1//log x/ (large) | /x f'/f/ | 1000.499917 | 1000.499917 | pass |
-| condition number of exp at x = 50 is 50 | /x f'/f/ | 50 | 50 | pass |
+| condition number of sqrt is 1/2 | ∣x f'/f∣ | 0.5000000001 | 0.5 | pass |
+| condition number of log near 1 is 1/∣log x∣ (large) | ∣x f'/f∣ | 1000.499917 | 1000.499917 | pass |
+| condition number of exp at x = 50 is 50 | ∣x f'/f∣ | 50 | 50 | pass |
 | Richardson turns an O(h) forward difference into O(h^2) | error 0.052 -> 0.0008 | 0.0008653257155 | 0 | pass |
 | Aitken's delta^2 accelerates x = cos x: >100x smaller error from the same iterates | Aitken 1926 | 1 | 1 | pass |
 
@@ -78,7 +78,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... multiplicity m = 2 restores quadratic convergence (5 iterations) | modified Newton | 1 | 1 | pass |
 | fixed point of cos x (Dottie number) | 0.7390851332151607 | 0.7390851332 | 0.7390851332 | pass |
 | ... Aitken/Steffensen acceleration cuts the iterations by 10x | linear -> quadratic | 1 | 1 | pass |
-| Mueller finds the complex root of z^2 + 1 from real starts | /root/ = 1, root = +-i | 0 | 0 | pass |
+| Mueller finds the complex root of z^2 + 1 from real starts | ∣root∣ = 1, root = +-i | 0 | 0 | pass |
 | Horner value equals polyval | NumPy | 9.4652 | 9.4652 | pass |
 | Horner derivative equals polyder | NumPy | 18.294 | 18.294 | pass |
 | deflation of (x-1)(x-2)(x-3) by 3 leaves x^2 - 3x + 2 | synthetic division | 0 | 0 | pass |
@@ -94,7 +94,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... quadratic convergence: residual order 2 | theory | 1.958152653 | 2 | pass |
 | Broyden reaches the same solution | SciPy fsolve | 2.220446049e-16 | 0 | pass |
 | ... superlinearly (order between 1 and 2) | Dennis & More 1974 | 1.160017734 | 1.5 | pass |
-| Newton without line search diverges on atan x from x0 = 2 (and says so) | /x0/ > 1.39 diverges | 1 | 1 | pass |
+| Newton without line search diverges on atan x from x0 = 2 (and says so) | ∣x0∣ > 1.39 diverges | 1 | 1 | pass |
 | ... homotopy continuation reaches the root 0 | continuation | 0 | 0 | pass |
 
 ## Linear systems: direct methods
@@ -103,7 +103,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 |---|---|---|---|:-:|
 | LU with partial pivoting solves a random 50 x 50 system | numpy.linalg.solve | 9.880984919e-15 | 0 | pass |
 | PA = LU | identity | 3.108624469e-15 | 0 | pass |
-| partial pivoting keeps multipliers /l_ij/ <= 1 | by construction | 1 | 1 | pass |
+| partial pivoting keeps multipliers ∣l_ij∣ <= 1 | by construction | 1 | 1 | pass |
 | complete pivoting: PAQ = LU | identity | 1.776356839e-15 | 0 | pass |
 | complete pivoting solves the system | numpy | 7.105427358e-15 | 0 | pass |
 | elimination without pivoting fails on a zero pivot | exact | 1 | 1 | pass |
@@ -128,7 +128,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | iterative refinement never makes the forward error worse (Hilbert n = 8) | Skeel 1980 | 1 | 1 | pass |
 | ... and improves it by >100x where extended precision exists | mixed-precision refinement | 1 | 1 | pass |
 | Householder QR reconstructs A | identity | 3.774758284e-15 | 0 | pass |
-| ... Q is orthogonal to machine precision | //Q^T Q - I// | 8.881784197e-16 | 0 | pass |
+| ... Q is orthogonal to machine precision | ∣∣Q^T Q - I∣∣ | 8.881784197e-16 | 0 | pass |
 | Givens QR: same R up to signs | uniqueness of QR | 4.440892099e-15 | 0 | pass |
 | classical Gram-Schmidt loses orthogonality (kappa = 1e7): loss > 1e-3 | ~ eps kappa^2 | 1 | 1 | pass |
 | ... modified Gram-Schmidt keeps it to ~ eps kappa (< 1e-7) | Bjorck 1967 | 1 | 1 | pass |
@@ -160,6 +160,10 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | multigrid solution equals the direct solution (2-D, n = 15) | numpy.linalg.solve | 1.358288482e-15 | 0 | pass |
 | 5-point Laplacian by multigrid: discretisation error falls 4x per halving of h | second order | 4.00144626 | 4 | pass |
 | 1-D multigrid converges to the exact parabola x(1 - x)/2 at the nodes | 2nd-order FD exact for quadratics | 1.186550858e-15 | 0 | pass |
+| Full Multigrid (1 cycle/level) on 63x63 2-D Poisson reaches discretization accuracy | Briggs et al. 2000 | 3.239140112e-05 | 0 | pass |
+| Full Multigrid (1-D, n = 63, 2 cycles/level) matches exact quadratic u = x(1-x)/2 | exact discrete | 9.175154689e-07 | 0 | pass |
+| right-preconditioned GMRES accelerates badly scaled nonsymmetric system | iters_prec < 0.5 iters_unprec | 1 | 1 | pass |
+| right-preconditioned BiCGSTAB matches direct LU solve to 10^-10 | van der Vorst 1992 | 2.497292156e-11 | 0 | pass |
 
 ## Eigenvalues and the SVD
 
@@ -176,19 +180,22 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | shifted QR algorithm: all eigenvalues of a random nonsymmetric 20 x 20 (complex pairs included) | numpy.linalg.eigvals | 2.528214537e-14 | 0 | pass |
 | ... fewer than 4 QR steps per eigenvalue on average | Wilkinson shift, quadratic convergence | 1 | 1 | pass |
 | symmetric 20 x 20 by the QR algorithm | numpy.linalg.eigvalsh | 2.309263891e-14 | 0 | pass |
-| unshifted QR converges, but linearly: >5x the steps of the shifted algorithm | ratios /lambda_{i+1}/lambda_i/ | 1 | 1 | pass |
+| unshifted QR converges, but linearly: >5x the steps of the shifted algorithm | ratios ∣lambda_{i+1}/lambda_i∣ | 1 | 1 | pass |
 | ... to the same eigenvalues 1..5 | exact | 1.731947918e-14 | 0 | pass |
 | Jacobi's method: eigenvalues | numpy.linalg.eigvalsh | 2.842170943e-14 | 0 | pass |
 | ... orthonormal eigenvectors satisfying S V = V Lambda | definition | 1.509903313e-14 | 0 | pass |
 | ... off-diagonal norm falls quadratically in the last sweeps | Henrici / Schonhage | 1 | 1 | pass |
-| one-sided Jacobi SVD: singular values | numpy.linalg.svd | 4.440892099e-15 | 0 | pass |
-| ... reconstructs A with orthonormal U and V | A = U S V^T | 8.10462808e-15 | 0 | pass |
+| one-sided Jacobi SVD: singular values | numpy.linalg.svd | 5.329070518e-15 | 0 | pass |
+| ... reconstructs A with orthonormal U and V | A = U S V^T | 9.325873407e-15 | 0 | pass |
 | ... and a wide matrix (via the transpose) | numpy | 5.773159728e-15 | 0 | pass |
 | 2-norm condition number from the SVD | numpy.linalg.cond | 14951058.64 | 14951058.64 | pass |
 | pseudoinverse of a rank-3 10 x 7 matrix | numpy.linalg.pinv | 2.636779683e-16 | 0 | pass |
-| Eckart-Young: //A - A_3//_2 = sigma_4 | Eckart & Young 1936 | 4.278333537 | 4.278333537 | pass |
+| Eckart-Young: ∣∣A - A_3∣∣_2 = sigma_4 | Eckart & Young 1936 | 4.278333537 | 4.278333537 | pass |
 | PCA recovers the principal axis at 0.5 rad | construction | 0.001043600775 | 0 | pass |
 | ... explained-variance ratio 9/10 | variances 9 and 1 | 0.9069698836 | 0.9 | pass |
+| QR-preconditioned tall SVD (120x8) reconstructs A to machine precision | Drmac & Veselic 2008 | 1.114313058e-14 | 0 | pass |
+| QR-preconditioned wide SVD (7x110) matches LAPACK singular values | scipy.linalg.svdvals | 7.105427358e-15 | 0 | pass |
+| tall-matrix PCA preserves total sample covariance trace | sum(var) == tr(cov) | 37.55403717 | 37.55403717 | pass |
 
 ## Interpolation and approximation
 
@@ -217,7 +224,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... monotone data give a monotone interpolant (no overshoot) | Fritsch & Carlson 1980 | 1 | 1 | pass |
 | ... while the natural cubic spline overshoots the step | Gibbs-like oscillation | 1 | 1 | pass |
 | Remez: best cubic approximation to x^4 on [-1, 1] has error 1/8 | Chebyshev: x^4 - T_4/8 | 0.125 | 0.125 | pass |
-| ... for exp (degree 5) the error equioscillates: max /error/ = /E/ | Chebyshev alternation theorem | 4.520551087e-05 | 4.520551087e-05 | pass |
+| ... for exp (degree 5) the error equioscillates: max ∣error∣ = ∣E∣ | Chebyshev alternation theorem | 4.520551087e-05 | 4.520551087e-05 | pass |
 | ... minimax error is below the Chebyshev interpolant's, and within 1 + Lambda of it | near-best approximation | 1 | 1 | pass |
 | RBF (multiquadric) interpolates the scattered data exactly | interpolation conditions | 6.848688283e-15 | 0 | pass |
 | RBF (gaussian) interpolates the scattered data exactly | interpolation conditions | 5.846018114e-15 | 0 | pass |
@@ -304,12 +311,12 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | RK4 stability function is the degree-4 Taylor polynomial of e^z | 1 + z + z^2/2 + z^3/6 + z^4/24 | 1.241267077e-16 | 0 | pass |
 | RK4 is stable on the negative real axis down to z = -2.785 | classical value | -2.785293563 | -2.785293563 | pass |
 | Gauss and Radau IIA methods are A-stable; explicit methods are not | Ehle 1969 | 1 | 1 | pass |
-| Radau IIA and backward Euler are L-stable (R(-inf) = 0); Gauss is not (/R(-inf)/ = 1) | Hairer & Wanner | 1.600053423e-11 | 0 | pass |
+| Radau IIA and backward Euler are L-stable (R(-inf) = 0); Gauss is not (∣R(-inf)∣ = 1) | Hairer & Wanner | 1.600053423e-11 | 0 | pass |
 | BDF2's boundary locus stays in the right half-plane (A-stable) | Dahlquist barrier: order 2 | 8.326672685e-17 | 0 | pass |
 | BDF3's boundary locus enters the left half-plane (only A(alpha)-stable) | Dahlquist's second barrier | 1 | 1 | pass |
 | stiff test y' = -1000 (y - cos t) - sin t: explicit Euler at h = 0.0025 (> 2/1000) blows up | stability limit h < 0.002 | 1 | 1 | pass |
 | ... backward Euler at h = 0.05 tracks cos t | L-stable | 0.5402884301 | 0.5403023059 | pass |
-| ... the adaptive explicit solver's steps are pinned at its stability limit 3.3//lambda/ | stiffness: stability, not accuracy, sets h | 0.003275062864 | 0.0033 | pass |
+| ... the adaptive explicit solver's steps are pinned at its stability limit 3.3/∣lambda∣ | stiffness: stability, not accuracy, sets h | 0.003275062864 | 0.0033 | pass |
 | Robertson's stiff chemical kinetics to t = 40 by BDF2 (h = 0.01) | SciPy Radau (tight tolerances): y1 = 0.7158 | 0.7158270082 | 0.7158270687 | pass |
 | ... the fast intermediate y2 = 9.185e-6 | SciPy Radau | 9.185532413e-06 | 9.185534765e-06 | pass |
 | ... and mass is conserved (y1 + y2 + y3 = 1) | linear invariant | 1 | 1 | pass |
@@ -320,6 +327,10 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... while Heun's method of the same order drifts linearly (10x from 5 to 50 periods) | non-symplectic drift | 11.7345068 | 10 | pass |
 | ... ending >10x above Verlet's bounded error | Hairer, Lubich & Wanner | 1 | 1 | pass |
 | symplectic Euler preserves phase-space area (det of the one-step map = 1) | symplecticity | 1 | 1 | pass |
+| BDF5 fifth-order convergence ratio on y' = -y (32x per step halving) | order 5 -> 32 | 29.49027602 | 32 | pass |
+| BDF6 sixth-order accuracy at h = 0.05 on y' = -y | Gear 1971 | 6.724059087e-10 | 0 | pass |
+| adaptive Radau IIA on stiff Robertson kinetics over [0, 10^5] matches SciPy Radau | Hairer & Wanner IV.8 | 5.293716854e-13 | 0 | pass |
+| ... adaptive Radau IIA conserves Robertson total mass to t = 10^5 in < 300 steps | y1 + y2 + y3 = 1 | 1 | 1 | pass |
 
 ## Boundary-value problems
 
@@ -343,12 +354,12 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | Check | Reference | engnumeric | Expected | Result |
 |---|---|---|---|:-:|
 | FTCS at r = 0.4 is stable and accurate | r <= 1/2 | 3.070929385e-05 | 0 | pass |
-| FTCS at r = 0.6 amplifies 1e-8 noise by 1.42 per step (to > 10 in 66 steps) | von Neumann: /g/ = /1 - 4r/ = 1.42 | 1 | 1 | pass |
+| FTCS at r = 0.6 amplifies 1e-8 noise by 1.42 per step (to > 10 in 66 steps) | von Neumann: ∣g∣ = ∣1 - 4r∣ = 1.42 | 1 | 1 | pass |
 | Crank-Nicolson with dt proportional to dx is second order | error ratio 4 | 4.001908007 | 4 | pass |
 | implicit Euler is first order in time | error ratio 2 | 1.973264025 | 2 | pass |
-| implicit and Crank-Nicolson amplification factors satisfy /g/ <= 1 for any r | unconditional stability | 1 | 1 | pass |
+| implicit and Crank-Nicolson amplification factors satisfy ∣g∣ <= 1 for any r | unconditional stability | 1 | 1 | pass |
 | ... but CN's g -> -1 for large r (the source of its oscillations) | (1 - 2r)/(1 + 2r) | -0.999900005 | -1 | pass |
-| upwind damps a Fourier mode by exactly /g/^n (linear scheme) | von Neumann | 0.4538046705 | 0.4538046705 | pass |
+| upwind damps a Fourier mode by exactly ∣g∣^n (linear scheme) | von Neumann | 0.4538046705 | 0.4538046705 | pass |
 | upwind at Courant number 1 is an exact shift | characteristics on the grid | 1.314311348e-17 | 0 | pass |
 | upwind is first order on a smooth wave | error ratio 2 | 1.952077052 | 2 | pass |
 | Lax-Wendroff is second order | error ratio 4 | 3.998259731 | 4 | pass |
@@ -361,10 +372,14 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ADI (Peaceman-Rachford): the discrete mode decays by exactly its amplification factor per step | ((1 - r lambda)/(1 + r lambda))^2 | 3.60822483e-16 | 0 | pass |
 | ... close to the continuous decay exp(-2 pi^2 t) (spatial error ~ h^2) | exact PDE solution | 0.0002924928906 | 0 | pass |
 | Laplace's equation: a harmonic boundary function is reproduced (multigrid) | discrete harmonic for quadratics | 2.312852132e-10 | 0 | pass |
-| ... SOR with the optimal omega agrees | same discrete problem | 2.30861108e-10 | 0 | pass |
+| ... SOR with the optimal omega agrees | same discrete problem | 3.218556255e-10 | 0 | pass |
 | Burgers shock (u_L = 1, u_R = 0) moves at the Rankine-Hugoniot speed 1/2 | s = (u_L + u_R)/2 | 0.55125 | 0.55 | pass |
 | ... a rarefaction (u_L = 0, u_R = 1) fans out as u = (x - x0)/t | similarity solution | 0.01371271183 | 0 | pass |
 | ... Godunov's method conserves the integral of u exactly (periodic) | conservation form | 0.5 | 0.5 | pass |
+| Rannacher startup eliminates Crank-Nicolson negative undershoot on hot-spot impulse at r = 64 | Rannacher 1984 | 1 | 1 | pass |
+| ... Rannacher-damped Crank-Nicolson retains second-order O(dt^2) temporal accuracy | error ratio ~ 4 | 3.874179706 | 4 | pass |
+| inhomogeneous 2-D Poisson: SOR with residual stopping matches multigrid | same discrete solution | 7.831818527e-12 | 0 | pass |
+| ... inhomogeneous 2-D SOR achieves true discrete residual below tolerance | ∣∣f + Lap U∣∣_2 < 10^-7 | 1.091738783e-08 | 0 | pass |
 
 ## Finite elements
 
@@ -392,6 +407,9 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | cantilever natural frequencies: omega_n = (beta_n L)^2 sqrt(EI/rho A L^4), first three (20 elements) | 1.8751^2, 4.6941^2, 7.8548^2 | 1.636880971e-05 | 0 | pass |
 | simply supported beam: omega_n = (n pi)^2 (20 elements) | exact | 3.402950146e-05 | 0 | pass |
 | ... the frequency error of Hermite elements falls like h^4 (16x per halving) | consistent mass | 14.78036151 | 16 | pass |
+| 2-D P1 FEM with variable conductivity kappa(x, y) passes linear patch test | exact linear field | 7.571721028e-14 | 0 | pass |
+| 2-D P1 FEM Dunavant quadrature L2 error falls like h^2 (4x per halving) | Aubin-Nitsche O(h^2) | 3.937716801 | 4 | pass |
+| 2-D P1 FEM Dunavant quadrature H1-seminorm error falls like h (2x per halving) | Cea's lemma O(h) | 1.984947559 | 2 | pass |
 
 ## Optimisation
 
@@ -434,6 +452,8 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... while BFGS from the same start stops in a local minimum | local method | 1 | 1 | pass |
 | BFGS on a function with 1e-12 noise and an unreachable tolerance stops as 'stalled' instead of running to maxiter | stall detection | 1 | 1 | pass |
 | ... at the minimiser to the accuracy the noise allows | exact (1, -2) | 1.716848518e-07 | 0 | pass |
+| central-difference Hessian hess_fd matches exact Rosenbrock Hessian | O(h^2) central FD | 1.998680659e-06 | 0 | pass |
+| derivative-free fallback trust-region minimizes Rosenbrock to [1, 1] | grad_fd + hess_fd | 4.188448477e-10 | 0 | pass |
 
 ## Fourier analysis
 
@@ -445,7 +465,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | Bluestein's chirp-z FFT for n = 100 | numpy.fft.fft (relative) | 1.25680684e-15 | 0 | pass |
 | Bluestein's chirp-z FFT for n = 1000 | numpy.fft.fft (relative) | 1.236749951e-15 | 0 | pass |
 | inverse FFT recovers the signal | identity | 1.023575053e-15 | 0 | pass |
-| Parseval: sum /x/^2 = sum /X/^2 / n | Parseval | 108.1746624 | 108.1746624 | pass |
+| Parseval: sum ∣x∣^2 = sum ∣X∣^2 / n | Parseval | 108.1746624 | 108.1746624 | pass |
 | frequency grid | numpy.fft.fftfreq | 0 | 0 | pass |
 | amplitude spectrum: on-bin tones read their amplitudes exactly (2 at 50 Hz, 0.5 at 120 Hz) | coherent sampling | 1.054711873e-15 | 0 | pass |
 | a tone between bins: the rectangular window under-reads by 36 % (scalloping loss) | sinc(1/2) = 2/pi | 0.6396805618 | 0.6366197724 | pass |

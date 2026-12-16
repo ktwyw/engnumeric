@@ -249,22 +249,28 @@ def unit_square_mesh(n: int) -> tuple:
     return pts, np.array(tris)
 
 
-def poisson_p1(points, triangles, f, g_boundary, boundary_nodes, kappa: float = 1.0) -> dict:
+def poisson_p1(points, triangles, f, g_boundary, boundary_nodes, kappa: float | object = 1.0) -> dict:
     """-div(kappa grad u) = f with u = g on the boundary nodes, linear triangles: element stiffness
-    area * kappa * B^T B with constant gradients, load by the 3-point edge-midpoint rule (exact for quadratics),
+    area * kappa_eff * B^T B with constant gradients (`kappa` may be a float or a spatial callable `kappa(x, y)`
+    integrated by the 3-point edge-midpoint rule), load by the 3-point edge-midpoint rule (exact for quadratics),
     Dirichlet conditions by elimination, solved by (Jacobi-preconditioned) conjugate gradients."""
     P = np.asarray(points, float)
     n = len(P)
     K = np.zeros((n, n))
     F = np.zeros(n)
+    kappa_fn = kappa if callable(kappa) else None
     for tri in triangles:
         xy = P[list(tri)]
         M = np.column_stack([np.ones(3), xy])
         area = 0.5 * abs(np.linalg.det(M))
         C = np.linalg.inv(M)  # columns: coefficients of the three barycentric shape functions
         B = C[1:, :]  # gradients (2 x 3)
-        K[np.ix_(tri, tri)] += kappa * area * B.T @ B
         mids = 0.5 * (xy + np.roll(xy, -1, axis=0))
+        if kappa_fn is not None:
+            keff = float(np.mean(np.asarray(kappa_fn(mids[:, 0], mids[:, 1]), float)))
+        else:
+            keff = float(kappa)
+        K[np.ix_(tri, tri)] += keff * area * B.T @ B
         fm = f(mids[:, 0], mids[:, 1])
         Nm = np.array([[0.5, 0.5, 0.0], [0.0, 0.5, 0.5], [0.5, 0.0, 0.5]])  # shape values at the edge midpoints
         F[list(tri)] += area / 3 * Nm.T @ fm
@@ -279,3 +285,48 @@ def poisson_p1(points, triangles, f, g_boundary, boundary_nodes, kappa: float = 
     Kii = K[np.ix_(interior, interior)]
     U[interior] = conjugate_gradient(Kii, rhs, M=jacobi_preconditioner(Kii), tol=1e-13).x
     return {"points": P, "u": U, "stiffness": K}
+
+
+def errors_2d(points, triangles, U, exact, grad_exact=None) -> dict:
+    """L2 error (and H1-seminorm error when `grad_exact(x, y) -> (ux, uy)` is supplied) of a P1 triangular FEM
+    solution, integrated element-by-element with the 7-point degree-5 positive-weight Dunavant/Radon Gauss rule."""
+    P = np.asarray(points, float)
+    U = np.asarray(U, float)
+    s15 = np.sqrt(15.0)
+    b1, b2 = (6.0 - s15) / 21.0, (6.0 + s15) / 21.0
+    a1, a2 = 1.0 - 2.0 * b1, 1.0 - 2.0 * b2
+    w1, w2 = (155.0 - s15) / 1200.0, (155.0 + s15) / 1200.0
+    bary = np.array(
+        [
+            [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0],
+            [a1, b1, b1],
+            [b1, a1, b1],
+            [b1, b1, a1],
+            [a2, b2, b2],
+            [b2, a2, b2],
+            [b2, b2, a2],
+        ]
+    )
+    weights = np.array([9.0 / 40.0, w1, w1, w1, w2, w2, w2])
+    l2_sq = 0.0
+    h1_sq = 0.0
+    for tri in triangles:
+        idx = list(tri)
+        xy = P[idx]
+        M = np.column_stack([np.ones(3), xy])
+        area = 0.5 * abs(np.linalg.det(M))
+        xq = bary @ xy[:, 0]
+        yq = bary @ xy[:, 1]
+        uh_q = bary @ U[idx]
+        diff_u = uh_q - np.asarray(exact(xq, yq), float)
+        l2_sq += area * float(weights @ (diff_u**2))
+        if grad_exact is not None:
+            B = np.linalg.inv(M)[1:, :]
+            guh = B @ U[idx]
+            gx_ex, gy_ex = grad_exact(xq, yq)
+            err_g2 = (guh[0] - np.asarray(gx_ex, float)) ** 2 + (guh[1] - np.asarray(gy_ex, float)) ** 2
+            h1_sq += area * float(weights @ err_g2)
+    out = {"L2": float(np.sqrt(l2_sq))}
+    if grad_exact is not None:
+        out["H1"] = float(np.sqrt(h1_sq))
+    return out

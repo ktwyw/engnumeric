@@ -20,5 +20,7 @@ pytest -q
 python docs/validate.py --strict
 python tools/build_notebooks.py --check
 python tools/check_notebooks.py --execute --jobs 4
+python tools/prepare_myst_book.py
 npx --yes mystmd build --html
+python tools/build_notebooks.py
 ```

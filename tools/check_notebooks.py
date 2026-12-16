@@ -75,6 +75,11 @@ def check_markdown_hygiene(md: str, label: str) -> None:
                 f"CommonMark underscore emphasis collision risk inside inline math in {label}: ${inner}$ "
                 "(insert a space before '_' such as $(a + b) _i$ or use display math)"
             )
+        if re.search(r"\[[^\]\n]+\]\([^)\n]+\)", inner):
+            raise AssertionError(
+                f"CommonMark link syntax '[...](...)' inside inline math in {label}: ${inner}$ "
+                "(CommonMark parses links before '$'; rewrite e.g. '[a(0), b(0)]')"
+            )
     prose_no_math = re.sub(r"\$[^$]*\$", "", no_display)
     prose_no_links = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", prose_no_math)
     if "!" in prose_no_links:

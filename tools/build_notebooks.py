@@ -71,7 +71,7 @@ def expected_notebook(path: Path, rel_source: str):
             "language_info": {"name": "python", "version": "3.12"},
             "engnumeric": {
                 "source": rel_source,
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "data_status": "analytical benchmarks, SciPy reference comparisons, and reproducible synthetic course CSV logs",
             },
         },

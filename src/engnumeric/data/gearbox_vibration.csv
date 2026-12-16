@@ -1,4 +1,4 @@
-# Accelerometer signal (g) from a gearbox sampled at 2048 Hz for 2 s: shaft 25 Hz (0.3 g), 23-tooth gear mesh at
+# [SYNTHETIC TEACHING DATASET] Accelerometer signal (g) from a gearbox sampled at 2048 Hz for 2 s: shaft 25 Hz (0.3 g), 23-tooth gear mesh at
 # 575 Hz (1.0 g) with sidebands at 550 and 600 Hz (0.15 g, a tooth fault), 0.2 g noise, and a 1450 Hz bearing tone
 # (0.4 g) that the logger's disabled anti-alias filter let through (it aliases to 598 Hz).
 # Columns: t_s, accel_g.

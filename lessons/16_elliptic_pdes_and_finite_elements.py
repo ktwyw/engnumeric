@@ -528,7 +528,7 @@ show_figure(fig, "ch16_p1_poisson_and_shaft_torsion")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: Why does the finite-element torsional constant J_h of a square or rectangular shaft always approach the exact Saint-Venant value from below?</strong></summary>
+# <summary><strong>Self-Check Question 2: Why does the finite-element torsional constant Jₕ of a square or rectangular shaft always approach the exact Saint-Venant value from below?</strong></summary>
 #
 # Solving $-\nabla^2 \phi = 2$ with $\phi = 0$ on $\partial\Omega$ minimises the Dirichlet energy
 # functional $\mathcal{E}(v) = \iint_\Omega (\frac{1}{2}\lvert\nabla v\rvert^2 - 2v) dx dy$, whose

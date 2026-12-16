@@ -6,7 +6,7 @@
 
 [![book](https://github.com/ktwyw/engnumeric/actions/workflows/book.yml/badge.svg)](https://ktwyw.github.io/engnumeric/)
 [![tests](https://github.com/ktwyw/engnumeric/actions/workflows/tests.yml/badge.svg)](https://github.com/ktwyw/engnumeric/actions/workflows/tests.yml)
-[![validation](https://img.shields.io/badge/validation-370%2F370%20checks-brightgreen)](docs/VALIDATION.md)
+[![validation](https://img.shields.io/badge/validation-390%2F390%20checks-brightgreen)](docs/VALIDATION.md)
 [![notebooks](https://img.shields.io/badge/notebooks-18%20chapters%20%2B%2018%20solutions-007ec6)](https://ktwyw.github.io/engnumeric/)
 [![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![code license](https://img.shields.io/badge/code-MIT-green)](LICENSE)
@@ -24,9 +24,9 @@
 `engnumeric` implements **Numerical Methods in Engineering** from first principles in dependency-free NumPy (`dependencies = ["numpy>=1.24"]`) and develops every derivation, stability barrier, and error bound by building and testing it in executable code:
 
 - **IEEE 754 floating-point arithmetic, roots & nonlinear systems**: 64-bit sign/exponent/fraction decomposition, signed ULP distance, subtractive-cancellation diagnostics, Kahan/Neumaier/pairwise summation, Welford's one-pass variance, Illinois Regula Falsi, Brent's method, Halley's method, Laguerre polynomial deflation with Newton polishing, Armijo line-search Newton systems, Broyden's rank-one update, and homotopy continuation.
-- **Direct, Krylov, multigrid & spectral linear algebra**: Partial-pivoting LU with iterative refinement and Hager's 1-norm condition estimator, Cholesky, $\mathcal{O}(n)$ Thomas tridiagonal solver, Householder QR, Jacobi/Gauss–Seidel/Young-SOR splittings, Incomplete-Cholesky preconditioned Conjugate Gradients, restarted GMRES, BiCGSTAB, geometric multigrid V-cycles, Wilkinson-shifted Hessenberg QR eigenvalues, and Jacobi SVD/PCA.
+- **Direct, Krylov, multigrid & spectral linear algebra**: Partial-pivoting LU with iterative refinement and Hager's 1-norm condition estimator, Cholesky, $\mathcal{O}(n)$ Thomas tridiagonal solver, Householder QR, Jacobi/Gauss–Seidel/Young-SOR splittings, Incomplete-Cholesky preconditioned Conjugate Gradients, right-preconditioned GMRES and BiCGSTAB, geometric multigrid V-cycles and Full Multigrid (`fmg`), Wilkinson-shifted Hessenberg QR eigenvalues, and QR-preconditioned Jacobi SVD/PCA.
 - **Approximation, FFTs, automatic differentiation, quadrature & optimization**: Barycentric Chebyshev interpolation, Lebesgue constants, $C^2$ cubic splines, monotone Fritsch–Carlson PCHIP, Remez minimax exchange, radix-2 Cooley–Tukey and arbitrary-length Bluestein chirp-$z$ FFTs, Fornberg difference weights, subtraction-free complex-step derivatives, forward/reverse automatic differentiation, Golub–Welsch Gauss rules, adaptive Gauss–Kronrod $G_7\text{–}K_{15}$, double-exponential $\tanh\text{–}\sinh$, Halton quasi-Monte Carlo, trust-region dogleg Newton, BFGS/L-BFGS, augmented Lagrangian, SQP, and primal–dual interior-point LP.
-- **ODEs, stiff kinetics, spectral BVPs, flux-limited PDEs & finite elements**: Embedded Dormand–Prince $\operatorname{RK}4(5)$, symplectic Velocity-Verlet, variable-order $\operatorname{BDF}1\text{–}5$, L-stable 3-stage order-5 implicit Radau IIA, ghost-point Robin finite differences, Sturm–Liouville eigenmodes, Chebyshev spectral collocation, Peaceman–Rachford 2D ADI diffusion, Sweby TVD flux-limited finite-volume advection, and 2D triangular $P_1$ Galerkin finite elements.
+- **ODEs, stiff kinetics, spectral BVPs, flux-limited PDEs & finite elements**: Embedded Dormand–Prince $\operatorname{RK}4(5)$, symplectic Velocity-Verlet, Gear $\operatorname{BDF}1\text{–}6$, L-stable 3-stage order-5 implicit Radau IIA (fixed-step and stabilized embedded `radau_adaptive`), ghost-point Robin finite differences, Sturm–Liouville eigenmodes, Chebyshev spectral collocation, Rannacher-damped Crank–Nicolson and Peaceman–Rachford 2D ADI diffusion, Sweby TVD flux-limited finite-volume advection, and 2D triangular $P_1$ Galerkin finite elements with Dunavant quadrature error norms.
 
 ## Quick Start
 
@@ -53,17 +53,17 @@ xb, ub = bvp.spectral_bvp(zero, zero, lambda x: -np.pi**2 * np.sin(np.pi * x), (
 
 <div align="center">
 <a href="docs/VALIDATION.md">
-  <img src="docs/images/checks_overview.png" width="690" alt="Stratified 370-check verification pass counts across 15 numerical domains alongside spectral vs algebraic convergence rates">
+  <img src="docs/images/checks_overview.png" width="690" alt="Stratified 390-check verification pass counts across 15 numerical domains alongside spectral vs algebraic convergence rates">
 </a>
 </div>
 
-Every push runs **370 automated checks** across 15 domains in [`docs/VALIDATION.md`](docs/VALIDATION.md):
+Every push runs **390 automated checks** across 15 domains in [`docs/VALIDATION.md`](docs/VALIDATION.md):
 
 | Verification Tier | Scope | Checks | Tolerance / Criterion |
 |---|---|---:|---|
-| **Exact Identities & Bit Layout** | IEEE 754 binary64 sign/exponent/mantissa & subnormal ULP spacing; Kahan compensated summation; Householder $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$; Parseval DFT energy & Bluestein prime-$N$ identity; Golub–Welsch degree $2n-1$ exactness; forward vs. reverse AD exact gradients; Iron's $P_1$ FEM linear patch test | `134/134` | Exact ULP or $10^{-12}$ to $10^{-16}$ |
-| **Reference Solver & Analytical Benchmarks** | Closed-form PDE/BVP/ODE benchmarks (Colebrook, Wilkinson polynomial, Robertson stiff kinetics, Kepler two-body invariants, Fourier heat/wave series); `scipy.linalg`, `scipy.sparse.linalg`, `scipy.integrate` (`quad` / `Radau`), `scipy.optimize` (`minimize` / `linprog` HiGHS), and `numpy.fft` | `172/172` | $10^{-6}$ to $10^{-14}$ |
-| **Convergence Orders & Physical Invariants** | Empirical log-log slopes ($\mathcal{O}(h^2)$ central FD/trapezoid/FEM-$L^2$, $\mathcal{O}(h^4)$ Simpson/spline/RK4, exponential Chebyshev/Gauss); von Neumann $r = \frac{1}{2}$ and CFL $\lvert\nu\rvert \le 1$ thresholds; TVD non-increasing total variation; $37^\circ$ frame-rotation, $10^{\pm 6}$ unit-scaling, signed-velocity parity, and $10^4$-contrast $\operatorname{IC}(0)$ preconditioning | `64/64` | Theoretical slopes & strict invariants |
+| **Exact Identities & Bit Layout** | IEEE 754 binary64 sign/exponent/mantissa & subnormal ULP spacing; Kahan compensated summation; Householder $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$; Parseval DFT energy & Bluestein prime-$N$ identity; Golub–Welsch degree $2n-1$ exactness; forward vs. reverse AD exact gradients; Iron's $P_1$ FEM linear patch test (constant & spatially varying $\kappa(x,y)$) | `138/138` | Exact ULP or $10^{-12}$ to $10^{-16}$ |
+| **Reference Solver & Analytical Benchmarks** | Closed-form PDE/BVP/ODE benchmarks (Colebrook, Wilkinson polynomial, Robertson stiff kinetics to $t = 10^5$, Kepler two-body invariants, Fourier heat/wave series); `scipy.linalg`, `scipy.sparse.linalg`, `scipy.integrate` (`quad` / `Radau`), `scipy.optimize` (`minimize` / `linprog` HiGHS), and `numpy.fft` | `181/181` | $10^{-5}$ to $10^{-14}$ |
+| **Convergence Orders & Physical Invariants** | Empirical log-log slopes ($\mathcal{O}(h^2)$ central FD/trapezoid/Rannacher/2D-FEM-$L^2$, $\mathcal{O}(h^4)$ Simpson/spline/RK4, $\mathcal{O}(h^5)$ BDF5, exponential Chebyshev/Gauss); von Neumann $r = \frac{1}{2}$ and CFL $\lvert\nu\rvert \le 1$ thresholds; Rannacher M-matrix positivity & TVD total variation; $37^\circ$ frame-rotation, $10^{\pm 6}$ unit-scaling, signed-velocity parity, and $\operatorname{IC}(0)$/Jacobi preconditioning | `71/71` | Theoretical slopes & strict invariants |
 
 ## Gallery
 
@@ -115,18 +115,18 @@ Mathematical derivations, notation tables, and primary references are collected 
 | `floating` | IEEE 754 binary64 bit decomposition, machine epsilon, unit roundoff, signed ULP distance, relative condition number, Kahan/Neumaier/pairwise summation, Welford online variance, cancellation-free quadratic roots |
 | `roots` | Bisection, Regula Falsi & Illinois modification, Brent, fixed-point & Aitken $\Delta^2$, Newton, secant, Steffensen, Halley, Muller, Laguerre deflation & polishing, companion-matrix roots, Armijo Newton systems, Broyden, homotopy continuation |
 | `linalg` | Partial-pivoting $\mathbf{P}\mathbf{A}=\mathbf{L}\mathbf{U}$, iterative refinement, Hager 1-norm $\kappa_1$, Rigal–Gaches backward error, Cholesky, $\mathcal{O}(n)$ Thomas solver, Householder QR, SVD pseudoinverse, Tikhonov ridge regression |
-| `iterative` | Jacobi, Gauss–Seidel, SOR & Young's optimal $\omega^{\ast}$, Conjugate Gradients, Jacobi & Incomplete-Cholesky $\operatorname{IC}(0)$ PCG, restarted GMRES, BiCGSTAB, 2D Poisson geometric multigrid V-cycles |
-| `eigen` | Power, inverse, and Rayleigh-quotient iteration, Householder Hessenberg reduction (real & complex), Wilkinson-shifted QR algorithm, cyclic Jacobi symmetric eigensolver, one-sided Jacobi SVD, Eckart–Young low-rank approximation, PCA |
+| `iterative` | Jacobi, Gauss–Seidel, SOR & Young's optimal $\omega^{\ast}$, Conjugate Gradients, Jacobi & Incomplete-Cholesky $\operatorname{IC}(0)$ PCG, right-preconditioned GMRES & BiCGSTAB, 1D/2D Poisson V-cycles & Full Multigrid (`fmg`) |
+| `eigen` | Power, inverse, and Rayleigh-quotient iteration, Householder Hessenberg reduction (real & complex), Wilkinson-shifted QR algorithm, cyclic Jacobi symmetric eigensolver, QR-preconditioned one-sided Jacobi SVD, Eckart–Young low-rank approximation, PCA |
 | `approx` | Vandermonde, Newton divided differences, second barycentric formula, Chebyshev nodes & Lebesgue constants, natural/clamped/not-a-knot $C^2$ cubic splines, monotone PCHIP, Remez minimax polynomial exchange |
 | `fourier` | Direct DFT, radix-2 Cooley–Tukey FFT, arbitrary-length Bluestein chirp-$z$ FFT, Hann/Hamming/Blackman windows, power spectral density, FFT convolution, FFT Chebyshev expansion & spectral differentiation |
 | `differentiation` | Forward/backward/central differences, Fornberg arbitrary-stencil weights, Richardson extrapolation, complex-step differentiation, forward-mode `Dual` numbers, reverse-mode `Var` computation graph, FD/complex-step Jacobians & Hessians |
 | `quadrature` | Composite midpoint/trapezoid/Simpson/3/8 rules, Romberg table, Golub–Welsch Gauss–Legendre/Laguerre/Hermite/Chebyshev, FFT Clenshaw–Curtis, adaptive Simpson & Gauss–Kronrod $G_7\text{–}K_{15}$, $\tanh\text{–}\sinh$, 2D tensor Gauss, Monte Carlo & Halton QMC |
-| `optimize` | Golden-section, parabolic & Brent 1D minimization, steepest descent, damped & dogleg trust-region Newton, Wolfe BFGS & L-BFGS, Nelder–Mead, Levenberg–Marquardt, penalty, augmented Lagrangian, active-set SQP, differential evolution, Mehrotra interior-point LP |
-| `ode` | Explicit RK1–RK4, embedded Dormand–Prince $\operatorname{RK}4(5)$ FSAL, stability functions & A-stability checks, implicit Gauss–Legendre & order-5 Radau IIA, Adams–Bashforth–Moulton, $\operatorname{BDF}1\text{–}5$, trapezoidal, symplectic Störmer–Verlet |
+| `optimize` | Golden-section, parabolic & Brent 1D minimization, steepest descent, damped & dogleg trust-region Newton, Wolfe BFGS & L-BFGS, Nelder–Mead, Levenberg–Marquardt, penalty, augmented Lagrangian, active-set SQP, differential evolution, Mehrotra interior-point LP (`grad_fd`/`hess_fd` fallbacks) |
+| `ode` | Explicit RK1–RK4, embedded Dormand–Prince $\operatorname{RK}4(5)$ FSAL, stability functions & A-stability checks, implicit Gauss–Legendre & order-5 Radau IIA (`implicit_rk` & adaptive `radau_adaptive`), Adams–Bashforth–Moulton, $\operatorname{BDF}1\text{–}6$, trapezoidal, symplectic Störmer–Verlet |
 | `bvp` | Second-order central FD with ghost-point Robin conditions, Newton–Thomas nonlinear FD, Dormand–Prince secant shooting, Sturm–Liouville generalized eigenmodes, Chebyshev differentiation matrix & spectral collocation |
-| `pde` | 1D $\theta$-method heat solver (FTCS, Crank–Nicolson, Rannacher startup, Backward Euler), 2D Peaceman–Rachford ADI diffusion, 1D leapfrog wave solver, 1D finite-volume advection with upwind/Lax–Friedrichs/Lax–Wendroff and Sweby TVD flux limiters |
-| `fem` | Structured & graded 1D/2D triangular mesh generation, $P_1$ Galerkin stiffness/mass/load assembly, Dirichlet/Neumann/Robin boundary integration, $L^2$ and $H^1$ energy-norm error quadrature |
-| `datasets` | Reproducible synthetic and physical engineering benchmarks (planar trusses, pipe networks, enzyme/Arrhenius kinetics, rotating-machinery vibration spectra, Robertson stiff kinetics, airfoil/fin geometries) |
+| `pde` | 1D $\theta$-method heat solver (FTCS, Crank–Nicolson, Rannacher `rannacher=True` startup, Backward Euler), 2D Peaceman–Rachford ADI diffusion, residual-checked 2D Laplace/Poisson, 1D leapfrog wave solver, 1D Sweby TVD flux-limited advection & Godunov Burgers |
+| `fem` | Structured & graded 1D/2D triangular mesh generation, $P_1$/$P_2$/Hermite Galerkin assembly (constant or spatial $\kappa(x,y)$), Dirichlet/Neumann/Robin boundaries, 1D Gauss & 2D Dunavant $L^2$/$H^1$ error quadrature (`errors_1d`, `errors_2d`) |
+| `datasets` | Pure-NumPy loader (`datasets.load`) and `[SYNTHETIC TEACHING DATASET]` CSV logs (pin-fin steady & transient temperatures, gearbox vibration, batch kinetics, Ramberg–Osgood tensile test, turbine power curve, Pratt truss) |
 | `plotting` | Lazy-loaded Matplotlib publication styling (`josey2024` 14-stop *Nature* diverging palette, 4-spine boxed axes, 4-side inward ticks, `panel_label`, `slope_triangle`) |
 
 ## Installation
@@ -169,7 +169,7 @@ If you use this book or its code in teaching or research, please cite it via [`C
   author  = {Wang, Yanwei},
   title   = {Numerical Methods in Engineering from Scratch in Python --- Learning by Computing},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.1.0},
   url     = {https://github.com/ktwyw/engnumeric}
 }
 ```

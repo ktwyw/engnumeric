@@ -113,7 +113,7 @@ print("\nFull-dataset parameter correlation matrix [sigma_y, n, E]:\n", np.round
 # ### Step-by-Step Mathematical Derivation
 #
 # Solving $\dot{C} _A = -k_1 C_A$, $\dot{C} _B = k_1 C_A - k_2 C_B$, $C_A + C_B + C_C = C_{A0}$ with
-# $[C_A, C_B, C_C](0) = [1, 0, 0]$ for $k_1 \neq k_2$ gives exact concentrations:
+# $[C_A(0), C_B(0), C_C(0)] = [1, 0, 0]$ for $k_1 \neq k_2$ gives exact concentrations:
 #
 # $$
 # C_A(t) = e^{-k_1 t}, \qquad C_B(t) = \frac{k_1}{k_2 - k_1}\bigl(e^{-k_1 t} - e^{-k_2 t}\bigr), \qquad C_C(t) = 1 - \frac{k_2 e^{-k_1 t} - k_1 e^{-k_2 t}}{k_2 - k_1}

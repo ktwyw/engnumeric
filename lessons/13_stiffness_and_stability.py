@@ -541,7 +541,7 @@ show_figure(fig, "ch13_robertson_and_mol_heat")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: Why can we not save matrix factorisations in an implicit stiff solver by replacing Newton's method with simple fixed-point iteration y^(m+1) = rhs + h * beta * f(y^(m))?</strong></summary>
+# <summary><strong>Self-Check Question 2: Why can we not save matrix factorisations in an implicit stiff solver by replacing Newton's method with simple fixed-point iteration y⁽ᵐ⁺¹⁾ = rhs + h β f(y⁽ᵐ⁾)?</strong></summary>
 #
 # By the Banach contraction theorem, fixed-point iteration on $\mathbf{y} = \mathbf{rhs} + h\beta\mathbf{f}(\mathbf{y})$
 # converges only when the Lipschitz spectral radius satisfies $h\beta \rho(\mathbf{J}) < 1$ — i.e.,

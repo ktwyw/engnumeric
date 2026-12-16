@@ -536,7 +536,7 @@ show_figure(fig, "ch02_basins_and_engineering")
 # ### Self-Check Questions
 #
 # <details>
-# <summary><strong>Self-Check Question 1: If Newton's method on a smooth scalar equation exhibits a steady error ratio e_{k+1} / e_k = 0.667 over ten consecutive iterations, what does that ratio tell you about the root?</strong></summary>
+# <summary><strong>Self-Check Question 1: If Newton's method on a smooth scalar equation exhibits a steady error ratio eₖ₊₁ / eₖ = 0.667 over ten consecutive iterations, what does that ratio tell you about the root?</strong></summary>
 #
 # At a root of multiplicity $m$, plain Newton converges linearly with asymptotic ratio
 # $e_{k+1}/e_k \to (m - 1)/m$. Solving $(m - 1)/m = 2/3 \approx 0.667$ identifies a **triple root**
@@ -546,7 +546,7 @@ show_figure(fig, "ch02_basins_and_engineering")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: Why is E0 = pi guaranteed to converge monotonically without overshoot for Kepler's equation f(E) = E - e sin(E) - M = 0 for every 0 < e < 1 and 0 < M < pi?</strong></summary>
+# <summary><strong>Self-Check Question 2: Why is E₀ = π guaranteed to converge monotonically without overshoot for Kepler's equation f(E) = E − e sin(E) − M = 0 for every 0 &lt; e &lt; 1 and 0 &lt; M &lt; π?</strong></summary>
 #
 # On $(0, \pi)$, $f'(E) = 1 - e\cos E > 0$ and $f''(E) = e\sin E > 0$, so $f$ is strictly increasing
 # and strictly convex, with $f(0) = -M < 0$ and $f(\pi) = \pi - M > 0$. By Fourier's sufficiency

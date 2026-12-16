@@ -1,4 +1,4 @@
-# Concentrations (mol/L) in a batch reactor for A -> B -> C with C_A0 = 1 mol/L, generated from the analytic solution
+# [SYNTHETIC TEACHING DATASET] Concentrations (mol/L) in a batch reactor for A -> B -> C with C_A0 = 1 mol/L, generated from the analytic solution
 # with k1 = 0.8 /min and k2 = 0.25 /min and 0.01 mol/L measurement noise. Columns: t_min, CA, CB, CC.
 t_min,CA,CB,CC
 0.0,0.9966,0.0,0.0

@@ -14,7 +14,7 @@ url: "https://ktwyw.github.io/engnumeric/"
 license:
   - MIT
   - CC-BY-4.0
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-16"
 keywords:
   - numerical methods
@@ -33,5 +33,5 @@ abstract: >-
   approximation, radix-2 and Bluestein FFTs, automatic differentiation, Golub-Welsch and double-exponential
   quadrature, unconstrained and constrained optimization with interior-point LP, stiff and symplectic ODE
   integrators, spectral and finite-difference BVPs, flux-limited finite-volume PDEs, and finite elements,
-  verified across 370 stratified validation checks and taught in 36 executed Jupyter notebooks (18 chapters +
+  verified across 390 stratified validation checks and taught in 36 executed Jupyter notebooks (18 chapters +
   18 worked-solution tutorials).

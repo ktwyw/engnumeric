@@ -639,7 +639,7 @@ show_figure(fig, "ch11_column_design_and_interior_point")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: At the optimal tubular steel column design, the yield-stress constraint has g_stress = -0.925 and multiplier nu_stress = 0.0000. How much weight is saved if we upgrade from 250 MPa steel to high-strength 500 MPa steel (same Young's modulus E = 210 GPa)?</strong></summary>
+# <summary><strong>Self-Check Question 2: At the optimal tubular steel column design, the yield-stress constraint has residual g = −0.925 and multiplier ν = 0.0000. How much weight is saved if we upgrade from 250 MPa steel to high-strength 500 MPa steel (same Young's modulus E = 210 GPa)?</strong></summary>
 #
 # **Zero kilograms.** Complementary slackness ( $\nu_{\text{stress}}^{\ast} = 0$ because
 # $g_{\text{stress}} < 0$ is strictly inactive) shows that the slender column is governed entirely by

@@ -1,4 +1,4 @@
-# Tensile test of a steel coupon: stress (MPa) and strain, generated from the Ramberg-Osgood law
+# [SYNTHETIC TEACHING DATASET] Tensile test of a steel coupon: stress (MPa) and strain, generated from the Ramberg-Osgood law
 # eps = sigma/E + 0.002 (sigma/sigma_y)^n with E = 200 GPa, sigma_y = 350 MPa, n = 12 and 1 % strain noise.
 # Columns: stress_MPa, strain.
 stress_MPa,strain

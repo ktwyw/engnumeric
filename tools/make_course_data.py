@@ -18,7 +18,10 @@ rng = np.random.default_rng(2026)
 
 
 def write(name, header, rows, columns):
-    lines = [f"# {h}" for h in header] + [",".join(columns)] + [",".join(str(v) for v in r) for r in rows]
+    tagged = list(header)
+    if tagged and "[SYNTHETIC TEACHING DATASET]" not in tagged[0]:
+        tagged[0] = f"[SYNTHETIC TEACHING DATASET] {tagged[0]}"
+    lines = [f"# {h}" for h in tagged] + [",".join(columns)] + [",".join(str(v) for v in r) for r in rows]
     (OUT / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote", name)
 

@@ -565,7 +565,7 @@ show_figure(fig, "ch10_pipe_flow_and_qmc")
 # ### Self-Check Questions
 #
 # <details>
-# <summary><strong>Self-Check Question 1: Why is the optimal step size h_opt larger for a fourth-order 5-point central difference (~1e-3) than for a first-order forward difference (~1e-8)?</strong></summary>
+# <summary><strong>Self-Check Question 1: Why is the optimal step size h* larger for a fourth-order 5-point central difference (≈ 10⁻³) than for a first-order forward difference (≈ 10⁻⁸)?</strong></summary>
 #
 # Both formulas suffer the same $\mathcal{O}(\varepsilon_{\text{mach}} / h)$ rounding amplification
 # for a first derivative ( $m = 1$ ), but the fourth-order formula's truncation error $C_4 h^4$

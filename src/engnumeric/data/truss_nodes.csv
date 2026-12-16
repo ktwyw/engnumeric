@@ -1,4 +1,4 @@
-# Nodes of a 24 m, six-bay Pratt truss bridge, 4 m deep: coordinates (m), supports (pin at node 0, roller at node 6)
+# [SYNTHETIC TEACHING DATASET] Nodes of a 24 m, six-bay Pratt truss bridge, 4 m deep: coordinates (m), supports (pin at node 0, roller at node 6)
 # and loads (kN; 60 kN down at each interior bottom-chord node). Columns: node, x_m, y_m, fix_x, fix_y, Fx_kN, Fy_kN.
 node,x_m,y_m,fix_x,fix_y,Fx_kN,Fy_kN
 0,0.0,0.0,1,1,0.0,0.0

@@ -522,7 +522,7 @@ show_figure(fig, "ch15_burgers_shocks_and_river_spill")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: At the special Courant number nu = 1, what happens to the numerical diffusion D_num = 0.5 a dx (1 - nu) of the first-order upwind advection scheme?</strong></summary>
+# <summary><strong>Self-Check Question 2: At the special Courant number ν = 1, what happens to the numerical diffusion D = ½ a Δx (1 − ν) of the first-order upwind advection scheme?</strong></summary>
 #
 # At $\nu = a\Delta t / \Delta x = 1$, $D_{\text{num}}$ vanishes identically and the upwind formula
 # reduces to the exact shift $u_j^{n+1} = u_{j-1}^n$, transporting arbitrary profiles across one grid

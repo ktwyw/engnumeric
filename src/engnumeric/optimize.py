@@ -61,6 +61,25 @@ def grad_fd(f, x, h: float = 1e-6):
     return g
 
 
+def hess_fd(f, x, h: float = 1e-4) -> np.ndarray:
+    """Symmetric Hessian approximation by second-order central differences with scale-aware steps."""
+    x = np.asarray(x, float)
+    n = len(x)
+    fx = float(f(x))
+    steps = h * np.maximum(1.0, np.abs(x))
+    H = np.zeros((n, n))
+    for i in range(n):
+        ei = np.zeros(n)
+        ei[i] = steps[i]
+        H[i, i] = (f(x + ei) - 2.0 * fx + f(x - ei)) / (steps[i] ** 2)
+        for j in range(i + 1, n):
+            ej = np.zeros(n)
+            ej[j] = steps[j]
+            val = (f(x + ei + ej) - f(x + ei - ej) - f(x - ei + ej) + f(x - ei - ej)) / (4.0 * steps[i] * steps[j])
+            H[i, j] = H[j, i] = val
+    return H
+
+
 # ------------------------------------------------------------------ one dimension
 def golden_section(f, a: float, b: float, tol: float = 1e-10) -> Result:
     """Shrink the bracket by the golden ratio each step, reusing one interior point: linear, factor 0.618."""
@@ -197,9 +216,11 @@ def steepest_descent(f, x0, grad=None, tol: float = 1e-8, maxiter: int = 50000, 
     return Result(x, False, maxiter, hist, gn, message="maximum iterations")
 
 
-def newton(f, x0, grad, hess, tol: float = 1e-10, maxiter: int = 200) -> Result:
+def newton(f, x0, grad=None, hess=None, tol: float = 1e-10, maxiter: int = 200) -> Result:
     """Newton's method with a backtracking line search; when the Hessian is not positive definite a multiple of
     the identity is added until Cholesky succeeds (modified Newton). Quadratic convergence near a minimum."""
+    grad = grad or (lambda z: grad_fd(f, z))
+    hess = hess or (lambda z: hess_fd(f, z))
     x = np.array(x0, float)
     hist, gn = [x.copy()], []
     for k in range(1, maxiter + 1):
@@ -224,8 +245,8 @@ def newton(f, x0, grad, hess, tol: float = 1e-10, maxiter: int = 200) -> Result:
 def trust_region(
     f,
     x0,
-    grad,
-    hess,
+    grad=None,
+    hess=None,
     delta0: float = 1.0,
     delta_max: float = 100.0,
     eta: float = 0.15,
@@ -234,6 +255,8 @@ def trust_region(
 ) -> Result:
     """Trust-region method with the dogleg step: minimise the quadratic model within radius Delta, compare the
     actual and predicted reductions, and grow or shrink Delta (Nocedal & Wright, Algorithm 4.1)."""
+    grad = grad or (lambda z: grad_fd(f, z))
+    hess = hess or (lambda z: hess_fd(f, z))
     x = np.array(x0, float)
     delta = delta0
     hist, gn = [x.copy()], []
@@ -270,9 +293,10 @@ def trust_region(
     return Result(x, False, maxiter, hist, gn, message="maximum iterations")
 
 
-def nonlinear_cg(f, x0, grad, variant: str = "PR+", tol: float = 1e-8, maxiter: int = 20000) -> Result:
+def nonlinear_cg(f, x0, grad=None, variant: str = "PR+", tol: float = 1e-8, maxiter: int = 20000) -> Result:
     """Nonlinear conjugate gradients, Fletcher-Reeves or Polak-Ribiere+ (beta clipped at zero, which restarts
     automatically), with a strong Wolfe line search (c2 = 0.1)."""
+    grad = grad or (lambda z: grad_fd(f, z))
     x = np.array(x0, float)
     g = grad(x)
     p = -g
@@ -342,9 +366,10 @@ def bfgs(f, x0, grad=None, tol: float = 1e-8, maxiter: int = 2000) -> Result:
     return Result(x, False, maxiter, hist, gn, message="maximum iterations")
 
 
-def lbfgs(f, x0, grad, m: int = 7, tol: float = 1e-8, maxiter: int = 5000) -> Result:
+def lbfgs(f, x0, grad=None, m: int = 7, tol: float = 1e-8, maxiter: int = 5000) -> Result:
     """Limited-memory BFGS: keep only the last m pairs (s, y) and apply the inverse Hessian by the two-loop
     recursion, O(m n) memory and work per step - the method of choice for large smooth problems."""
+    grad = grad or (lambda z: grad_fd(f, z))
     x = np.array(x0, float)
     g = grad(x)
     S, Y = [], []
@@ -476,7 +501,19 @@ def penalty(f, x0, eq=(), ineq=(), mu0: float = 1.0, growth: float = 10.0, outer
         def P(z, mu=mu):
             return f(z) + mu / 2 * (sum(h(z) ** 2 for h in eq) + sum(max(0.0, g(z)) ** 2 for g in ineq))
 
-        x = bfgs(P, x, tol=1e-10, maxiter=5000).x
+        p_grad = (
+            (
+                lambda z, mu=mu: np.asarray(grad(z), float)
+                + mu
+                * (
+                    sum(h(z) * grad_fd(h, z) for h in eq)
+                    + sum(max(0.0, g(z)) * grad_fd(g, z) for g in ineq)
+                )
+            )
+            if grad is not None
+            else None
+        )
+        x = bfgs(P, x, grad=p_grad, tol=1e-10, maxiter=5000).x
         hist.append((mu, x.copy(), max([abs(h(x)) for h in eq] + [max(0.0, g(x)) for g in ineq] + [0.0])))
         mu *= growth
     return {"x": x, "history": hist}

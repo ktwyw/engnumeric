@@ -504,7 +504,7 @@ show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 # ### Self-Check Questions
 #
 # <details>
-# <summary><strong>Self-Check Question 1: You fit a linear model with design matrix condition number kappa_2(A) = 1e9 in IEEE 754 double precision (u ~ 1e-16) on nearly noiseless data. What happens with normal equations versus Householder QR?</strong></summary>
+# <summary><strong>Self-Check Question 1: You fit a linear model with design matrix condition number κ₂(A) = 10⁹ in IEEE 754 double precision (u ≈ 10⁻¹⁶) on nearly noiseless data. What happens with normal equations versus Householder QR?</strong></summary>
 #
 # Forming $\mathbf{A}^{\mathsf{T}}\mathbf{A}$ squares the condition number to
 # $\kappa_2(\mathbf{A}^{\mathsf{T}}\mathbf{A}) = 10^{18} > u^{-1}$: rounding wipes out positive
@@ -515,7 +515,7 @@ show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: In Levenberg-Marquardt equation (8.3), why do we damp by lambda * diag(J^T J) rather than lambda * I when parameters carry disparate physical units like sigma_y = 350 MPa and n = 12?</strong></summary>
+# <summary><strong>Self-Check Question 2: In Levenberg-Marquardt equation (8.3), why do we damp by λ diag(Jᵀ J) rather than λ I when parameters carry disparate physical units like σᵧ = 350 MPa and n = 12?</strong></summary>
 #
 # Columns of $\mathbf{J}$ carry reciprocal parameter units ( $1/\text{MPa}$ versus dimensionless), so
 # diagonal entries of $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ can differ by $10^6$ or more. Adding
@@ -527,7 +527,7 @@ show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 3: Two fitted kinetic parameters return correlation rho_12 = -0.992 from their Jacobian covariance matrix. What does this imply physically and how could you redesign the experiment?</strong></summary>
+# <summary><strong>Self-Check Question 3: Two fitted kinetic parameters return correlation ρ₁₂ = −0.992 from their Jacobian covariance matrix. What does this imply physically and how could you redesign the experiment?</strong></summary>
 #
 # A correlation of $-0.992$ means the sum-of-squares objective forms a long, narrow valley in
 # $(\theta_1, \theta_2)$ space: increasing $\theta_1$ while decreasing $\theta_2$ leaves model

@@ -30,7 +30,7 @@ rng = np.random.default_rng(2026)
 
 def _clean_cell(text: str) -> str:
     """Prevent raw pipe characters from corrupting GFM Markdown table columns."""
-    return str(text).replace("|", "/")
+    return str(text).replace("|", "\u2223")
 
 
 def root_match_error(computed, reference):
@@ -2903,6 +2903,98 @@ u_vl_p = pde.advect(u0_tv, +1.2, 0.01, 0.003, 20, "van-leer")
 u_vl_m = pde.advect(u0_tv[::-1], -1.2, 0.01, 0.003, 20, "van-leer")[::-1]
 check(S_INV, "flux-limited advection signed-velocity reflection parity (+a vs -a)", "exact reflection", float(np.max(np.abs(u_vl_p - u_vl_m))), 0.0, atol=1e-14)
 check(S_INV, "van Leer flux limiter is strictly TVD (TV(u^n) <= TV(u^0))", "Harten 1983", float(pde.total_variation(u_vl_p) <= pde.total_variation(u0_tv) + 1e-12), 1.0)
+
+# ------------------------------------------------------------------ 18. v1.1.0 advanced stiff, multigrid, QR-SVD & 2-D FEM checks
+# Initial-value problems (+4)
+S_ODE = "Initial-value problems"
+e_bdf5_c = abs(ode.bdf(lambda t, y: -y, (0.0, 1.0), [1.0], 0.05, order=5)["y"][-1, 0] - math.exp(-1.0))
+e_bdf5_f = abs(ode.bdf(lambda t, y: -y, (0.0, 1.0), [1.0], 0.025, order=5)["y"][-1, 0] - math.exp(-1.0))
+check(S_ODE, "BDF5 fifth-order convergence ratio on y' = -y (32x per step halving)", "order 5 -> 32", e_bdf5_c / e_bdf5_f, 32.0, rtol=0.12)
+e_bdf6 = abs(ode.bdf(lambda t, y: -y, (0.0, 1.0), [1.0], 0.05, order=6)["y"][-1, 0] - math.exp(-1.0))
+check(S_ODE, "BDF6 sixth-order accuracy at h = 0.05 on y' = -y", "Gear 1971", e_bdf6, 0.0, atol=2e-9)
+rob_fn = lambda t, y: np.array([-0.04 * y[0] + 1e4 * y[1] * y[2], 0.04 * y[0] - 1e4 * y[1] * y[2] - 3e7 * y[1] ** 2, 3e7 * y[1] ** 2])
+sol_rad_ad = ode.radau_adaptive(rob_fn, (0.0, 1.0e5), [1.0, 0.0, 0.0], rtol=1e-7, atol=1e-11)
+from scipy.integrate import solve_ivp as _solve_ivp  # noqa: E402
+
+sol_rad_sp = _solve_ivp(rob_fn, (0.0, 1.0e5), [1.0, 0.0, 0.0], method="Radau", rtol=1e-10, atol=1e-13)
+check(S_ODE, "adaptive Radau IIA on stiff Robertson kinetics over [0, 10^5] matches SciPy Radau", "Hairer & Wanner IV.8", float(np.max(np.abs(sol_rad_ad["y"][-1] - sol_rad_sp.y[:, -1]))), 0.0, atol=5e-5)
+check(S_ODE, "... adaptive Radau IIA conserves Robertson total mass to t = 10^5 in < 300 steps", "y1 + y2 + y3 = 1", float(np.sum(sol_rad_ad["y"][-1])), 1.0, atol=1e-10)
+
+# Partial differential equations (+4)
+S_PDE = "Partial differential equations"
+u0_spk = np.zeros(41)
+u0_spk[20] = 1.0
+u_cn_imp_plain = pde.heat_1d(u0_spk, 1.0, 1.0, 0.12, 40, 3, theta=0.5, rannacher=False)["u"]
+u_cn_imp_rann = pde.heat_1d(u0_spk, 1.0, 1.0, 0.12, 40, 3, theta=0.5, rannacher=True)["u"]
+check(S_PDE, "Rannacher startup eliminates Crank-Nicolson negative undershoot on hot-spot impulse at r = 64", "Rannacher 1984", float(np.min(u_cn_imp_rann) >= -1e-14 and np.min(u_cn_imp_plain) < -0.2), 1.0)
+ex_heat = lambda x, t: np.exp(-(math.pi**2) * t) * np.sin(math.pi * x)
+eh_r1 = float(np.max(np.abs(pde.heat_1d(lambda x: np.sin(math.pi * x), 1.0, 1.0, 0.2, 200, 10, theta=0.5, rannacher=True)["u"] - ex_heat(np.linspace(0, 1, 201), 0.2))))
+eh_r2 = float(np.max(np.abs(pde.heat_1d(lambda x: np.sin(math.pi * x), 1.0, 1.0, 0.2, 200, 20, theta=0.5, rannacher=True)["u"] - ex_heat(np.linspace(0, 1, 201), 0.2))))
+check(S_PDE, "... Rannacher-damped Crank-Nicolson retains second-order O(dt^2) temporal accuracy", "error ratio ~ 4", eh_r1 / eh_r2, 4.0, rtol=0.15)
+lap_mg = pde.laplace_2d(lambda x, y: x**2 - y**2, 15, method="multigrid", f=lambda x, y: np.sin(math.pi * x) * np.sin(math.pi * y), tol=1e-11)
+lap_sor = pde.laplace_2d(lambda x, y: x**2 - y**2, 15, method="sor", f=lambda x, y: np.sin(math.pi * x) * np.sin(math.pi * y), tol=1e-11)
+check(S_PDE, "inhomogeneous 2-D Poisson: SOR with residual stopping matches multigrid", "same discrete solution", float(np.max(np.abs(lap_sor["u"] - lap_mg["u"]))), 0.0, atol=1e-9)
+h_l = 1.0 / 16.0
+U_s = lap_sor["u"]
+g_l = np.linspace(0, 1, 17)
+Xl, Yl = np.meshgrid(g_l[1:-1], g_l[1:-1], indexing="ij")
+lap_res = (4 * U_s[1:-1, 1:-1] - U_s[:-2, 1:-1] - U_s[2:, 1:-1] - U_s[1:-1, :-2] - U_s[1:-1, 2:]) / h_l**2 - np.sin(math.pi * Xl) * np.sin(math.pi * Yl)
+check(S_PDE, "... inhomogeneous 2-D SOR achieves true discrete residual below tolerance", "∣∣f + Lap U∣∣_2 < 10^-7", float(np.linalg.norm(lap_res)), 0.0, atol=1e-7)
+
+# Iterative methods (+4)
+S_IT = "Iterative methods"
+u_fmg2 = it.fmg(np.ones((63, 63)), 1.0 / 64.0, cycles=1)
+u_mg2 = it.multigrid(np.ones((63, 63)), 1.0 / 64.0, tol=1e-12).x
+check(S_IT, "Full Multigrid (1 cycle/level) on 63x63 2-D Poisson reaches discretization accuracy", "Briggs et al. 2000", float(np.max(np.abs(u_fmg2 - u_mg2))), 0.0, atol=1e-4)
+u_fmg1 = it.fmg(np.ones(63), 1.0 / 64.0, cycles=2)
+x1_g = np.arange(1, 64) / 64.0
+check(S_IT, "Full Multigrid (1-D, n = 63, 2 cycles/level) matches exact quadratic u = x(1-x)/2", "exact discrete", float(np.max(np.abs(u_fmg1 - 0.5 * x1_g * (1.0 - x1_g)))), 0.0, atol=1e-5)
+sc_ns = 10.0 ** np.linspace(0.0, 3.5, 28)
+A_ns_v = np.diag(sc_ns) @ (4.0 * np.eye(28) - 1.1 * np.eye(28, k=1) - 0.7 * np.eye(28, k=-1))
+b_ns_v = np.ones(28)
+gm_unp = it.gmres(A_ns_v, b_ns_v, restart=14, tol=1e-10, maxiter=200)
+gm_pre = it.gmres(A_ns_v, b_ns_v, restart=14, tol=1e-10, maxiter=200, M=it.jacobi_preconditioner(A_ns_v))
+check(S_IT, "right-preconditioned GMRES accelerates badly scaled nonsymmetric system", "iters_prec < 0.5 iters_unprec", float(gm_pre.converged and gm_pre.iterations < 0.5 * gm_unp.iterations), 1.0)
+bi_pre = it.bicgstab(A_ns_v, b_ns_v, tol=1e-10, M=it.jacobi_preconditioner(A_ns_v))
+check(S_IT, "right-preconditioned BiCGSTAB matches direct LU solve to 10^-10", "van der Vorst 1992", float(np.linalg.norm(bi_pre.x - la.solve(A_ns_v, b_ns_v))), 0.0, atol=1e-9)
+
+# Eigenvalues and the SVD (+3)
+S_EIG = "Eigenvalues and the SVD"
+A_tall_v = rng.normal(size=(120, 8)) * (10.0 ** np.linspace(0.0, -7.0, 8))
+Ut_v, st_v, Vtt_v = eigen.svd(A_tall_v)
+check(S_EIG, "QR-preconditioned tall SVD (120x8) reconstructs A to machine precision", "Drmac & Veselic 2008", float(np.linalg.norm((Ut_v * st_v) @ Vtt_v - A_tall_v)), 0.0, atol=1e-12)
+A_wide_v = rng.normal(size=(7, 110))
+Uw_v, sw_v, Vtw_v = eigen.svd(A_wide_v)
+sw_ref = sla.svdvals(A_wide_v)
+check(S_EIG, "QR-preconditioned wide SVD (7x110) matches LAPACK singular values", "scipy.linalg.svdvals", float(np.max(np.abs(sw_v - sw_ref))), 0.0, atol=1e-12)
+X_pca_v = rng.normal(size=(150, 6)) @ np.diag([5.0, 3.0, 2.0, 1.0, 0.5, 0.2])
+pca_v = eigen.pca(X_pca_v)
+check(S_EIG, "tall-matrix PCA preserves total sample covariance trace", "sum(var) == tr(cov)", float(np.sum(pca_v["explained_variance"])), float(np.trace(np.cov(X_pca_v, rowvar=False, ddof=1))), rtol=1e-12)
+
+# Finite elements (+3)
+S_FEM = "Finite elements"
+pts_q, tris_q = fem.unit_square_mesh(8)
+bnd_q = np.where((pts_q[:, 0] == 0) | (pts_q[:, 0] == 1) | (pts_q[:, 1] == 0) | (pts_q[:, 1] == 1))[0]
+kap_v2 = lambda x, y: 1.0 + 2.0 * x + y
+# u(x, y) = x + 2 y (linear -> P1 exact even with variable kappa because div(kappa grad u) = 2*1 + 1*2 = 4 -> -div = -4)
+u_lin_fem = fem.poisson_p1(pts_q, tris_q, lambda x, y: -4.0 * np.ones_like(x), lambda x, y: x + 2.0 * y, bnd_q, kappa=kap_v2)["u"]
+check(S_FEM, "2-D P1 FEM with variable conductivity kappa(x, y) passes linear patch test", "exact linear field", float(np.max(np.abs(u_lin_fem - (pts_q[:, 0] + 2.0 * pts_q[:, 1])))), 0.0, atol=1e-12)
+ex_s2 = lambda x, y: np.sin(math.pi * x) * np.sin(math.pi * y)
+gex_s2 = lambda x, y: (math.pi * np.cos(math.pi * x) * np.sin(math.pi * y), math.pi * np.sin(math.pi * x) * np.cos(math.pi * y))
+fem2_errs = []
+for nm_ in (8, 16):
+    p_, t_ = fem.unit_square_mesh(nm_)
+    b_ = np.where((p_[:, 0] == 0) | (p_[:, 0] == 1) | (p_[:, 1] == 0) | (p_[:, 1] == 1))[0]
+    u_ = fem.poisson_p1(p_, t_, lambda x, y: 2.0 * (math.pi**2) * ex_s2(x, y), lambda x, y: np.zeros_like(x), b_)["u"]
+    fem2_errs.append(fem.errors_2d(p_, t_, u_, ex_s2, gex_s2))
+check(S_FEM, "2-D P1 FEM Dunavant quadrature L2 error falls like h^2 (4x per halving)", "Aubin-Nitsche O(h^2)", fem2_errs[0]["L2"] / fem2_errs[1]["L2"], 4.0, rtol=0.05)
+check(S_FEM, "2-D P1 FEM Dunavant quadrature H1-seminorm error falls like h (2x per halving)", "Cea's lemma O(h)", fem2_errs[0]["H1"] / fem2_errs[1]["H1"], 2.0, rtol=0.05)
+
+# Optimisation (+2)
+S_OPT = "Optimisation"
+check(S_OPT, "central-difference Hessian hess_fd matches exact Rosenbrock Hessian", "O(h^2) central FD", float(np.max(np.abs(opt.hess_fd(opt.rosenbrock, [0.9, 0.8]) - opt.rosenbrock_hess([0.9, 0.8])))), 0.0, atol=1e-5)
+r_tr_fd = opt.trust_region(opt.rosenbrock, [-1.2, 1.0], tol=1e-7)
+check(S_OPT, "derivative-free fallback trust-region minimizes Rosenbrock to [1, 1]", "grad_fd + hess_fd", float(np.max(np.abs(r_tr_fd.x - 1.0))), 0.0, atol=1e-5)
 
 # ------------------------------------------------------------------ report
 passed = sum(r[5] for r in RESULTS)

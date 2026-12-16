@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "engnumeric"
-version = "1.0.0"
-description = "Numerical Methods in Engineering from Scratch in Python: pure-NumPy floating-point analysis, roots and nonlinear systems, direct and iterative linear algebra with multigrid, eigenproblems and SVD, interpolation and minimax approximation, FFTs, automatic differentiation, quadrature, optimization, stiff/symplectic ODEs, BVPs, finite-volume PDEs, and finite elements, with 370 validation checks and 36 executed Jupyter notebooks."
+version = "1.1.0"
+description = "Numerical Methods in Engineering from Scratch in Python: pure-NumPy floating-point analysis, roots and nonlinear systems, direct and iterative linear algebra with multigrid, eigenproblems and SVD, interpolation and minimax approximation, FFTs, automatic differentiation, quadrature, optimization, stiff/symplectic ODEs, BVPs, finite-volume PDEs, and finite elements, with 390 validation checks and 36 executed Jupyter notebooks."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

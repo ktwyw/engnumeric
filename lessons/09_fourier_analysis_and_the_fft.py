@@ -607,7 +607,7 @@ show_figure(fig, "ch09_gearbox_and_spectral_diff")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 3: Why must arrays of lengths n_a and n_b be zero-padded to at least n_a + n_b - 1 before multiplying their FFTs for linear filtering?</strong></summary>
+# <summary><strong>Self-Check Question 3: Why must arrays of lengths N₁ and N₂ be zero-padded to at least N₁ + N₂ − 1 before multiplying their FFTs for linear filtering?</strong></summary>
 #
 # Elementwise multiplication of DFTs of length $m$ computes **circular** convolution modulo $m$, where
 # tail samples at indices $\ell \ge m$ wrap around and add onto indices $\ell - m$. Because the linear

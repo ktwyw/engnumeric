@@ -515,7 +515,7 @@ show_figure(fig, "ch01_summation_and_wilkinson")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: How can you tell whether an inaccurate numerical root r_hat of p(x) = 0 is caused by an unstable root-finding algorithm or an ill-conditioned polynomial?</strong></summary>
+# <summary><strong>Self-Check Question 2: How can you tell whether an inaccurate numerical root r̂ of p(x) = 0 is caused by an unstable root-finding algorithm or an ill-conditioned polynomial?</strong></summary>
 #
 # Compute the Oettli–Prager relative backward error
 # $\eta(\hat{r}) = \lvert p(\hat{r})\rvert / \sum \lvert a_{n-k}\rvert \lvert\hat{r}\rvert^k$. If

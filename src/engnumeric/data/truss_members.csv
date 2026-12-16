@@ -1,4 +1,4 @@
-# Members of the Pratt truss: end nodes and cross-sectional area (mm^2); steel, E = 200 GPa.
+# [SYNTHETIC TEACHING DATASET] Members of the Pratt truss: end nodes and cross-sectional area (mm^2); steel, E = 200 GPa.
 # Columns: member, i, j, area_mm2.
 member,i,j,area_mm2
 0,0,1,3000

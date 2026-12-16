@@ -517,7 +517,7 @@ show_figure(fig, "ch03_fourbar_and_homotopy")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: Why is the Newton step dx = -J(x)^{-1} F(x) guaranteed to point downhill on the merit surface phi(x) = 0.5 * ||F(x)||_2^2 whenever J(x) is nonsingular and F(x) is nonzero?</strong></summary>
+# <summary><strong>Self-Check Question 2: Why is the Newton step Δx = −J(x)⁻¹ F(x) guaranteed to point downhill on the merit surface φ(x) = ½ ‖F(x)‖₂² whenever J(x) is nonsingular and F(x) is nonzero?</strong></summary>
 #
 # By the multivariable chain rule, the gradient of $\phi(\mathbf{x}) = \frac{1}{2}\mathbf{F}(\mathbf{x})^{\mathsf{T}}\mathbf{F}(\mathbf{x})$
 # is $\nabla\phi(\mathbf{x}) = \mathbf{J}(\mathbf{x})^{\mathsf{T}}\mathbf{F}(\mathbf{x})$. Taking
@@ -529,7 +529,7 @@ show_figure(fig, "ch03_fourbar_and_homotopy")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 3: What geometric condition causes a planar four-bar linkage's 2 x 2 Jacobian J(theta_3, theta_4) to become singular (det J = 0)?</strong></summary>
+# <summary><strong>Self-Check Question 3: What geometric condition causes a planar four-bar linkage's 2 × 2 Jacobian J(θ₃, θ₄) to become singular (det J = 0)?</strong></summary>
 #
 # Differentiating equation (3.6) with respect to $(\theta_3, \theta_4)$ gives
 # $\mathbf{J} = \begin{bmatrix} -a_3\sin\theta_3 & a_4\sin\theta_4 \\ a_3\cos\theta_3 & -a_4\cos\theta_4 \end{bmatrix}$,
