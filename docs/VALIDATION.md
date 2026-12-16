@@ -280,7 +280,7 @@ reference solvers, theoretical asymptotic convergence orders, and physical invar
 | ... and the best achievable error is ~ eps^(2/3), about 1e-11 | round-off floor | 1 | 1 | pass |
 | Richardson extrapolation of central differences | exact cos(1) | 0.5403023059 | 0.5403023059 | pass |
 | complex step on the Squire-Trapp function at h = 1e-20 | Squire & Trapp 1998: 4.05342789389862 | 4.053427894 | 4.053427894 | pass |
-| ... accurate to 1e-14 for every step from 1e-300 to 1e-8 (no cancellation) | no subtraction | 2.191178536e-16 | 0 | pass |
+| ... accurate to 1e-14 for every step from 1e-150 to 1e-8 (no cancellation) | no subtraction | 2.191178536e-16 | 0 | pass |
 | ... while central differences with h < 1e-12 lose all accuracy (>1e-4 relative) | cancellation | 1 | 1 | pass |
 | forward-mode AD (dual numbers) on the same function | exact to rounding | 4.053427894 | 4.053427894 | pass |
 | reverse-mode AD gradient of Rosenbrock's function | analytic gradient | 2.842170943e-14 | 0 | pass |

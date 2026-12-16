@@ -232,21 +232,55 @@ def backward_error(A, x, b) -> float:
     return float(np.linalg.norm(r, np.inf) / denom) if denom > 0 else float(np.linalg.norm(r, np.inf))
 
 
+def _compensated_residual_1d(A: np.ndarray, x: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Error-free TwoProd + TwoSum residual r = b - A @ x in simulated double-double (106-bit) precision
+    (Dekker 1971; Ogita, Rump & Oishi, SIAM J. Sci. Comput. 26(6), 1955-1988, 2005), portable across platforms
+    where numpy.longdouble is only 64-bit float64 (Windows MSVC and macOS ARM64)."""
+    if (A.size and np.max(np.abs(A)) > 1e299) or (x.size and np.max(np.abs(x)) > 1e299):
+        return (b.astype(np.longdouble) - A.astype(np.longdouble) @ x.astype(np.longdouble)).astype(float)
+    split = float((1 << 27) + 1)
+    c_a = split * A
+    a_hi = c_a - (c_a - A)
+    a_lo = A - a_hi
+    c_x = split * x
+    x_hi = c_x - (c_x - x)
+    x_lo = x - x_hi
+    prod = A * x[None, :]
+    err_prod = (
+        (a_hi * x_hi[None, :] - prod) + a_hi * x_lo[None, :] + a_lo * x_hi[None, :]
+    ) + a_lo * x_lo[None, :]
+    s = b.copy()
+    comp = np.zeros_like(b)
+    for j in range(A.shape[1]):
+        y = -prod[:, j]
+        t = s + y
+        z = t - s
+        err_sum = (s - (t - z)) + (y - z)
+        comp += err_sum - err_prod[:, j]
+        s = t
+    return s + comp
+
+
 def iterative_refinement(A, b, iterations: int = 3, extended: bool = True) -> dict:
-    """Solve, then repeatedly correct x with the residual r = b - A x computed in extended precision (numpy
-    longdouble where the platform has it) and solved with the same LU factors. Improves the forward error for
-    ill-conditioned systems when the residual is accurate, and the backward error in any case."""
+    """Solve, then repeatedly correct x with the residual r = b - A x accumulated in simulated double-double
+    (106-bit) precision via Dekker/Ogita-Rump-Oishi error-free TwoProd + TwoSum transformations when
+    `extended=True` (portable across Linux, Windows, and macOS ARM64), solved with the same LU factors."""
     A = np.asarray(A, float)
     b = np.asarray(b, float)
     f = lu(A)
     x = lu_solve(f, b)
     hist = [x.copy()]
-    dtype = np.longdouble if extended else float
     for _ in range(iterations):
-        r = (b.astype(dtype) - A.astype(dtype) @ x.astype(dtype)).astype(float)
+        if extended:
+            if x.ndim == 1:
+                r = _compensated_residual_1d(A, x, b)
+            else:
+                r = np.column_stack([_compensated_residual_1d(A, x[:, k], b[:, k]) for k in range(x.shape[1])])
+        else:
+            r = b - A @ x
         x = x + lu_solve(f, r)
         hist.append(x.copy())
-    return {"x": x, "history": hist, "extended_available": bool(np.finfo(np.longdouble).eps < np.finfo(float).eps)}
+    return {"x": x, "history": hist, "extended_available": bool(extended)}
 
 
 # ------------------------------------------------------------------ QR

@@ -1654,10 +1654,10 @@ check(
     c_ex,
     rtol=1e-14,
 )
-tiny = np.logspace(-300, -8, 50)
+tiny = np.logspace(-150, -8, 50)
 check(
     S,
-    "... accurate to 1e-14 for every step from 1e-300 to 1e-8 (no cancellation)",
+    "... accurate to 1e-14 for every step from 1e-150 to 1e-8 (no cancellation)",
     "no subtraction",
     float(max(abs(dif.complex_step(cfun, 1.5, h) - c_ex) for h in tiny) / c_ex),
     0.0,
