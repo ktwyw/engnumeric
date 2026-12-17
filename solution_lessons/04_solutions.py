@@ -52,33 +52,34 @@ F_free = F_full[free_dofs]
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# 1. **Factorisation versus multiple triangular-solve pairs:**
-#    Dense $\mathbf{L}\mathbf{U}$ factorisation requires $W_{\text{LU}}(n) = \frac{2}{3}n^3$ leading-order
-#    flops, whereas solving $m$ right-hand sides from stored factors requires $m$ forward and $m$ back
-#    substitutions, or $W_{\text{solve}}(n, m) = 2 m n^2$ flops. Setting $W_{\text{LU}}(n^{\ast}) = W_{\text{solve}}(n^{\ast}, m)$
-#    yields the exact crossover size:
+# **1. Factorisation versus multiple triangular-solve pairs.**
+# Dense $\mathbf{L}\mathbf{U}$ factorisation requires $W_{\text{LU}}(n) = \frac{2}{3}n^3$ leading-order
+# flops, whereas solving $m$ right-hand sides from stored factors requires $m$ forward and $m$ back
+# substitutions, or $W_{\text{solve}}(n, m) = 2 m n^2$ flops. Setting $W_{\text{LU}}(n^{\ast}) = W_{\text{solve}}(n^{\ast}, m)$
+# yields the exact crossover size:
 #
-#    $$
-#    \frac{2}{3}(n^{\ast})^3 = 2 m (n^{\ast})^2 \implies n^{\ast} = 3 m
-#    $$
+# $$
+# \frac{2}{3}(n^{\ast})^3 = 2 m (n^{\ast})^2 \implies n^{\ast} = 3 m
+# $$
 #
-#    For $m = 100$ load combinations, $n^{\ast} = 300$: below $n = 300$, 100 triangular solves exceed
-#    one factorisation (though still $100\times$ cheaper than 100 re-factorisations); above $n = 300$,
-#    solving all 100 load cases costs less than the single factorisation they share.
-# 2. **Dense versus banded elimination on 20,000 unknowns:**
-#    When $a_{ij} = 0$ for $i - j > p$ or $j - i > q$, unpivoted elimination on an SPD matrix touches
-#    at most $p$ rows below pivot $k$, doing $2q$ multiply-adds per row, plus $(2q + 2p)$ flops in
-#    substitution:
+# For $m = 100$ load combinations, $n^{\ast} = 300$: below $n = 300$, 100 triangular solves exceed
+# one factorisation (though still $100\times$ cheaper than 100 re-factorisations); above $n = 300$,
+# solving all 100 load cases costs less than the single factorisation they share.
 #
-#    $$
-#    W_{\text{band}}(n, p, q) \approx 2 n p q, \qquad \frac{W_{\text{LU}}}{W_{\text{band}}} = \frac{\frac{2}{3}n^3}{2 n p q} = \frac{n^2}{3 p q}
-#    $$
+# **2. Dense versus banded elimination on 20,000 unknowns.**
+# When $a_{ij} = 0$ for $i - j > p$ or $j - i > q$, unpivoted elimination on an SPD matrix touches
+# at most $p$ rows below pivot $k$, doing $2q$ multiply-adds per row, plus $(2q + 2p)$ flops in
+# substitution:
 #
-#    At $n = 20{,}000$ and $p = q = 40$, $W_{\text{LU}} = 5.333 \times 10^{12}$ flops versus
-#    $W_{\text{band}} = 6.400 \times 10^{7}$ flops — a speedup factor of
-#    $20{,}000^2 / (3 \times 1600) = 83{,}333\times$. In IEEE 754 `float64` (8 bytes per number),
-#    dense storage consumes $8 n^2 = 3.20\text{ GB}$, whereas storing only the $p + q + 1 = 81$
-#    diagonals consumes $8 n (p + q + 1) = 12.96\text{ MB}$ ( $247\times$ smaller).
+# $$
+# W_{\text{band}}(n, p, q) \approx 2 n p q, \qquad \frac{W_{\text{LU}}}{W_{\text{band}}} = \frac{\frac{2}{3}n^3}{2 n p q} = \frac{n^2}{3 p q}
+# $$
+#
+# At $n = 20{,}000$ and $p = q = 40$, $W_{\text{LU}} = 5.333 \times 10^{12}$ flops versus
+# $W_{\text{band}} = 6.400 \times 10^{7}$ flops — a speedup factor of
+# $20{,}000^2 / (3 \times 1600) = 83{,}333\times$. In IEEE 754 `float64` (8 bytes per number),
+# dense storage consumes $8 n^2 = 3.20\text{ GB}$, whereas storing only the $p + q + 1 = 81$
+# diagonals consumes $8 n (p + q + 1) = 12.96\text{ MB}$ ( $247\times$ smaller).
 
 # %%
 n_crossover = 3 * 100
@@ -148,15 +149,15 @@ print(
 # d_s = n_b + r - 2m = 21 + 3 - 2(12) = 0
 # $$
 #
-# Because $d_s = 0$ and the intact truss is stable, every single bar is **statistically essential**:
+# Because $d_s = 0$ and the intact truss is stable, every single bar is **statically essential**:
 # removing any one of the 6 inclined shear-transferring web bars drops $n_b$ to $20 < 21$ free DOFs,
-# allowing the affected bay to shear freely as a four-bar parallelogram mechanism ( $\det \mathbf{K}_{ff} = 0$ ).
+# allowing the affected bay to shear freely as a four-bar parallelogram mechanism ( $\det \mathbf{K} _ {ff} = 0$ ).
 # Under partial pivoting, Gaussian elimination pushes the zero eigenvalue into the final pivot,
 # yielding $\min_k \lvert u_{kk} \rvert / \max_k \lvert u_{kk} \rvert \sim \mathcal{O}(u) < 10^{-15}$.
 #
 # When bar $e_0$ is weakened by $\alpha = 10^{-8}$ instead of zeroed, the shear mode retains a tiny
 # restoring eigenvalue $\lambda_{\min} \propto \alpha (E A / L)$, inflating the condition number to
-# $\kappa_1(\mathbf{K} _{ff}) \propto \alpha^{-1} \sim 10^{10}$. Because $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$
+# $\kappa_1(\mathbf{K} _ {ff}) \propto \alpha^{-1} \sim 10^{10}$. Because $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$
 # is backward stable, $\eta(\hat{\mathbf{u}}) \sim 10^{-16}$ and `la.solve` matches LAPACK to within
 # $\kappa_1 u \sim 10^{-7}$, while the linearised displacement explodes as $\alpha^{-1}$.
 
@@ -206,13 +207,13 @@ print(
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Mechanism signature in `min|u_kk| / max|u_kk|`:** Removing any of bars `15..20` collapses the
-#   pivot ratio from `5.67e-02` (intact) down to `< 10^{-16}`, flagging panel shear instability
+#   pivot ratio from `6.95e-02` (intact) down to `< 10^{-15}` (`1.11e-16` to `9.49e-16`), flagging panel shear instability
 #   without ever computing an eigendecomposition.
 # - **Numerical validity versus physical validity:** With bar `15` softened by $10^{-8}$, `condest`
-#   reaches $1.23 \times 10^{10}$, Rigal–Gaches backward error stays at $3.8 \times 10^{-17}$, and our
-#   LU solver matches LAPACK to $7.2 \times 10^{-9}$ ( $\sim 8$ digits, consistent with $\kappa_1 u$ ).
-#   Yet the predicted midspan deflection of $\sim 212\text{ km}$ on a $24\text{ m}$ bridge warns the
-#   engineer that linear small-strain kinematics ( $\delta_e = \mathbf{t} _e^{\mathsf{T}}\mathbf{u} _e$ )
+#   reaches $1.12 \times 10^{10}$, Rigal–Gaches backward error stays at $1.49 \times 10^{-17}$, and our
+#   LU solver matches LAPACK to $1.79 \times 10^{-8}$ ( $\sim 8$ digits, consistent with $\kappa_1 u$ ).
+#   Yet the predicted midspan deflection of $\sim 212.1\text{ km}$ on a $24\text{ m}$ bridge warns the
+#   engineer that linear small-strain kinematics ( $\delta_e = \mathbf{t} _ e^{\mathsf{T}}\mathbf{u} _ e$ )
 #   ceased to hold metres earlier.
 #
 # ---
@@ -224,7 +225,7 @@ print(
 # We implement `cholesky_scratch(A)` and `cholesky_solve_scratch(L, b)` directly from equation (4.3)
 # in pure NumPy, test positive-definiteness rejection on a symmetric indefinite matrix, solve the
 # intact $21 \times 21$ Pratt truss system, and generate a two-panel diagnostic figure comparing
-# $\mathbf{K}_{ff}$'s Cholesky sparsity/pivot profile and softening sensitivity curve.
+# $\mathbf{K} _ {ff}$'s Cholesky sparsity/pivot profile and softening sensitivity curve.
 #
 # ### Step-by-Step Mathematical Derivation
 #
@@ -233,7 +234,7 @@ print(
 # At $i = j$, positivity of $d_j = a_{jj} - \sum_{s=0}^{j-1} \ell_{js}^2 > 0$ is necessary and
 # sufficient for all leading principal minors of symmetric $\mathbf{A}$ to be positive; taking
 # $\ell_{jj} = \sqrt{d_j}$ and vectorising over rows $i = j + 1, \dots, n - 1$ via
-# $\mathbf{L} _{j+1:, j} = (\mathbf{A} _{j+1:, j} - \mathbf{L} _{j+1:, :j}\mathbf{L} _{j, :j}^{\mathsf{T}}) / \ell_{jj}$
+# $\mathbf{L} _ {j+1:, j} = (\mathbf{A} _ {j+1:, j} - \mathbf{L} _ {j+1:, :j}\mathbf{L} _ {j, :j}^{\mathsf{T}}) / \ell_{jj}$
 # completes column $j$. Solving $\mathbf{L}\mathbf{y} = \mathbf{b}$ and $\mathbf{L}^{\mathsf{T}}\mathbf{x} = \mathbf{y}$
 # then yields $\mathbf{x} = \mathbf{A}^{-1}\mathbf{b}$.
 
@@ -322,19 +323,19 @@ panel_label(axes[1], "(b)", "Cholesky vs LU stiffness pivots")
 show_figure(fig, "sol04_truss_conditioning_and_cholesky")
 
 # %% [markdown]
-# **Figure S4.1.** (a) Blow-up of stiffness matrix condition number $\kappa_1(\mathbf{K})$ as truss geometry approaches a kinematic mechanism. (b) Factorisation cost and pivot stability of Cholesky versus partial-pivoting LU.
+# **Figure S4.1.** (a) Power-law scaling of stiffness condition estimate $\kappa _ {\text{est}}(\mathbf{K} _ {ff})$ and midspan deflection $\lvert u _ {3y}\rvert$ as end-post softening approaches a kinematic mechanism. (b) Diagonal stiffness pivot magnitudes $L _ {jj}^2$ from Cholesky versus $\lvert U _ {jj}\rvert$ from partial-pivoting LU across the 21 free truss degrees of freedom.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # Our standalone `cholesky_scratch` reproduces `linalg.cholesky` to machine precision
-# ( $\le 10^{-14}\text{ kN}^{1/2}\text{/m}^{1/2}$ ), recovers the exact $-15.4900\text{ mm}$ midspan
+# ( $\le 10^{-14}\text{ kN}^{1/2}\text{/m}^{1/2}$ ), recovers the exact $-21.7368\text{ mm}$ midspan
 # deflection of the intact bridge, and remains positive definite even down to $\alpha = 10^{-8}$
 # before exact removal ( $\alpha = 0$ ) triggers singularity.
 #
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Near-mechanism conditioning and deflection scaling (Exercise 2):** Plotting both
-#   $\kappa_{\text{est}}(\mathbf{K} _{ff})$ and midspan deflection $\lvert u_{3y} \rvert$ against the
+#   $\kappa _ {\text{est}}(\mathbf{K} _ {ff})$ and midspan deflection $\lvert u _ {3y} \rvert$ against the
 #   reciprocal stiffness loss $1 / \alpha$ on log–log axes confirms exact $\mathcal{O}(\alpha^{-1})$
 #   power-law growth (slope $1$ ), linking loss of shear bracing directly to matrix ill-conditioning.
 # - **Panel (b) — Intact Pratt truss Cholesky versus LU pivots (Exercise 3):** Every squared Cholesky

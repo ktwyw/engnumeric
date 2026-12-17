@@ -64,7 +64,7 @@ from engnumeric import approx, datasets
 # ### Barycentric Lagrange Form, Chebyshev Nodes, and Lebesgue Constants
 #
 # Given $n + 1$ distinct nodes $x_0 < x_1 < \dots < x_n$ with values $y_j = f(x_j)$, the unique
-# interpolating polynomial $p_n \in \mathcal{P} _n$ written in Lagrange basis
+# interpolating polynomial $p_n \in \mathcal{P} _ n$ written in Lagrange basis
 # $\ell_j(t) = \prod_{k \neq j} (t - x_k) / (x_j - x_k)$ rearranges — after dividing by the identity
 # $1 \equiv \sum_{j=0}^{n} \ell_j(t)$ — into Berrut and Trefethen's **second barycentric form**:
 #
@@ -74,7 +74,7 @@ from engnumeric import approx, datasets
 #
 # Common scale factors in $w_j$ cancel between numerator and denominator, preventing overflow. For
 # $(n + 1)$ times continuously differentiable $f$ on $[a, b]$, the interpolation remainder and the
-# **Lebesgue constant** $\Lambda_n$ comparing $\mathcal{I} _n f = p_n$ against the best uniform
+# **Lebesgue constant** $\Lambda_n$ comparing $\mathcal{I} _ n f = p_n$ against the best uniform
 # polynomial $p_n^{\ast}$ satisfy
 #
 # $$
@@ -104,10 +104,10 @@ from engnumeric import approx, datasets
 # On knots $x_0 < x_1 < \dots < x_n$ with intervals $h_i = x_{i+1} - x_i$ and secant slopes
 # $d_i = (y_{i+1} - y_i)/h_i$, a $C^2$ cubic spline is uniquely parameterised by its knot second
 # derivatives $M_i = S''(x_i)$. Enforcing continuity of $S'(x_i^{-}) = S'(x_i^{+})$ at interior knots
-# $i = 1, \dots, n - 2$ yields the strictly diagonally dominant tridiagonal moment system
+# $i = 1, \dots, n - 1$ yields the strictly diagonally dominant tridiagonal moment system
 #
 # $$
-# h_{i-1} M_{i-1} + 2(h_{i-1} + h_i) M_i + h_i M_{i+1} = 6(d_i - d_{i-1}), \qquad i = 1, \dots, n - 2 \tag{7.4}
+# h_{i-1} M_{i-1} + 2(h_{i-1} + h_i) M_i + h_i M_{i+1} = 6(d_i - d_{i-1}), \qquad i = 1, \dots, n - 1 \tag{7.4}
 # $$
 #
 # closed by two end conditions (`natural` $M_0 = M_n = 0$; `clamped` matching $S'(x_0), S'(x_n)$;
@@ -119,14 +119,14 @@ from engnumeric import approx, datasets
 # \frac{w_1 + w_2}{m_i} = \frac{w_1}{d_{i-1}} + \frac{w_2}{d_i}, \qquad w_1 = 2 h_i + h_{i-1}, \quad w_2 = h_i + 2 h_{i-1} \tag{7.5}
 # $$
 #
-# Finally, by **Chebyshev's equioscillation theorem**, $p_n^{\ast} \in \mathcal{P} _n$ minimises
+# Finally, by **Chebyshev's equioscillation theorem**, $p_n^{\ast} \in \mathcal{P} _ n$ minimises
 # $\lVert f - p \rVert_{\infty}$ on $[a, b]$ if and only if $f(x) - p_n^{\ast}(x)$ attains its maximum
 # magnitude $\pm E$ with alternating signs at $n + 2$ ordered reference points
 # $a \le r_0 < r_1 < \dots < r_{n+1} \le b$, which the **Remez exchange algorithm** solves iteratively.
-# For scattered multi-dimensional sites $\{\mathbf{p} _j\} _{j=1}^{N} \subset \mathbb{R}^d$, a
+# For scattered multi-dimensional sites $\{\mathbf{p} _ j\} _ {j=1}^{N} \subset \mathbb{R}^d$, a
 # **thin-plate radial basis function** (RBF) forms
-# $s(\mathbf{x}) = \sum_{j=1}^{N} w_j \phi(\lVert \mathbf{x} - \mathbf{p} _j \rVert_2) + c_0 + \mathbf{c}^{\mathsf{T}}\mathbf{x}$
-# with $\phi(r) = r^2 \ln r$ subject to $\sum_j w_j = 0$ and $\sum_j w_j \mathbf{p} _j = \mathbf{0}$.
+# $s(\mathbf{x}) = \sum_{j=1}^{N} w_j \phi(\lVert \mathbf{x} - \mathbf{p} _ j \rVert_2) + c_0 + \mathbf{c}^{\mathsf{T}}\mathbf{x}$
+# with $\phi(r) = r^2 \ln r$ subject to $\sum_j w_j = 0$ and $\sum_j w_j \mathbf{p} _ j = \mathbf{0}$.
 #
 # | Symbol | Meaning | Units / Domain |
 # | :--- | :--- | :--- |
@@ -232,9 +232,9 @@ print(
 # ### Runge's Phenomenon, Lebesgue Constants, and Cubic Spline Convergence
 #
 # We first quantify equispaced divergence versus Chebyshev spectral convergence and Lebesgue constants
-# across $n \in \{11, 21, 41, 61\}$ on Runge's function, then compare all four `CubicSpline` boundary
-# conditions on $\sin x$ over $[0, 2\pi]$ and verify $\mathcal{O}(h^4)$ error reduction ( $16\times$
-# per halving) under uniform refinement.
+# across polynomial degrees $n \in \{10, 20, 40, 60\}$ ( $11, 21, 41, 61$ nodes) on Runge's function,
+# then verify $\mathcal{O}(h^4)$ error reduction ( $16\times$ per halving) of clamped `CubicSpline` on
+# $\sin x$ and compare natural, not-a-knot, and clamped boundary conditions on $\cos x$ over $[0, 2\pi]$.
 
 # %%
 runge_rows = []
@@ -381,12 +381,12 @@ print(f"\nPCHIP vs SciPy max difference: {np.max(np.abs(P_pchip - P_scipy)):.2e}
 # #### How to Read the Shape-Preservation and Minimax Summary Table
 #
 # - **Wind-turbine bounds (`[0, 2000] kW`):** `CubicSpline` overshoots rated capacity to `2098 kW`
-#   near cut-out ( $24.6\text{ m/s}$ ) and dips to `-3.27 kW` below cut-in ( $2.5\text{ m/s}$ ),
+#   near cut-out ( $24.6\text{ m/s}$ ) and dips to `-3.27 kW` below cut-in ( $2.6\text{ m/s}$ ),
 #   whereas `PCHIP` stays strictly within `[0.0, 2000.0] kW` and matches
 #   SciPy's `PchipInterpolator` to $10^{-13}\text{ kW}$.
 # - **Remez versus Chebyshev truncation:** On $\sqrt{x}$ over $[0.25, 1]$, degree-4 Chebyshev
-#   interpolation achieves `2.76e-4` max error, while Remez exchange levels the six error extrema in
-#   4 iterations down to `1.72e-4` ( $38\text{ \%}$ smaller uniform error for the exact same evaluation
+#   series projection achieves `2.71e-4` max error, while Remez exchange levels the six error extrema in
+#   3 iterations down to `1.72e-4` ( $36\text{ \%}$ smaller uniform error for the exact same evaluation
 #   cost).
 
 # %%
@@ -419,31 +419,31 @@ axes[1].set_ylabel("Approximation error $(f - p_4) \\times 10^5$ (-)")
 axes[1].set_xlim(0.23, 1.02)
 axes[1].set_ylim(-31.0, 44.0)
 axes[1].legend(loc="upper right", fontsize=7.2)
-panel_label(axes[1], "(b)", "Remez equioscillation on sqrt(x)")
+panel_label(axes[1], "(b)", "Remez equioscillation on $\\sqrt{x}$")
 
 show_figure(fig, "ch07_wind_power_pchip_and_remez")
 
 # %% [markdown]
 # **Figure 7.2.** (a) Overshoot-free Fritsch–Carlson PCHIP versus $C^2$ cubic spline interpolation of a 2 MW wind-turbine power curve (`power_curve.csv`, synthetic data). (b) Chebyshev equioscillation of the Remez minimax polynomial error on $\sqrt{x}$.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 7.1 and 7.2
 #
-# - **Figure 1(a) — Runge's phenomenon and Chebyshev resolution:** On 15 equispaced nodes (crimson
+# - **Figure 7.1(a) — Runge's phenomenon and Chebyshev resolution:** On 15 equispaced nodes (crimson
 #   dashed), edge oscillations exceed $\pm 0.5$ even though the centre looks smooth. Switching to 15
 #   Chebyshev extrema (cerulean dash-dot, blue markers clustered toward $\pm 1$ ) tames the wings
 #   immediately, and 31 Chebyshev nodes (cobalt dotted) become visually indistinguishable from the
 #   black analytical curve.
-# - **Figure 1(b) — Cubic spline boundary-condition convergence on cos(x):** Because $\cos''(0) = \cos''(2\pi) = -1 \neq 0$,
+# - **Figure 7.1(b) — Cubic spline boundary-condition convergence on cos(x):** Because $\cos''(0) = \cos''(2\pi) = -1 \neq 0$,
 #   forcing `natural` end conditions ( $S'' = 0$, crimson squares) caps global convergence at
 #   $\mathcal{O}(h^2)$ (slope 2). Both `not-a-knot` (cerulean triangles) and `clamped` with exact end
 #   slopes (cobalt circles) achieve full fourth-order $\mathcal{O}(h^4)$ convergence (slope 4).
-# - **Figure 2(a) — 2 MW wind-turbine power curve:** Across the sharp rated knee at $12\text{ m/s}$
+# - **Figure 7.2(a) — 2 MW wind-turbine power curve:** Across the sharp rated knee at $12\text{ m/s}$
 #   and the vertical cut-out drop between $25$ and $26\text{ m/s}$, `CubicSpline` (crimson dashed)
 #   rings violently above $2000\text{ kW}$ and below $0\text{ kW}$, whereas `PCHIP` (cobalt solid)
 #   tracks every plateau and ramp monotonically without inventing artificial extrema.
-# - **Figure 2(b) — Chebyshev equioscillation of the Remez minimax polynomial:** The degree-4
-#   Chebyshev interpolant (cerulean dashed) concentrates smaller ripples near $x = 1$ and rises to
-#   $2.76 \times 10^{-4}$ at $x = 0.25$. Remez exchange (crimson curve and 6 circular markers)
+# - **Figure 7.2(b) — Chebyshev equioscillation of the Remez minimax polynomial:** The degree-4
+#   Chebyshev series projection (cerulean dashed) concentrates smaller ripples near $x = 1$ and rises to
+#   $2.71 \times 10^{-4}$ at $x = 0.25$. Remez exchange (crimson curve and 6 circular markers)
 #   redistributes the error until all $d + 2 = 6$ alternating extrema touch the horizontal dotted
 #   rails $\pm \lvert E \rvert = \pm 1.72 \times 10^{-4}$ identically, proving global optimality.
 #
@@ -521,14 +521,14 @@ show_figure(fig, "ch07_wind_power_pchip_and_remez")
 #    locally below cut-in.
 # 2. **[Diagnose] Minimax Remez approximation versus Maclaurin series for a double-precision `exp(x)` kernel:**
 #    Hardware/software elementary-function libraries reduce $e^x$ to $2^m e^r$ with $r \in [0, \ln 2]$.
-#    Compute minimax polynomials on $[0, \ln 2]$ for degrees $d = 2, 3, \dots, 10$ via
-#    `approx.remez(np.exp, d, 0.0, np.log(2))` and compare their uniform maximum errors against the
+#    Compute minimax polynomials on $[0, \ln 2]$ for degrees $d = 2, 3, \dots, 11$ via
+#    `approx.remez(np.exp, d, 0.0, np.log(2), tol=1e-13)` and compare their uniform maximum errors against the
 #    degree $d$ Maclaurin polynomial $\sum_{k=0}^{d} r^k / \prod_{j=1}^{k} j$ evaluated at $r = \ln 2$.
 #    Quantify the accuracy advantage of Remez at degree 10 and determine whether degree 10 or degree 11
-#    is needed to push relative error below IEEE 754 unit roundoff $u = 2^{-53} \approx 1.11 \times 10^{-16}$.
+#    is needed to push uniform error toward the IEEE 754 `float64` rounding floor ( $u = 2^{-53} \approx 1.11 \times 10^{-16}$ ).
 # 3. **[Extend] Natural cubic spline from scratch via Thomas tridiagonal elimination:**
 #    Implement `natural_spline_scratch(x, y)` in pure NumPy + `linalg.thomas` directly from equation
-#    (7.4) with $M_0 = M_{n-1} = 0$, returning a vectorised evaluator $S(t)$ on $[x_0, x_{n-1}]$.
+#    (7.4) across $N = \text{len}(x)$ knots with $M_0 = M_{N-1} = 0$, returning a vectorised evaluator $S(t)$ on $[x_0, x_{N-1}]$.
 #    Verify machine-precision agreement ( $\le 10^{-14}$ ) against `approx.CubicSpline(x, y, "natural")`
 #    on $y = \sin x$ over 9 knots in $[0, 2\pi]$, and measure its empirical convergence order across
 #    $m \in \{8, 16, 32, 64\}$ intervals on $\sin x$ (where $\sin''(0) = \sin''(2\pi) = 0$ happens to

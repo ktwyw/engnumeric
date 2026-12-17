@@ -33,7 +33,7 @@ from engnumeric import floating as fl, roots
 # 1. **Pericentre ill-conditioning of naive** $E_0 = M$: At $M = 0.01$ and $e = 0.99$,
 #    $f'(0.01) = 1 - 0.99\cos(0.01) \approx 0.01005$, whereas $f(0.01) = -0.99\sin(0.01) \approx -0.00990$.
 #    The first Newton step jumps to $E_1 \approx 0.01 + 0.985 \approx 0.995\text{ rad}$ — far past
-#    the true root $E^{\ast} \approx 0.365\text{ rad}$ — requiring many corrective steps. Starting
+#    the true root $E^{\ast} \approx 0.342\text{ rad}$ — requiring many corrective steps. Starting
 #    at $E_0 = \pi$ places the iterate on the convex side ( $f(\pi) > 0, f''(E) > 0$ on $(0, \pi)$ )
 #    where $f'(\pi) = 1 + e = 1.99$, guaranteeing monotone descent without overshoot.
 # 2. **Zero extra transcendental cost in Halley's step:** Evaluating $f(E_k)$ and $f'(E_k)$ already
@@ -81,7 +81,7 @@ table(summary_ex1, ["Kepler solver (e = 0.99)", "Min steps", "Mean steps", "Max 
 # %% [markdown]
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - `Newton (E0 = M)` spikes to $45$ steps near pericentre ( $M \approx 0.09$ ), whereas `Newton (E0 = pi)`
+# - `Newton (E0 = M)` spikes to $45$ steps near pericentre ( $M \approx 0.17\text{ rad}$ ), whereas `Newton (E0 = pi)`
 #   never exceeds $10$ steps across the entire half-orbit (and finishes in $1$ step at $M = \pi$
 #   where $E^{\ast} = \pi$ ).
 # - `Halley (E0 = pi)` cuts the mean iteration count from $5.33$ to $4.33$ and caps worst-case
@@ -146,12 +146,12 @@ table(cole_rows, ["Colebrook solver", "Iterations", "g(x) evaluations", "Darcy f
 fig, axes = figure(1, 2)
 
 # Panel (a): Exercise 1 — Kepler iteration count vs mean anomaly M at e = 0.99
-for nm, col, mk in (
-    ("Newton (E0 = M)", COLORS["crimson"], "o-"),
-    ("Newton (E0 = pi)", COLORS["cobalt"], "s-"),
-    ("Halley (E0 = pi)", COLORS["cerulean"], "^-"),
+for nm, lbl, col, mk in (
+    ("Newton (E0 = M)", "Newton ($E_0 = M$)", COLORS["crimson"], "o-"),
+    ("Newton (E0 = pi)", "Newton ($E_0 = \\pi$)", COLORS["cobalt"], "s-"),
+    ("Halley (E0 = pi)", "Halley ($E_0 = \\pi$)", COLORS["cerulean"], "^-"),
 ):
-    axes[0].plot(Ms_ex1, iters_ex1[nm], mk, color=col, ms=3.5, lw=1.5, label=nm)
+    axes[0].plot(Ms_ex1, iters_ex1[nm], mk, color=col, ms=3.5, lw=1.5, label=lbl)
 axes[0].set_xlabel("Mean anomaly $M$ (rad)")
 axes[0].set_ylabel("Iterations to convergence (-)")
 axes[0].set_xlim(-0.05, 3.25)
@@ -179,18 +179,18 @@ panel_label(axes[1], "(b)", "Colebrook friction convergence")
 show_figure(fig, "sol02_kepler_and_colebrook")
 
 # %% [markdown]
-# **Figure S2.1.** (a) Iteration counts across mean anomalies on a high-eccentricity $e = 0.99$ Kepler orbit for fixed-point, Brent, Newton, and Halley solvers. (b) Safeguarded Brent and Newton convergence on the implicit Colebrook turbulent pipe-friction equation.
+# **Figure S2.1.** (a) Iteration counts across mean anomalies on a high-eccentricity $e = 0.99$ Kepler orbit for Newton ( $E_0 = M$ and $E_0 = \pi$ ) and Halley ( $E_0 = \pi$ ) solvers. (b) Error decay versus cumulative $g(x)$ evaluations for plain fixed-point, Aitken-accelerated fixed-point, and Brent solvers on the implicit Colebrook turbulent pipe-friction equation.
 #
 # ### How to Read the Verification Figure
 #
-# - **Panel (a) — Exercise 1:** `Newton (E0 = M)` (crimson circles) surges sharply as $M \to 0$
-#   where $1 - e\cos M \to 0.01$, whereas `Newton (E0 = pi)` (cobalt squares) and `Halley (E0 = pi)`
+# - **Panel (a) — Exercise 1:** `Newton (E0 = M)` (crimson circles) surges sharply at small $M$
+#   where $1 - e\cos M$ is near $0.01$, whereas `Newton (E0 = pi)` (cobalt squares) and `Halley (E0 = pi)`
 #   (cerulean triangles) stay flat and predictable across the full anomaly domain.
-# - **Panel (b) — Exercise 2:** Plotting error against *cumulative evaluations of $g(x)$* shows
+# - **Panel (b) — Exercise 2:** Plotting error against *cumulative evaluations of* $g(x)$ shows
 #   plain fixed-point iteration (cobalt circles) riding right on the theoretical linear decay line
-#   $\lvert x_0 - x^{\ast}\rvert \cdot (0.1032)^k$ (dashed grey), while Aitken acceleration (crimson
-#   squares, $2$ evaluations per outer step) curves quadratically downward to machine precision in
-#   just $6$ evaluations ( $3$ outer steps).
+#   $\lvert x_0 - x^{\ast}\rvert \cdot (0.1031)^k$ (dashed grey), while Aitken acceleration (crimson
+#   squares, $2$ evaluations per outer step) curves quadratically downward to machine precision by
+#   $6$ evaluations and terminates at $8$ evaluations ( $4$ outer steps).
 #
 # ---
 #

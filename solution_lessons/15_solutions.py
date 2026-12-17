@@ -106,11 +106,11 @@ print(
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Modified equation confirmed to four decimal places:** `van-leer` predicts a $3\text{ h}$ peak
-#   of `0.1070` against the physical Gaussian `0.1072`, whereas `upwind` predicts `0.1015`, matching
+#   of `0.1070` (`0.10695`) against the physical Gaussian `0.1070` (`0.10696`), whereas `upwind` predicts `0.1015`, matching
 #   the modified-equation Gaussian (`0.1015` at $D_m + D_{\text{num}} = 22.25\text{ m}^2\text{/s}$ )
-#   to within $0.03\text{ \%}$.
+#   to within $0.01\text{ \%}$.
 # - **Inverse calibration hazard:** If a hydrologist calibrated an `upwind` model to match a measured
-#   field peak of `0.1072`, the solver's built-in $2.25\text{ m}^2\text{/s}$ numerical smear would
+#   field peak of `0.1070`, the solver's built-in $2.25\text{ m}^2\text{/s}$ numerical smear would
 #   force the fitted river dispersion down to $20.00 - 2.25 = 17.75\text{ m}^2\text{/s}$ — an
 #   $11.2\text{ \%}$ systematic parameter error caused purely by grid truncation.
 #
@@ -210,13 +210,13 @@ panel_label(axes[0], "(a)", "Ex. 1: Upwind artificial dispersion")
 dts_arr = T_h / np.array(nts_list, dtype=float)
 axes[1].loglog(dts_arr, err_cn_list, "s--", color=COLORS["crimson"], lw=1.7, label="Plain Crank-Nicolson")
 axes[1].loglog(dts_arr, err_ran_list, "o-", color=COLORS["cobalt"], lw=1.9, label="Rannacher startup + CN")
-slope_triangle(axes[1], 7e-4, 1.6e-4, 2.0, width_decades=0.40, label="$O(\\Delta t^2)$", above=False, color=COLORS["cobalt"])
+slope_triangle(axes[1], 8.5e-4, 7.5e-5, 2.0, width_decades=0.38, label="$O(\\Delta t^2)$", above=False, color=COLORS["cobalt"])
 axes[1].xaxis.set_minor_formatter(plt.NullFormatter())
 axes[1].set_xlabel("Time step $\\Delta t = T / n_t$ (s)")
 axes[1].set_ylabel("Temporal error $\\|u - u_{\\mathrm{ref}}\\|_\\infty$ (-)")
 axes[1].set_xlim(2.2e-4, 7e-3)
 axes[1].set_ylim(1e-5, 1.0)
-axes[1].legend(loc="lower right", fontsize=7.4)
+axes[1].legend(loc="upper left", fontsize=7.4)
 panel_label(axes[1], "(b)", "Ex. 2: Rannacher startup smoothing")
 
 show_figure(fig, "sol15_river_diffusion_and_rannacher")
@@ -228,8 +228,8 @@ show_figure(fig, "sol15_river_diffusion_and_rannacher")
 #
 # - **Why plain Crank-Nicolson stalls until coarse-mode resolution** ( $r \sim O(1)$ ): From $n_t = 2$ ( $r = 50$ ) down to
 #   $n_t = 8$ ( $r = 12.5$ ), plain Crank-Nicolson leaves an $O(10^{-1})$ sawtooth spike at $x = 0.4$
-#   and $0.6$ (`0.409` down to `0.151`). Two initial backward-Euler half-steps wipe out the sawtooth
-#   immediately (`1.31e-2` at $n_t = 2$, a $31$ fold error drop) and recover clean four-fold
+#   and $0.6$ (`0.313` down to `0.0556` at $n_t = 32$ ). Two initial backward-Euler half-steps wipe out the sawtooth
+#   immediately (`9.53e-3` at $n_t = 2$, a 32.9-fold error drop) and recover clean four-fold
 #   $O(\Delta t^2)$ reduction at every subsequent step halving.
 #
 # ### How to Read the Verification Figure
@@ -321,8 +321,8 @@ print(f"\nObserved Lax-Wendroff sine-wave convergence order (n=100->200): {lw_or
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Exact second-order smooth convergence:** Doubling $n$ from $50 \to 100 \to 200$ divides the
-#   one-period sine-wave error by $4.00$ (`3.29e-3` $\to$ `8.22e-4` $\to$ `2.06e-4`, observed order
+#   one-period sine-wave error by $4.00$ (`1.24e-2` $\to$ `3.10e-3` $\to$ `7.75e-4`, observed order
 #   `1.9994`).
 # - **TVD oscillation suppression:** On the discontinuous square wave (`Initial TV = 2.0000`),
-#   unlimited Lax-Wendroff inflates total variation to `3.17` via trailing oscillations, whereas
+#   unlimited Lax-Wendroff inflates total variation to `3.9023` via trailing oscillations, whereas
 #   `superbee` holds `TV = 2.0000` identically and matches `pde.advect` to $10^{-15}$.

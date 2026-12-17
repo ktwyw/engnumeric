@@ -18,7 +18,7 @@ from engnumeric import roots
 # Consider a symmetric shallow two-bar von Mises truss pinned at $(-a, 0)$ and $(+a, 0)$ with
 # $a = 1.0\text{ m}$, initial apex height $h_0 = 0.2\text{ m}$, initial bar length
 # $L_0 = \sqrt{a^2 + h_0^2}$, and axial bar stiffness $E A = 10^4\text{ kN}$. Under downward apex
-# load $P$, the apex displaces by $(u, v)$ to $\mathbf{x} _{\text{apex}} = (u, h_0 + v)$. Our
+# load $P$, the apex displaces by $(u, v)$ to $\mathbf{x} _ {\text{apex}} = (u, h_0 + v)$. Our
 # strategy is:
 #
 # 1. Formulate the exact geometric equilibrium residual $\mathbf{F}(u, v; P) = \mathbf{0}$.
@@ -30,8 +30,8 @@ from engnumeric import roots
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# Let $\mathbf{d} _i = \mathbf{x} _{\text{apex}} - \mathbf{s} _i$ be the deformed bar vector from
-# support $\mathbf{s}_i \in \{(-a, 0), (+a, 0)\}$ with deformed length $L_i = \lVert\mathbf{d} _i\rVert_2$
+# Let $\mathbf{d} _ i = \mathbf{x} _ {\text{apex}} - \mathbf{s} _ i$ be the deformed bar vector from
+# support $\mathbf{s} _ i \in \{(-a, 0), (+a, 0)\}$ with deformed length $L_i = \lVert\mathbf{d} _ i\rVert_2$
 # and axial bar tension $N_i = E A (L_i - L_0) / L_0$. Summing internal restoring forces against the
 # external load $[0, -P]^{\mathsf{T}}$ at the apex gives
 #
@@ -126,20 +126,20 @@ table(truss_rows, ["Load P (kN)", "Apex displacement v (m)", "det J ((kN/m)^2)",
 #
 # ### Problem Goal and Engineering Strategy
 #
-# Starting with $1\text{ mol }\mathrm{CH}_4$ and $3\text{ mol }\mathrm{H}_2\mathrm{O}$ at
+# Starting with $1\text{ mol }\mathrm{CH} _ 4$ and $3\text{ mol }\mathrm{H} _ 2\mathrm{O}$ at
 # $P = 1\text{ bar}$, let $\xi_1$ be the molar extent of water-gas shift
-# ( $\mathrm{CO} + \mathrm{H} _2\mathrm{O} \rightleftharpoons \mathrm{CO} _2 + \mathrm{H} _2$, $K_1 = 1.0$ )
+# ( $\mathrm{CO} + \mathrm{H} _ 2\mathrm{O} \rightleftharpoons \mathrm{CO} _ 2 + \mathrm{H} _ 2$, $K_1 = 1.0$ )
 # and $\xi_2$ be the molar extent of steam reforming
-# ( $\mathrm{CH} _4 + \mathrm{H} _2\mathrm{O} \rightleftharpoons \mathrm{CO} + 3\mathrm{H} _2$, $K_2 = 30.0$ ).
+# ( $\mathrm{CH} _ 4 + \mathrm{H} _ 2\mathrm{O} \rightleftharpoons \mathrm{CO} + 3\mathrm{H} _ 2$, $K_2 = 30.0$ ).
 # We compare `roots.newton_system` (Armijo line search) against `roots.broyden` from both
 # $\boldsymbol{\xi}^{(A)} = [0.05, 0.30]$ and $\boldsymbol{\xi}^{(B)} = [0.20, 0.50]$.
 #
 # ### Step-by-Step Mathematical Derivation
 #
 # By stoichiometry, the five species mole numbers are
-# $n_{\mathrm{CH} _4} = 1 - \xi_2$, $n_{\mathrm{H} _2\mathrm{O}} = 3 - \xi_1 - \xi_2$,
-# $n_{\mathrm{CO}} = \xi_2 - \xi_1$, $n_{\mathrm{CO} _2} = \xi_1$, and
-# $n_{\mathrm{H} _2} = 3\xi_2 + \xi_1$, with total gas moles $n_{\text{tot}} = 4 + 2\xi_2$. Every
+# $n _ {\mathrm{CH} _ 4} = 1 - \xi_2$, $n _ {\mathrm{H} _ 2\mathrm{O}} = 3 - \xi_1 - \xi_2$,
+# $n _ {\mathrm{CO}} = \xi_2 - \xi_1$, $n _ {\mathrm{CO} _ 2} = \xi_1$, and
+# $n _ {\mathrm{H} _ 2} = 3\xi_2 + \xi_1$, with total gas moles $n _ {\text{tot}} = 4 + 2\xi_2$. Every
 # mole fraction $y_i = n_i / n_{\text{tot}}$ must remain strictly positive, restricting $(\xi_1, \xi_2)$
 # to the triangular domain $0 < \xi_1 < \xi_2 < 1$. Taking logarithms of the ideal-gas mass-action
 # laws at $P / P^\circ = 1$ gives
@@ -257,7 +257,7 @@ panel_label(axes[1], "(b)", "Steam-reforming solver robustness")
 show_figure(fig, "sol03_truss_and_reforming")
 
 # %% [markdown]
-# **Figure S3.1.** (a) Load–deflection equilibrium curve and snap-through limit point of a shallow Von Mises two-bar truss. (b) Residual convergence of Armijo-damped Newton versus undamped Newton on coupled steam-reforming chemical equilibrium.
+# **Figure S3.1.** (a) Load–deflection equilibrium curve and snap-through limit point of a shallow Von Mises two-bar truss. (b) Residual convergence of Armijo-damped Newton versus undamped Broyden on coupled steam-reforming chemical equilibrium.
 #
 # ### How to Read the Verification Figure
 #
@@ -266,8 +266,8 @@ show_figure(fig, "sol03_truss_and_reforming")
 #   stiffness to $-29.6\text{ kN}$ as the bars pass horizontal ( $-v = 0.20\text{ m}$ ) and snap
 #   through $P = 0$ at $-v = 0.40\text{ m}$, then stiffening in tension. Load-controlled Newton
 #   (crimson circles) follows the left limb up to $P_{\max}$ and leaps horizontally across the gap to
-#   $-v \approx 0.42\text{ m}$.
-# - **Panel (b) — Exercise 2:** Line-search Newton converges quadratically to $(\xi_1^{\ast}, \xi_2^{\ast}) \approx (0.295096, 0.908297)$
+#   $-v \approx 0.437\text{ m}$.
+# - **Panel (b) — Exercise 2:** Line-search Newton converges quadratically to $(\xi_1^{\ast}, \xi_2^{\ast}) \approx (0.333305, 0.987005)$
 #   in $7$ steps from both initial guesses ( $37$ to $38$ $\mathbf{F}$ calls including finite-difference
 #   Jacobians and early backtracking trials ). Unguarded Broyden meanders for $86$ iterations ( $90$
 #   calls ) from $[0.05, 0.30]$ and jumps onto the $10^3$ penalty wall on step $1$ from $[0.20, 0.50]$,
@@ -280,14 +280,14 @@ show_figure(fig, "sol03_truss_and_reforming")
 # ### Problem Goal and Engineering Strategy
 #
 # We implement `my_broyden_good(F, x0, tol=1e-12)` from scratch using Sherman–Morrison rank-one
-# updates of $\mathbf{B} _k = \mathbf{A} _k^{-1}$, asserting the inverse secant condition
-# $\mathbf{B} _{k+1}\Delta\mathbf{F} _k = \Delta\mathbf{x} _k$ at every step, and test it on both the
+# updates of $\mathbf{B} _ k = \mathbf{A} _ k^{-1}$, asserting the inverse secant condition
+# $\mathbf{B} _ {k+1}\Delta\mathbf{F} _ k = \Delta\mathbf{x} _ k$ at every step, and test it on both the
 # $2 \times 2$ benchmark system and a $3 \times 3$ coupled nonlinear system.
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# Let $\mathbf{s} _k = \Delta\mathbf{x} _k$ and $\mathbf{y} _k = \Delta\mathbf{F} _k$. Multiplying
-# equation (3.5) on the right by $\mathbf{y}_k$ proves the inverse secant condition algebraically:
+# Let $\mathbf{s} _ k = \Delta\mathbf{x} _ k$ and $\mathbf{y} _ k = \Delta\mathbf{F} _ k$. Multiplying
+# equation (3.5) on the right by $\mathbf{y} _ k$ proves the inverse secant condition algebraically:
 #
 # $$
 # \mathbf{B}_{k+1}\mathbf{y}_k = \mathbf{B}_k\mathbf{y}_k + \frac{(\mathbf{s}_k - \mathbf{B}_k\mathbf{y}_k)\bigl(\mathbf{s}_k^{\mathsf{T}}\mathbf{B}_k\mathbf{y}_k\bigr)}{\mathbf{s}_k^{\mathsf{T}}\mathbf{B}_k\mathbf{y}_k} = \mathbf{B}_k\mathbf{y}_k + \mathbf{s}_k - \mathbf{B}_k\mathbf{y}_k = \mathbf{s}_k
@@ -350,6 +350,6 @@ table(ex3_rows, ["System", "Hand steps", "Library steps", "Max secant rel err", 
 #
 # - On both the $2 \times 2$ and $3 \times 3$ nonlinear systems, `my_broyden_good` matches
 #   `roots.broyden` in iteration count ( $9$ steps on each ) and root coordinates to $15$ digits.
-# - The inverse secant condition $\mathbf{B} _{k+1}\Delta\mathbf{F} _k = \Delta\mathbf{x} _k$ holds to
+# - The inverse secant condition $\mathbf{B} _ {k+1}\Delta\mathbf{F} _ k = \Delta\mathbf{x} _ k$ holds to
 #   $< 10^{-14}$ relative error at every step, confirming that the Sherman–Morrison rank-one inverse
 #   update preserves secant consistency without ever solving a linear system inside the iteration.

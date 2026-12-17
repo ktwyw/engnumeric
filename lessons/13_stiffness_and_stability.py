@@ -55,7 +55,7 @@ from engnumeric import ode
 #   dictated by $2 k_3 y_2 \approx 2200\text{ s}^{-1}$.
 # - **Method-of-Lines transient heat conduction:** Semi-discretising a 1-D cooling fin or slab
 #   $u_t = \kappa u_{xx}$ on $n_x$ spatial intervals of width $\Delta x = L / n_x$ converts the PDE
-#   into $n_x - 1$ coupled ODEs $\mathbf{u}'(t) = \mathbf{L}_{\Delta x}\mathbf{u}(t)$. Halving
+#   into $n_x - 1$ coupled ODEs $\mathbf{u}'(t) = \mathbf{L} _ {\Delta x}\mathbf{u}(t)$. Halving
 #   $\Delta x$ to improve spatial resolution multiplies the fastest high-wavenumber eigenvalue
 #   $\lambda_{\min} \approx -4\kappa / \Delta x^2$ four-fold while leaving the fundamental cooling
 #   mode $\lambda_{\max} \approx -\pi^2\kappa / L^2$ unchanged — forcing explicit time steps to
@@ -112,7 +112,7 @@ from engnumeric import ode
 # Specifically, BDF1 is backward Euler ( $a_0 = 1, \beta = 1$ ), BDF2 uses
 # $a = [4/3, -1/3], \beta = 2/3$, BDF3 uses $a = [18/11, -9/11, 2/11], \beta = 6/11$, and BDF4 uses
 # $a = [48/25, -36/25, 16/25, -3/25], \beta = 12/25$. At each step, nonlinear equation (13.3) is
-# solved by Newton iteration on $\mathbf{G}(\mathbf{y}) = \mathbf{y} - \sum a_j \mathbf{y} _{n-j} - h\beta\mathbf{f}(t_{n+1}, \mathbf{y}) = \mathbf{0}$
+# solved by Newton iteration on $\mathbf{G}(\mathbf{y}) = \mathbf{y} - \sum a_j \mathbf{y} _ {n-j} - h\beta\mathbf{f}(t _ {n+1}, \mathbf{y}) = \mathbf{0}$
 # with iteration matrix $\mathbf{I} - h\beta\mathbf{J}(\mathbf{y})$.
 #
 # ### A-Stability versus L-Stability and Stiff Ringing
@@ -135,7 +135,7 @@ from engnumeric import ode
 # $$
 #
 #    Although the trapezoidal rule is A-stable ( $\lvert R_{\text{trap}}(z) \rvert < 1$ for all
-#    $\operatorname{Re} z < 0$ ), $\lvert R_{\text{trap}}(-10^5) \rvert = 0.99998$ with a negative
+#    $\operatorname{Re} z < 0$ ), $\lvert R_{\text{trap}}(-10^5) \rvert = 0.99996$ with a negative
 #    sign: any initial offset from the slow manifold flips sign step after step without decaying
 #    (**stiff ringing**). An A-stable method is **L-stable** if $\lim_{\lvert z \rvert \to \infty} \lvert R(z) \rvert = 0$,
 #    damping infinitely stiff transients in a single step — achieved by backward Euler, 3-stage
@@ -149,7 +149,7 @@ from engnumeric import ode
 # | $R(z), \mathcal{S}$ | One-step rational amplification factor and stability set $\{\lvert R(z) \rvert \le 1\}$ | $\mathbb{C}$; subset of $\mathbb{C}$ |
 # | $\rho(w), \sigma(w)$ | First and second characteristic polynomials of a linear multistep method | Degree $k$ polynomials |
 # | $\lvert R(-\infty) \rvert$ | Asymptotic stiff decay factor ( $0$ for L-stable; $1$ for trapezoidal / Gauss ) | Dimensionless in $[0, 1]$ |
-# | $\Delta x, \mathbf{L}_{\Delta x}$ | Spatial mesh width and discrete 1-D Laplacian tridiagonal matrix | $\text{m}$; $\mathbb{R}^{(n_x-1)\times(n_x-1)}$ |
+# | $\Delta x, \mathbf{L} _ {\Delta x}$ | Spatial mesh width and discrete 1-D Laplacian tridiagonal matrix | $\text{m}$; $\mathbb{R}^{(n_x-1)\times(n_x-1)}$ |
 #
 # ### Worked Arithmetic Example
 #
@@ -165,7 +165,7 @@ from engnumeric import ode
 #    - Backward Euler: $R_{\text{BE}}(-50) = 1 / (1 + 50) = +0.01961$, cutting the fast transient by
 #      $98\text{ \%}$ on step 1 and below $10^{-34}$ by $t = 1\text{ s}$ without sign reversal.
 # 2. **Method-of-Lines discrete Laplacian spectrum** ( $n_x = 50, \Delta x = 0.02, \kappa = 1$ ):
-#    The interior Dirichlet tridiagonal matrix $\mathbf{L}_{\Delta x} = \Delta x^{-2}\operatorname{tridiag}(1, -2, 1)$
+#    The interior Dirichlet tridiagonal matrix $\mathbf{L} _ {\Delta x} = \Delta x^{-2}\operatorname{tridiag}(1, -2, 1)$
 #    has exact analytical eigenvalues $\lambda_m = -\frac{4}{\Delta x^2}\sin^2\left(\frac{m\pi}{2 n_x}\right)$
 #    for $m = 1, \dots, n_x - 1$. At $n_x = 50$, the slowest mode ( $m = 1$ ) is
 #    $\lambda_1 = -10{,}000\sin^2(\pi / 100) = -9.866\text{ s}^{-1} \approx -\pi^2$, while the
@@ -264,11 +264,11 @@ print(
 # %% [markdown]
 # > **Numerical Watch-Outs:**
 # > - **Freezing the Newton Jacobian at the start of an implicit RK step:** In simplified Newton
-# >   solvers, approximating $\mathbf{J}(\mathbf{Y} _i) \approx \mathbf{J}(\mathbf{y} _n)$ across all
-# >   stages fails on autocatalytic systems like Robertson's starting from $\mathbf{y}_0 = [1, 0, 0]^{\mathsf{T}}$:
-# >   at $y_2 = 0$, the stiff derivative $-6 \times 10^7 y_2$ vanishes identically in $\mathbf{J}(\mathbf{y}_0)$,
+# >   solvers, approximating $\mathbf{J}(\mathbf{Y} _ i) \approx \mathbf{J}(\mathbf{y} _ n)$ across all
+# >   stages fails on autocatalytic systems like Robertson's starting from $\mathbf{y} _ 0 = [1, 0, 0]^{\mathsf{T}}$:
+# >   at $y_2 = 0$, the stiff derivative $-6 \times 10^7 y_2$ vanishes identically in $\mathbf{J}(\mathbf{y} _ 0)$,
 # >   causing the un-damped stage update to overshoot $y_2$ by orders of magnitude. Re-evaluating
-# >   $\mathbf{J}(\mathbf{Y}_i)$ (or updating whenever Newton slows) captures stiffness as soon as
+# >   $\mathbf{J}(\mathbf{Y} _ i)$ (or updating whenever Newton slows) captures stiffness as soon as
 # >   $Y_{i, 2} > 0$.
 # > - **Trapezoidal / Crank-Nicolson ringing on rough or off-manifold initial conditions:** Because
 # >   $R_{\text{trap}}(-\infty) = -1$ and $R_{\text{gauss4}}(+\infty) = +1$, neither symmetric
@@ -333,11 +333,11 @@ for al_c, be_c, col, ls, lbl in bdf_loci:
 
 axes[0].axhline(0.0, color=COLORS["muted"], lw=0.6)
 axes[0].axvline(0.0, color=COLORS["muted"], lw=0.6)
-axes[0].set_xlim(-5.2, 5.8)
-axes[0].set_ylim(-3.8, 5.4)
+axes[0].set_xlim(-5.8, 5.8)
+axes[0].set_ylim(-3.8, 6.8)
 axes[0].set_xlabel("$\\mathrm{Re}(h\\lambda)$ (-)")
 axes[0].set_ylabel("$\\mathrm{Im}(h\\lambda)$ (-)")
-axes[0].legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.92, edgecolor=COLORS["muted"], fontsize=6.4, ncol=2)
+axes[0].legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.94, edgecolor=COLORS["muted"], fontsize=6.0, ncol=2, handlelength=1.35, columnspacing=0.75)
 panel_label(axes[0], "(a)", "Explicit RK vs BDF stability loci")
 
 # Panel (b): A-stable Trapezoidal ringing vs L-stable Backward Euler & Radau IIA damping
@@ -347,16 +347,16 @@ axes[1].plot(tz_ring["t"], tz_ring["y"][:, 0], "o-", color=COLORS["crimson"], ms
 axes[1].plot(be_damp["t"], be_damp["y"][:, 0], "s-", color=COLORS["cerulean"], ms=4.0, lw=1.55, label="Backward Euler ($R(-\\infty) = 0$)")
 axes[1].plot(ra_damp["t"], ra_damp["y"][:, 0], "^:", color=COLORS["cobalt"], ms=3.8, lw=1.6, label="Radau IIA ($R(-\\infty) = 0$)")
 axes[1].set_xlim(-0.03, 1.03)
-axes[1].set_ylim(-0.65, 2.25)
+axes[1].set_ylim(-0.65, 2.98)
 axes[1].set_xlabel("Time $t$ (s)")
 axes[1].set_ylabel("State $y(t)$ (-)")
-axes[1].legend(loc="upper right", fontsize=6.9)
+axes[1].legend(loc="upper center", ncol=2, fontsize=6.3, handlelength=1.35, columnspacing=0.75)
 panel_label(axes[1], "(b)", "A-stable ringing vs L-stable damping")
 
 show_figure(fig, "ch13_stability_regions_and_ringing")
 
 # %% [markdown]
-# **Figure 13.1.** (a) Complex absolute-stability boundaries $\lvert R(h\lambda)\rvert = 1$ for explicit RK1–RK4 and implicit `BDF1`–`BDF6` integrators. (b) Spurious stiff transient ringing of the A-stable trapezoidal rule versus immediate damping by L-stable Radau IIA.
+# **Figure 13.1.** (a) Complex absolute-stability boundaries $\lvert R(h\lambda)\rvert = 1$ for explicit RK1–RK4 and exterior stability loci for implicit `BDF2`–`BDF4` integrators. (b) Spurious stiff transient ringing of the A-stable trapezoidal rule versus immediate damping by L-stable Backward Euler and Radau IIA.
 #
 # ### Robertson's Nine-Decade Chemical Kinetics and the Method-of-Lines Heat Equation
 #
@@ -441,7 +441,7 @@ print(
 #   at $-9.87 \approx -\pi^2$ across every grid from $n_x = 12$ to $n_x = 100$ because it represents
 #   the physical half-sine cooling mode of the slab. Meanwhile, `Fastest eig_min` explodes from
 #   $-566$ to $-39{,}990$ ( $\approx -4 / \Delta x^2$ ), representing unphysical grid-scale sawtooth
-#   modes. Consequently, `Stiffness ratio` grows quadratically ( $57.5 \to 253 \to 1010 \to 4050$ ) and
+#   modes. Consequently, `Stiffness ratio` grows quadratically ( $57.7 \to 253 \to 1010 \to 4050$ ) and
 #   `Explicit Euler dt_max` collapses to $5 \times 10^{-5}\text{ s}$ at $n_x = 100$, whereas
 #   implicit `BDF2` steps smoothly at $h = 0.005\text{ s}$ ( $100\times$ larger) on every mesh.
 
@@ -468,9 +468,9 @@ axes[0].legend(loc="center left", fontsize=6.9)
 panel_label(axes[0], "(a)", "Robertson stiff chemical kinetics")
 
 # Panel (b): Quadratic MOL stiffness growth with spatial grid refinement nx
-axes[1].loglog(nx_list, stiff_ratios, "o-", color=COLORS["cobalt"], lw=1.75, ms=5.0, label="Measured $|\\lambda_{\\min}| / |\\lambda_1|$")
+axes[1].loglog(nx_list, stiff_ratios, "o-", color=COLORS["cobalt"], lw=1.75, ms=5.0, label="Measured $|\\lambda_{\\min} / \\lambda_{\\max}|$")
 axes[1].loglog(nx_list, (4.0 / (np.pi**2)) * np.square(nx_list), "--", color=COLORS["crimson"], lw=1.4, label="Asymptotic $(4/\\pi^2) n_x^2$")
-slope_triangle(axes[1], 22.0, 150.0, 2.0, width_decades=0.40, label="slope $+2$", above=False, color=COLORS["cobalt"])
+slope_triangle(axes[1], 24.0, 100.0, 2.0, width_decades=0.40, label="slope $+2$", above=False, color=COLORS["cobalt"])
 axes[1].set_xlim(9.0, 130.0)
 axes[1].set_ylim(30.0, 8e3)
 axes[1].set_xlabel("Spatial intervals $n_x = 1 / \\Delta x$ (-)")
@@ -481,27 +481,27 @@ panel_label(axes[1], "(b)", "Method-of-lines stiffness scaling")
 show_figure(fig, "ch13_robertson_and_mol_heat")
 
 # %% [markdown]
-# **Figure 13.2.** (a) Nine-decade species evolution of Robertson's autocatalytic reaction integrated across $t \in [10^{-6}, 10^5] \text{ s}$ with exact mass conservation. (b) Quadratic growth of method-of-lines parabolic stiffness ratio $\lvert\lambda_{\max}/\lambda_{\min}\rvert \propto N^2$ with spatial refinement.
+# **Figure 13.2.** (a) Multi-decade species evolution of Robertson's autocatalytic reaction integrated across $t \in [10^{-5}, 40]\text{ s}$ with exact mass conservation. (b) Quadratic growth of method-of-lines parabolic stiffness ratio $\lvert\lambda_{\min}/\lambda_{\max}\rvert \propto n_x^2$ with spatial refinement.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 13.1 and 13.2
 #
-# - **Figure 1(a) — Interior versus exterior stability geometries:** Solid cool-to-warm contours
+# - **Figure 13.1(a) — Interior versus exterior stability geometries:** Solid cool-to-warm contours
 #   enclose the *bounded* stability islands of explicit Euler, Heun, RK3, and RK4 (stable *inside*
 #   each loop, reaching at most $\operatorname{Re} z = -2.785$ ). By contrast, BDF2, BDF3, and BDF4
 #   are stable **outside** their dashed/dotted right-half-plane loops — encompassing the entire
 #   negative real axis out to $-\infty$ so arbitrarily stiff dissipative modes never blow up.
-# - **Figure 1(b) — Why A-stability alone permits ringing:** Starting at $y(0) = 2.0$ above the
+# - **Figure 13.1(b) — Why A-stability alone permits ringing:** Starting at $y(0) = 2.0$ above the
 #   dashed slow manifold $\cos t$ with $z = h\lambda = -10^5$, A-stable `Trapezoidal` bounces
 #   violently between $\cos t - 1$ and $\cos t + 1$ at every step because
 #   $R_{\text{trap}}(-10^5) \approx -1$. Both L-stable integrators (`Backward Euler` and `Radau IIA`)
 #   annihilate the $+1.0$ initial transient on the very first step ( $t = 0.1\text{ s}$ ) and track
 #   $\cos t$ smoothly thereafter.
-# - **Figure 2(a) — Multi-decade kinetics:** Plotting $10^4 y_2$ reveals why Robertson's system is
+# - **Figure 13.2(a) — Multi-decade kinetics:** Plotting $10^4 y_2$ reveals why Robertson's system is
 #   stiff: radical $B$ surges from $0$ to $3.65 \times 10^{-5}$ inside $10^{-3}\text{ s}$ and then
 #   rides a quasi-steady algebraic balance while $A$ drains slowly into $C$ over decades of time.
 #   `BDF2` markers overlay the adaptive fifth-order SciPy `Radau` reference curves cleanly while
-#   preserving $y_1 + y_2 + y_3 = 1$ to $10^{-15}$.
-# - **Figure 2(b) — Parabolic PDE stiffness law:** Measured discrete Laplacian eigenvalue ratios sit
+#   preserving $y_1 + y_2 + y_3 = 1$ to $3.18 \times 10^{-13}$.
+# - **Figure 13.2(b) — Parabolic PDE stiffness law:** Measured discrete Laplacian eigenvalue ratios sit
 #   directly atop the asymptotic $(4 / \pi^2) n_x^2$ line of log-log slope $+2$, illustrating why
 #   spatial refinement turns every diffusive PDE into a stiff ODE system.
 #
@@ -512,7 +512,7 @@ show_figure(fig, "ch13_robertson_and_mol_heat")
 # | Failure Mode | Physical / Algorithmic Cause | Symptom in Runtime or Solution | Preventive Action / Diagnostic Check |
 # | :--- | :--- | :--- | :--- |
 # | **Adaptive explicit solver on a stiff system** | Running `dopri45` / `RK45` when $\lvert \lambda_{\min} \rvert T \gg 10^4$ | Hundreds of step rejections; step size chatters at a constant $h \approx 3.3 / \lvert \lambda_{\min} \rvert$ even when $\mathbf{y}(t)$ looks flat | Switch to an implicit stiff solver (`bdf`, `implicit_rk` with `radau5`, or `scipy.integrate.solve_ivp(..., method="Radau"/"BDF")`) |
-# | **Functional (Picard) iteration instead of Newton** | Solving $\mathbf{y} _{n+1} = \mathbf{g}(\mathbf{y} _{n+1})$ by fixed-point substitution $\mathbf{y}^{(m+1)} = \mathbf{R} + h\beta\mathbf{f}(\mathbf{y}^{(m)})$ | Contraction requires $h\beta \lVert \mathbf{J} \rVert < 1$, restoring the exact same small-step limit as an explicit solver | Always solve implicit stiff equations with Newton's method using $(\mathbf{I} - h\beta\mathbf{J})$ |
+# | **Functional (Picard) iteration instead of Newton** | Solving $\mathbf{y} _ {n+1} = \mathbf{g}(\mathbf{y} _ {n+1})$ by fixed-point substitution $\mathbf{y}^{(m+1)} = \mathbf{R} + h\beta\mathbf{f}(\mathbf{y}^{(m)})$ | Contraction requires $h\beta \lVert \mathbf{J} \rVert < 1$, restoring the exact same small-step limit as an explicit solver | Always solve implicit stiff equations with Newton's method using $(\mathbf{I} - h\beta\mathbf{J})$ |
 # | **Dense finite-difference Jacobian on large MOL PDEs** | Computing an $N \times N$ Jacobian via $N$ dense column perturbations when $N = 10^4$ | $\mathcal{O}(N^3)$ linear algebra dominates runtime | Supply the sparse / banded analytical Jacobian (e.g., tridiagonal Laplacian) to the implicit solver |
 # | **BDF5/BDF6 on lightly damped oscillatory modes** | Eigenvalues near the imaginary axis ( $\pm i\omega$ ) fall inside the right-of-imaginary instability wedges of BDF5/6 | Spurious growing oscillations on undamped structural/acoustic modes | Cap BDF order at $k \le 2$ (A-stable) or use A-stable implicit RK (`radau5` / `gauss4`) for coupled stiff-oscillatory problems |
 #
@@ -592,7 +592,7 @@ show_figure(fig, "ch13_robertson_and_mol_heat")
 # 3. **[Extend] Standalone fixed-step BDF2 Newton solver on Robertson's chemical kinetics:**
 #    Implement a standalone fixed-step BDF2 solver in pure NumPy with zero calls to `engnumeric`,
 #    starting step 1 with backward Euler Newton iteration and solving
-#    $\mathbf{y} _{n+1} - \frac{4}{3}\mathbf{y} _n + \frac{1}{3}\mathbf{y} _{n-1} - \frac{2}{3}h\mathbf{f}(\mathbf{y} _{n+1}) = \mathbf{0}$
+#    $\mathbf{y} _ {n+1} - \frac{4}{3}\mathbf{y} _ n + \frac{1}{3}\mathbf{y} _ {n-1} - \frac{2}{3}h\mathbf{f}(\mathbf{y} _ {n+1}) = \mathbf{0}$
 #    by analytical-Jacobian Newton iteration for $4{,}000$ steps of $h = 0.01\text{ s}$ up to
 #    $t = 40\text{ s}$ on Robertson's kinetics. Verify exact linear mass conservation
 #    $\lvert y_1 + y_2 + y_3 - 1 \rvert < 10^{-12}$ at every step and agreement within $10^{-4}$

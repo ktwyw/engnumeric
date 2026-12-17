@@ -129,12 +129,12 @@ from engnumeric import floating as fl, roots
 # ### Compensated Summation, Problem Conditioning, and Backward Error
 #
 # Summing $S = \sum_{i=1}^{N} x_i$ from left to right accumulates $N - 1$ roundings bounded by
-# $\lvert\hat{S} _{\text{naive}} - S\rvert \lesssim (N - 1)u \sum \lvert x_i\rvert$. Recursive
+# $\lvert\hat{S} _ {\text{naive}} - S\rvert \lesssim (N - 1)u \sum \lvert x_i\rvert$. Recursive
 # pairwise summation organises the additions into a binary tree of depth $\lceil\log_2 N\rceil$,
 # shrinking the error factor from $N u$ to $u \log_2 N$. Kahan's compensated summation (1965)
 # captures the low-order bits lost during $t = s + y$ inside a running compensation variable
 # $c = (t - s) - y$ and subtracts $c$ on the next step, achieving an $N$ independent bound
-# $\lvert\hat{S} _{\text{Kahan}} - S\rvert \le (2u + O(N u^2))\sum \lvert x_i\rvert$.
+# $\lvert\hat{S} _ {\text{Kahan}} - S\rvert \le (2u + O(N u^2))\sum \lvert x_i\rvert$.
 #
 # Finally, for any differentiable scalar map $y = f(x)$, a relative input perturbation $\delta_x$
 # induces a first-order relative output change governed by the **relative condition number**
@@ -340,7 +340,7 @@ panel_label(axes[0], "(a)", "Scale-dependent binary64 ULP spacing")
 # Panel (b): Subtractive cancellation in (1 - cos x)/x^2 vs half-angle reformulation
 axes[1].loglog(x_ang, err_cos_naive, "o-", color=COLORS["crimson"], ms=4.2, label="Naive $(1 - \\cos x)/x^2$")
 axes[1].loglog(x_ang, err_cos_stable, "s-", color=COLORS["cobalt"], ms=4.2, label="Stable $2\\sin^2(x/2)/x^2$")
-slope_triangle(axes[1], 1.5e-6, 2.0e-5, -2.0, width_decades=0.8, label="slope $-2$", above=True, color=COLORS["crimson"])
+slope_triangle(axes[1], 3.5e-6, 4.0e-5, -2.0, width_decades=0.8, label="slope $-2$", above=True, color=COLORS["crimson"])
 axes[1].set_xlabel("Angle $x$ (rad)")
 axes[1].set_ylabel("Relative error $|\\hat{f}(x) - f(x)| / |f(x)|$ (-)")
 axes[1].set_xlim(5e-10, 0.2)
@@ -359,8 +359,8 @@ show_figure(fig, "ch01_ulp_and_cancellation")
 # `naive_sum`, `pairwise_sum`, `kahan_sum`, and `neumaier_sum`, comparing against `fl.exact_sum`.
 # Finally, we test conditioning versus backward stability on elementary functions and on
 # Wilkinson's degree $20$ polynomial $W_{20}(x) = \prod_{j=1}^{20}(x - j)$, whose simple roots
-# $r_j = j$ carry condition numbers reaching $5.1 \times 10^{13}$ near $r_{14} = 14$ and
-# $r_{15} = 15$.
+# $r_j = j$ carry condition numbers reaching $5.40 \times 10^{13}$ at $r_{14} = 14$ and
+# $5.03 \times 10^{13}$ at $r_{15} = 15$.
 
 # %%
 ns_sum = [10**k for k in range(1, 7)]
@@ -460,22 +460,22 @@ panel_label(axes[1], "(b)", "Wilkinson $W_{20}$ root errors")
 show_figure(fig, "ch01_summation_and_wilkinson")
 
 # %% [markdown]
-# **Figure 1.2.** (a) Accumulated rounding error when summing $10^6$ terms by naive left-to-right, pairwise, and Kahan compensated summation against exact rational arithmetic. (b) Root perturbation amplification on Wilkinson's degree-20 polynomial $W_{20}(x)$ under a single-ULP coefficient perturbation.
+# **Figure 1.2.** (a) Accumulated rounding error when summing $10^6$ terms by naive left-to-right, pairwise, and Kahan compensated summation against exact rational arithmetic. (b) Relative forward error, Oettli–Prager backward error, and condition-number bound $\kappa(r_j)\cdot u$ across the roots of Wilkinson's degree-20 polynomial $W_{20}(x)$ in `binary64` arithmetic.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 1.1 and 1.2
 #
-# - **Figure 1(a) — Binary64 ULP staircase:** $\operatorname{ulp}(x)$ stays constant across each
+# - **Figure 1.1(a) — Binary64 ULP staircase:** $\operatorname{ulp}(x)$ stays constant across each
 #   dyadic octave $[2^e, 2^{e+1})$ and jumps by a factor of $2$ at every power of two, remaining
 #   tightly bracketed between $u \lvert x\rvert$ and $2u \lvert x\rvert$.
-# - **Figure 1(b) — Catastrophic cancellation on** $(1 - \cos x)/x^2$: As $x$ shrinks from $10^{-1}$
+# - **Figure 1.1(b) — Catastrophic cancellation on** $(1 - \cos x)/x^2$: As $x$ shrinks from $10^{-1}$
 #   to $10^{-8}$, the naive formula's relative error grows along slope $-2$ as $O(u / x^2)$ until
 #   $\operatorname{fl}(\cos x) = 1.0$ hits $100\text{ \%}$ relative error at $x = 10^{-8}$. The
 #   half-angle formula $2\sin^2(x/2)/x^2$ (cobalt squares) remains flat at machine precision
 #   ( $\sim 10^{-16}$ ) across the entire domain.
-# - **Figure 2(a) — Summation scaling with** $N$: Naive summation grows proportionally to $N$
+# - **Figure 1.2(a) — Summation scaling with** $N$: Naive summation grows proportionally to $N$
 #   (slope $+1$ on log-log axes), losing roughly one decimal digit per decade of $N$, while
 #   pairwise and Kahan summation remain near the $10^{-16}$ rounding floor even at $N = 10^6$.
-# - **Figure 2(b) — Wilkinson's polynomial** $W_{20}$: The cobalt backward-error curve sits flat at
+# - **Figure 1.2(b) — Wilkinson's polynomial** $W_{20}$: The cobalt backward-error curve sits flat at
 #   $\sim 10^{-16}$ across all $20$ roots — proving that Laguerre-plus-Newton polishing is
 #   **backward stable**. Yet the crimson forward-error arch rises twelve orders of magnitude between
 #   $r_1 = 1$ and $r_{15} = 15$, tracking the dashed theoretical ceiling $\kappa(r_j) \cdot u$
@@ -548,8 +548,8 @@ show_figure(fig, "ch01_summation_and_wilkinson")
 # 1. **[Verify] Cancellation in** $(e^x - 1)/x$ and Higham's self-cancelling logarithm trick:
 #    Evaluate $f(x) = (e^x - 1)/x$ at $x = 10^{-k}$ for $k = 1, 2, \dots, 15$ using (i) the naive
 #    formula `(np.exp(x) - 1) / x`, (ii) `np.expm1(x) / x`, and (iii) Higham's formula
-#    `(y - 1) / np.log(y)` with `y = np.exp(x)` (returning `1.0` if `y == 1.0`). Compare against the
-#    exact Taylor series $1 + x/2 + x^2/6 + x^3/24$, plot the relative errors on log-log axes, and
+#    `(y - 1) / np.log(y)` with `y = np.exp(x)` (returning `1.0` if `y == 1.0`). Compare against a
+#    high-precision `Decimal` (or full Maclaurin-series) reference, plot the relative errors on log-log axes, and
 #    explain algebraically why `(y - 1) / np.log(y)` achieves full $15$ digit accuracy even though
 #    `y = fl(exp(x))` has already lost $k$ digits of $x$.
 # 2. **[Diagnose] Ill-conditioned problem versus unstable formula**: $x - \sin x$ and $1/(1 - x)$:

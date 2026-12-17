@@ -4,7 +4,7 @@
 # Transient engineering dynamics — orbital mechanics, ballistic trajectories, multi-body structural
 # vibration, electrical circuits, and batch chemical reactors — takes the universal state-space form
 # $\mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y}(t))$ subject to a known initial state
-# $\mathbf{y}(t_0) = \mathbf{y} _0$. Advancing $\mathbf{y}$ accurately and economically requires
+# $\mathbf{y}(t_0) = \mathbf{y} _ 0$. Advancing $\mathbf{y}$ accurately and economically requires
 # matching the integrator to the physics: high-order Runge-Kutta tableaux with embedded error
 # estimators and PI step control for multiscale trajectories, smooth Hermite dense interpolants for
 # exact mid-step event detection, multistep predictors and correctors when right-hand-side
@@ -51,7 +51,7 @@ from engnumeric import ode
 #   in standard Runge-Kutta schemes accumulate monotonically in total orbital energy, causing
 #   artificial inward or outward spiral drift unless a symplectic scheme is employed.
 # - **Aerodynamic ballistics with ground-impact termination:** A projectile experiencing quadratic
-#   air drag $\mathbf{f} _{\text{drag}} = -k_{\text{drag}}\lVert\mathbf{v}\rVert\mathbf{v}$ terminates
+#   air drag $\mathbf{f} _ {\text{drag}} = -k _ {\text{drag}}\lVert\mathbf{v}\rVert\mathbf{v}$ terminates
 #   at an unknown landing instant $t_{\text{hit}}$ where altitude $y(t_{\text{hit}}) = 0$. Clipping
 #   at the nearest discrete grid step introduces an $\mathcal{O}(h)$ range error and makes the range
 #   curve discontinuous with respect to launch angle, whereas root-finding on a continuous dense
@@ -61,17 +61,17 @@ from engnumeric import ode
 #
 # ### Runge-Kutta Butcher Tableaux and Algebraic Order Conditions
 #
-# An $s$ stage Runge-Kutta method advances $\mathbf{y} _n \approx \mathbf{y}(t_n)$ across step $h$ by
+# An $s$ stage Runge-Kutta method advances $\mathbf{y} _ n \approx \mathbf{y}(t_n)$ across step $h$ by
 # sampling the vector field $\mathbf{f}$ at $s$ internal stage times $t_n + c_i h$:
 #
 # $$
 # \mathbf{k}_i = \mathbf{f}\left(t_n + c_i h, \mathbf{y}_n + h \sum_{j=1}^{s} a_{ij}\mathbf{k}_j\right), \quad i = 1, \dots, s, \qquad \mathbf{y}_{n+1} = \mathbf{y}_n + h \sum_{i=1}^{s} b_i \mathbf{k}_i \tag{12.1}
 # $$
 #
-# When the stage matrix $\mathbf{A} = [a_{ij}]$ is strictly lower triangular ( $a_{ij} = 0$ for
-# $j \ge i$ ), each stage $\mathbf{k}_i$ depends only on previously computed stages and the method is
-# **explicit**. Assuming the standard row-sum consistency convention $c_i = \sum_{j=1}^{s} a_{ij}$,
-# matching the Taylor expansion of $\mathbf{y}_{n+1}$ in equation (12.1) against the exact Taylor
+# When the stage matrix $\mathbf{A} = [a _ {ij}]$ is strictly lower triangular ( $a _ {ij} = 0$ for
+# $j \ge i$ ), each stage $\mathbf{k} _ i$ depends only on previously computed stages and the method is
+# **explicit**. Assuming the standard row-sum consistency convention $c_i = \sum _ {j=1}^{s} a _ {ij}$,
+# matching the Taylor expansion of $\mathbf{y} _ {n+1}$ in equation (12.1) against the exact Taylor
 # series $\mathbf{y}(t_n + h) = \mathbf{y}(t_n) + h\mathbf{f} + \frac{h^2}{2}\mathbf{f}' + \cdots$
 # for arbitrary vector fields yields Butcher's rooted-tree order conditions (1 condition for order 1,
 # 2 for order 2, 4 for order 3, and 8 for order 4):
@@ -88,13 +88,13 @@ from engnumeric import ode
 # ### Embedded Dormand-Prince 5(4), PI Step Control, and Cubic Hermite Dense Output
 #
 # Rather than halving steps (Richardson doubling), modern adaptive codes use an **embedded pair**
-# sharing the exact same stage evaluations $\mathbf{k} _1, \dots, \mathbf{k} _s$ with two weight
+# sharing the exact same stage evaluations $\mathbf{k} _ 1, \dots, \mathbf{k} _ s$ with two weight
 # vectors $\mathbf{b}$ (order $p = 5$ ) and $\hat{\mathbf{b}}$ (order $\hat{p} = 4$ ). The
 # **Dormand-Prince 5(4)** pair uses $s = 7$ stages designed with the First-Same-As-Last (FSAL)
-# property ( $\mathbf{k}_7$ of an accepted step equals $\mathbf{k}_1$ of the next step, costing only
-# $6$ new evaluations per step) and advances the fifth-order state $\mathbf{y} _{n+1} = \mathbf{y} _5$
+# property ( $\mathbf{k} _ 7$ of an accepted step equals $\mathbf{k} _ 1$ of the next step, costing only
+# $6$ new evaluations per step) and advances the fifth-order state $\mathbf{y} _ {n+1} = \mathbf{y} _ 5$
 # (*local extrapolation*). Measuring the componentwise scaled difference against mixed tolerances
-# $\text{sc} _i = \text{atol} + \text{rtol}\max(\lvert y_{n,i}\rvert, \lvert y_{5,i}\rvert)$ defines
+# $\text{sc} _ i = \text{atol} + \text{rtol}\max(\lvert y _ {n,i}\rvert, \lvert y _ {5,i}\rvert)$ defines
 # the dimensionless error ratio and **PI step-size controller**:
 #
 # $$
@@ -102,8 +102,8 @@ from engnumeric import ode
 # $$
 #
 # Whenever $E_n \le 1$, the step is accepted; if $E_n > 1$, the step is rejected and retried with
-# $h \leftarrow h \max(0.2, 0.9 E_n^{-1/5})$. Because both endpoint values $(\mathbf{y} _n, \mathbf{y} _{n+1})$
-# and endpoint slopes $(\mathbf{f} _n = \mathbf{k} _1, \mathbf{f} _{n+1} = \mathbf{k} _7)$ are already
+# $h \leftarrow h \max(0.2, 0.9 E_n^{-1/5})$. Because both endpoint values $(\mathbf{y} _ n, \mathbf{y} _ {n+1})$
+# and endpoint slopes $(\mathbf{f} _ n = \mathbf{k} _ 1, \mathbf{f} _ {n+1} = \mathbf{k} _ 7)$ are already
 # known on every accepted step, the unique **cubic Hermite polynomial** in normalised step fraction
 # $\theta = (t - t_n) / h_n \in [0, 1]$ provides a continuous $\mathcal{O}(h^4)$ **dense output**
 # across $[t_n, t_{n+1}]$ at zero extra $\mathbf{f}$ evaluations:
@@ -117,10 +117,10 @@ from engnumeric import ode
 #
 # ### Multistep Adams PECE and Symplectic Störmer-Verlet Integration
 #
-# **Linear multistep methods** reuse past slopes $\mathbf{f} _n, \mathbf{f} _{n-1}, \dots$ instead of
+# **Linear multistep methods** reuse past slopes $\mathbf{f} _ n, \mathbf{f} _ {n-1}, \dots$ instead of
 # computing internal stages. The fourth-order **Adams-Bashforth-Moulton PECE** scheme predicts
-# $\mathbf{y}_{n+1}^{[P]}$ explicitly from four past slopes and corrects $\mathbf{y}_{n+1}$ using the
-# predicted slope $\mathbf{f} _{n+1}^{[P]} = \mathbf{f}(t_{n+1}, \mathbf{y} _{n+1}^{[P]})$, costing just
+# $\mathbf{y} _ {n+1}^{[P]}$ explicitly from four past slopes and corrects $\mathbf{y} _ {n+1}$ using the
+# predicted slope $\mathbf{f} _ {n+1}^{[P]} = \mathbf{f}(t _ {n+1}, \mathbf{y} _ {n+1}^{[P]})$, costing just
 # $2$ evaluations per step:
 #
 # $$
@@ -137,10 +137,10 @@ from engnumeric import ode
 # $$
 #
 # Each kick or drift shear preserves differential phase-space two-forms
-# ( $d\mathbf{q} _{n+1} \wedge d\mathbf{p} _{n+1} = d\mathbf{q} _n \wedge d\mathbf{p} _n$, **symplecticity**)
+# ( $d\mathbf{q} _ {n+1} \wedge d\mathbf{p} _ {n+1} = d\mathbf{q} _ n \wedge d\mathbf{p} _ n$, **symplecticity**)
 # and is time-reversible. By backward error analysis (Hairer, Lubich, & Wanner, 2006), a symplectic
 # map conserves a modified shadow Hamiltonian $\tilde{H} = H + \mathcal{O}(h^2)$ to exponentially
-# high accuracy, bounding $\lvert H(\mathbf{q} _n, \mathbf{p} _n) - H(\mathbf{q} _0, \mathbf{p} _0) \rvert \le C h^2$
+# high accuracy, bounding $\lvert H(\mathbf{q} _ n, \mathbf{p} _ n) - H(\mathbf{q} _ 0, \mathbf{p} _ 0) \rvert \le C h^2$
 # without secular drift.
 #
 # | Symbol | Meaning | Units / Domain |
@@ -153,7 +153,7 @@ from engnumeric import ode
 #
 # ### Worked Arithmetic Example
 #
-# Let us check two calculations by hand before running the integrators:
+# Check two calculations by hand before running the integrators:
 #
 # 1. **Exact order verification of Kutta's 3-stage tableau (`rk3`):**
 #    Kutta's third-order method uses $\mathbf{c} = [0, 1/2, 1]^{\mathsf{T}}$,
@@ -179,9 +179,8 @@ from engnumeric import ode
 #
 # ## 3. Inside the Algorithm: From-Scratch Derivation and Numerical Watch-Outs
 #
-# Below we implement a general explicit Butcher-tableau step `scratch_rk_step`, the cubic Hermite
-# dense interpolant `scratch_hermite`, and one symplectic `scratch_verlet_step` in pure NumPy, and
-# verify them against `engnumeric.ode`.
+# Below we implement a general explicit Butcher-tableau step `scratch_rk_step` and the cubic Hermite
+# dense interpolant `scratch_hermite` in pure NumPy, and verify both against `engnumeric.ode`.
 
 # %%
 def scratch_rk_step(tab: ode.Tableau, f, t: float, y: np.ndarray, h: float) -> np.ndarray:
@@ -229,7 +228,7 @@ y1_lib = ode.rk_step(ode.TABLEAUX["rk4"], f_scalar, 0.0, y_init, h_demo)
 assert np.allclose(y1_scr, y1_lib, rtol=1e-15, atol=1e-15)
 
 y_mid_herm = scratch_hermite(0.0, y_init, f_scalar(0.0, y_init), h_demo, y1_scr, f_scalar(h_demo, y1_scr), 0.5 * h_demo)
-assert abs(y_mid_herm[0] - np.exp(np.sin(0.05))) < 5e-6  # O(h^4) = 1e-4 scaled by 1/384Hermite constant
+assert abs(y_mid_herm[0] - np.exp(np.sin(0.05))) < 5e-6  # O(h^4) = 1e-4 scaled by 1/384 Hermite constant
 
 table(
     oc_rows,
@@ -240,10 +239,10 @@ table(
 # %% [markdown]
 # > **Numerical Watch-Outs:**
 # > - **False event trigger at initial launch** ( $t = t_0$ ): When launching a projectile from ground
-# >   level $y(0) = 0$ with $v_{y,0} > 0$, a naive event function $g(t, \mathbf{y}) = y$ starts at
-# >   $g(0, \mathbf{y}_0) = 0.0$, which can trigger an immediate zero-duration stop or miss a sign
+# >   level $y(0) = 0$ with $v _ {y,0} > 0$, a naive event function $g(t, \mathbf{y}) = y$ starts at
+# >   $g(0, \mathbf{y} _ 0) = 0.0$, which can trigger an immediate zero-duration stop or miss a sign
 # >   change due to floating-point zero sign. Guard launch boundaries explicitly (e.g., returning
-# >   $+1.0$ while $t \le t_{\text{guard}}$ or checking downward direction $\dot{y} < 0$ ).
+# >   $+1.0$ while $t \le t _ {\text{guard}}$ or checking downward direction $\dot{y} < 0$ ).
 # > - **Order degradation from low-order multistep startup:** A fourth-order Adams PECE formula
 # >   started with three first-order forward Euler steps inherits an $\mathcal{O}(h^2)$ initial
 # >   defect after step 1 that persists globally at $\mathcal{O}(h^2)$ regardless of subsequent
@@ -316,8 +315,8 @@ conv_styles = [
 ]
 for m_key, col, st, lbl in conv_styles:
     axes[0].loglog(hs_conv, rk_errors[m_key], st, color=col, lw=1.6, ms=4.5, label=lbl)
-slope_triangle(axes[0], 1.5e-2, 1.3e-2, 1.0, width_decades=0.45, label="slope $1$", above=True, color=COLORS["crimson"])
-slope_triangle(axes[0], 1.5e-2, 2.0e-10, 4.0, width_decades=0.35, label="slope $4$", above=False, color=COLORS["cobalt"])
+slope_triangle(axes[0], 1.5e-2, 2.0e-2, 1.0, width_decades=0.45, label="slope $1$", above=True, color=COLORS["crimson"])
+slope_triangle(axes[0], 1.5e-2, 1.1e-10, 4.0, width_decades=0.35, label="slope $4$", above=False, color=COLORS["cobalt"])
 axes[0].set_xlim(4e-3, 0.3)
 axes[0].set_ylim(1e-13, 1.0)
 axes[0].set_xlabel("Fixed step size $h$ (s)")
@@ -350,12 +349,12 @@ axes[1].set_ylim(1.5e-4, 0.35)
 axes[1].set_xlabel("Orbital time $t / \\pi$ (half-periods)")
 axes[1].set_ylabel("Adaptive step size $h_n$ (rad)")
 axes[1].legend(loc="lower center", fontsize=7.4)
-panel_label(axes[1], "(b)", "PI step adaptation on e = 0.9 orbit")
+panel_label(axes[1], "(b)", "PI step adaptation on $e = 0.9$ orbit")
 
 show_figure(fig, "ch12_rk_orders_and_kepler_adaptivity")
 
 # %% [markdown]
-# **Figure 12.1.** (a) Global truncation error slopes $\mathcal{O}(h^p)$ for explicit Euler, Heun, RK3, classical RK4, and Adams PECE integrators. (b) Automatic PI step-size contraction near periapsis on an eccentric $e = 0.9$ Kepler orbit under `ode.dopri45`.
+# **Figure 12.1.** (a) Global truncation error slopes $\mathcal{O}(h^p)$ for explicit Euler, Heun, Kutta RK3, and classical RK4 integrators. (b) Automatic PI step-size contraction near periapsis on an eccentric $e = 0.9$ Kepler orbit under `ode.dopri45`.
 #
 # ### Projectile Event Location and Long-Time Symplectic Energy Conservation
 #
@@ -366,7 +365,7 @@ show_figure(fig, "ch12_rk_orders_and_kepler_adaptivity")
 # ( $t \in [0, 400\pi]$, $n = 62{,}832$ fixed steps of $h = 0.02$ ) of a moderate-eccentricity
 # ( $e = 0.5$ ) Kepler system using both fourth-order classical `rk4` and second-order symplectic
 # `ode.stormer_verlet`, tracking the Hamiltonian energy defect
-# $\lvert H(\mathbf{q} _n, \mathbf{p} _n) - H_0 \rvert$ where
+# $\lvert H(\mathbf{q} _ n, \mathbf{p} _ n) - H_0 \rvert$ where
 # $H(\mathbf{q}, \mathbf{p}) = \frac{1}{2}\lVert\mathbf{p}\rVert^2 - 1 / \lVert\mathbf{q}\rVert$.
 
 # %%
@@ -478,23 +477,24 @@ show_figure(fig, "ch12_projectile_events_and_symplectic")
 # %% [markdown]
 # **Figure 12.2.** (a) Quadratic-drag projectile trajectories with ground-impact zero-crossings located via cubic Hermite dense output and Brent root-finding. (b) Bounded oscillatory Hamiltonian energy error of symplectic Störmer–Verlet over 200 orbits versus secular RK4 energy drift.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 12.1 and 12.2
 #
-# - **Figure 1(a) — Global convergence orders (Tier 1 analytical ODE benchmark):** On log-log axes
+# - **Figure 12.1(a) — Global convergence orders (Tier 1 analytical ODE benchmark):** On log-log axes
 #   of terminal error versus fixed step size $h$, `Forward Euler`, `Heun`, `Kutta RK3`, and
 #   `Classical RK4` form four straight lines of slopes $1.00, 2.00, 3.00$, and $4.00$: halving $h$
-#   divides RK4's error sixteen-fold until reaching $2 \times 10^{-11}$ at $h = 0.00625\text{ s}$.
-# - **Figure 1(b) — PI step-size adaptation on the eccentric Kepler ellipse** ( $e = 0.9$ ): Starting at periapsis
-#   ( $t = 0, r = 0.1$ ), `dopri45` takes sub-milliradian steps ( $h \approx 1.3 \times 10^{-3}$ ),
-#   expands smoothly over two orders of magnitude to $h \approx 0.21$ as the body coasts through
-#   apoapsis ( $t = \pi, r = 1.9$ ), and compresses symmetrically back down to $1.3 \times 10^{-3}$ as
-#   the body plunges into its return periapsis at $t = 2\pi$.
-# - **Figure 2(a) — Asymmetric drag trajectories and exact ground events:** Unlike the symmetric
+#   divides RK4's error sixteen-fold until reaching $1.57 \times 10^{-11}$ at $h = 0.00625\text{ s}$.
+# - **Figure 12.1(b) — PI step-size adaptation on the eccentric Kepler ellipse** ( $e = 0.9$ ): Starting at periapsis
+#   ( $t = 0, r = 0.1$ ), `dopri45` takes sub-milliradian steps near periapsis ( $h \approx 8.3 \times 10^{-4}\text{ rad}$
+#   after the initial $1.41 \times 10^{-5}\text{ rad}$ startup probe),
+#   expands smoothly over two orders of magnitude to $h_{\max} = 0.0833\text{ rad}$ as the body coasts through
+#   apoapsis ( $t = \pi, r = 1.9$, overall ratio $h_{\max}/h_{\min} = 5928$ ), and compresses symmetrically back down to
+#   $\sim 8 \times 10^{-4}\text{ rad}$ as the body plunges into its return periapsis at $t = 2\pi$.
+# - **Figure 12.2(a) — Asymmetric drag trajectories and exact ground events:** Unlike the symmetric
 #   dotted vacuum parabola, quadratic aerodynamic drag steepens the descending branch of every flight
 #   and penalises high, long-hang-time launches ( $55^\circ$ ), shifting maximum range downward to
 #   $\alpha \approx 35^\circ$ ( $66.8\text{ m}$ ). Circular markers at $y = 0\text{ m}$ sit at the
 #   exact root of the cubic Hermite dense interpolant between solver steps.
-# - **Figure 2(b) — Symplectic bounded oscillation versus non-symplectic drift:** The cobalt
+# - **Figure 12.2(b) — Symplectic bounded oscillation versus non-symplectic drift:** The cobalt
 #   Störmer-Verlet band breathes periodically between periapsis and apoapsis within a strictly
 #   horizontal ceiling ( $5.44 \times 10^{-4}$ ) across all $200$ orbits, whereas the dashed crimson
 #   RK4 curve climbs monotonically upward ( $\propto t$ ), destined to overtake Verlet and eventually
@@ -507,7 +507,7 @@ show_figure(fig, "ch12_projectile_events_and_symplectic")
 # | Failure Mode | Physical / Algorithmic Cause | Consequence in Dynamic Simulation | Preventive Action / Diagnostic Check |
 # | :--- | :--- | :--- | :--- |
 # | **Discontinuous right-hand side inside a high-order step** | Valve slam, Coulomb friction sign flip, or `if t > t_switch` jump inside an RK stage | Embedded error estimator chatters with dozens of rejected steps; order drops to $p = 1$ | Stop integration at each switching surface using `events`, update discrete state, and restart cleanly |
-# | **Pure relative tolerance near zero crossings** | Setting `atol = 0` when an oscillating state passes through $y_i = 0$ | Scale $\text{sc} _i = \text{rtol}\lvert y_i \rvert \to 0$ forces $h \to 0$ and stalls integration | Always specify a positive physical floor `atol > 0` scaled to noise or machine precision below peak state magnitude |
+# | **Pure relative tolerance near zero crossings** | Setting `atol = 0` when an oscillating state passes through $y_i = 0$ | Scale $\text{sc} _ i = \text{rtol}\lvert y_i \rvert \to 0$ forces $h \to 0$ and stalls integration | Always specify a positive physical floor `atol > 0` scaled to noise or machine precision below peak state magnitude |
 # | **Non-symplectic RK4 on long conservative simulations** | Integrating N-body, molecular dynamics, or undamped vibration for $10^4\text{--}10^8$ steps with RK4 | Artificial numerical damping or energy injection causes secular phase/amplitude drift | Use symplectic Störmer-Verlet (or symplectic Gauss-Legendre implicit RK) on Hamiltonian systems |
 # | **Variable naive step-changing in symplectic Verlet** | Feeding `stormer_verlet` a heuristic variable step $h(\mathbf{q})$ without symplectic time reparameterisation | Destroys time-reversibility and symplectic shadow-Hamiltonian conservation, restoring secular drift | Keep $h$ constant in Störmer-Verlet, or apply an explicit Poincaré / Sundman symplectic transformation |
 #
@@ -530,9 +530,9 @@ show_figure(fig, "ch12_projectile_events_and_symplectic")
 # <summary><strong>Self-Check Question 1: Dormand-Prince 5(4) has 7 stages in its Butcher tableau, yet each accepted step after the first costs only 6 function evaluations. Why?</strong></summary>
 #
 # Dormand-Prince 5(4) satisfies the **First-Same-As-Last (FSAL)** property: row $7$ of its stage
-# matrix $\mathbf{A}$ equals the fifth-order weight vector $\mathbf{b}_5$, and $c_7 = 1$. Therefore,
-# stage $\mathbf{k} _7 = \mathbf{f}(t_n + h_n, \mathbf{y} _5)$ evaluates the slope at the accepted new
-# state $(t_{n+1}, \mathbf{y} _{n+1})$, which can be copied directly into $\mathbf{k}_1$ of step
+# matrix $\mathbf{A}$ equals the fifth-order weight vector $\mathbf{b} _ 5$, and $c_7 = 1$. Therefore,
+# stage $\mathbf{k} _ 7 = \mathbf{f}(t_n + h_n, \mathbf{y} _ 5)$ evaluates the slope at the accepted new
+# state $(t_{n+1}, \mathbf{y} _ {n+1})$, which can be copied directly into $\mathbf{k} _ 1$ of step
 # $n + 1$ without calling $\mathbf{f}$ again.
 # </details>
 
@@ -582,8 +582,8 @@ show_figure(fig, "ch12_projectile_events_and_symplectic")
 # 3. **[Extend] Standalone embedded Heun-Euler 2(1) adaptive solver on the e = 0.9 Kepler orbit:**
 #    Implement a standalone adaptive integrator `heun_euler_adaptive(f, t_span, y0, tol)` using zero
 #    calls to `engnumeric`, advancing the second-order Heun solution
-#    $\mathbf{y} _{\text{Heun}} = \mathbf{y} + \frac{h}{2}(\mathbf{k} _1 + \mathbf{k} _2)$, estimating
-#    relative local error via $\lVert \frac{h}{2}(\mathbf{k} _2 - \mathbf{k} _1) \rVert_2 / (1 + \lVert\mathbf{y}\rVert_2)$,
+#    $\mathbf{y} _ {\text{Heun}} = \mathbf{y} + \frac{h}{2}(\mathbf{k} _ 1 + \mathbf{k} _ 2)$, estimating
+#    relative local error via $\lVert \frac{h}{2}(\mathbf{k} _ 2 - \mathbf{k} _ 1) \rVert_2 / (1 + \lVert\mathbf{y}\rVert_2)$,
 #    and updating $h \leftarrow h \cdot \operatorname{clip}(0.9(\text{tol} / \text{err})^{1/2}, 0.2, 4.0)$.
 #    Run one period of the $e = 0.9$ Kepler orbit at $\text{tol} \in \{10^{-4}, 10^{-6}\}$ and
 #    contrast its step growth and orbit-closure accuracy against fifth-order `ode.dopri45`.

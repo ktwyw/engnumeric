@@ -56,7 +56,7 @@ def fd_jacobian(res_fn, p_vec: np.ndarray, h_rel: float = 1e-6) -> np.ndarray:
 #   low-stress elastic point full $\mathcal{O}(1 / E)$ leverage on $E_{\text{GPa}}$ orthogonally to
 #   $(\sigma_y, n)$.
 # - **Plastic regime (300 MPa and above only):** Once purely elastic points are removed, elastic
-#   and plastic strains overlap and trade off, causing $[(\mathbf{J}^{\mathsf{T}}\mathbf{J})^{-1}]_{33}$
+#   and plastic strains overlap and trade off, causing $[(\mathbf{J}^{\mathsf{T}}\mathbf{J})^{-1}] _ {33}$
 #   to swell dramatically.
 
 # %%
@@ -105,14 +105,14 @@ print("\nFull-dataset parameter correlation matrix [sigma_y, n, E]:\n", np.round
 #
 # ### Problem Goal and Engineering Strategy
 #
-# Evaluating the batch reactor sensitivity Jacobian $\mathbf{J}(\mathbf{k}_{\text{true}})$ at
-# $\mathbf{k}_{\text{true}} = [0.80, 0.25]\text{ min}^{-1}$, we compute singular values $(\sigma_1, \sigma_2)$
+# Evaluating the batch reactor sensitivity Jacobian $\mathbf{J}(\mathbf{k} _ {\text{true}})$ at
+# $\mathbf{k} _ {\text{true}} = [0.80, 0.25]\text{ min}^{-1}$, we compute singular values $(\sigma_1, \sigma_2)$
 # across three measurement designs — $C_A$ only, $C_C$ only, and $(C_A, C_B, C_C)$ jointly — to test
 # identifiability before fitting noisy data.
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# Solving $\dot{C} _A = -k_1 C_A$, $\dot{C} _B = k_1 C_A - k_2 C_B$, $C_A + C_B + C_C = C_{A0}$ with
+# Solving $\dot{C} _ A = -k_1 C_A$, $\dot{C} _ B = k_1 C_A - k_2 C_B$, $C_A + C_B + C_C = C _ {A0}$ with
 # $[C_A(0), C_B(0), C_C(0)] = [1, 0, 0]$ for $k_1 \neq k_2$ gives exact concentrations:
 #
 # $$
@@ -159,9 +159,9 @@ table(ident_rows, ["Measured species", "sigma_1(J)", "sigma_2(J)", "sigma_2 / si
 # - **`C_A(t) only` (`sigma_2 = 0`, `cond_2 = inf`):** Confirmed analytically — downstream decay of $B$
 #   never feeds back into irreversible $A \to B$, so $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ is singular.
 # - **`C_C(t) only` versus `All three`:** Observing only product $C_C$ leaves a weak minor singular
-#   value `sigma_2 = 0.278` ( $\kappa_2(\mathbf{J}) = 14.9$, plus global $k_1 \leftrightarrow k_2$
-#   exchange ambiguity), whereas measuring all three species boosts `sigma_2` five-fold to `1.390`
-#   and tightens $\kappa_2(\mathbf{J})$ to `4.29`.
+#   value `sigma_2 = 0.1723` ( $\kappa_2(\mathbf{J}) = 22.63$, plus global $k_1 \leftrightarrow k_2$
+#   exchange ambiguity), whereas measuring all three species boosts `sigma_2` more than five-fold to `0.8966`
+#   and tightens $\kappa_2(\mathbf{J})$ to `6.13`.
 #
 # ---
 #
@@ -170,21 +170,22 @@ table(ident_rows, ["Measured species", "sigma_1(J)", "sigma_2(J)", "sigma_2 / si
 # ### Problem Goal and Engineering Strategy
 #
 # We implement `levenberg_marquardt_scratch` directly from equation (8.3) in pure NumPy, compare its
-# parameter trajectory from the poor start $\mathbf{p}_0 = [150.0\text{ MPa}, 3.0]$ against undamped
+# parameter trajectory from the poor start $\mathbf{p} _ 0 = [150.0\text{ MPa}, 3.0]$ against undamped
 # Gauss–Newton and `optimize.levenberg_marquardt`, and plot both the 2D optimization trajectory and
 # kinetic singular-value spectra in a two-panel verification figure.
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# At parameter vector $\mathbf{p}_k$ with residual $\mathbf{r} _k = \mathbf{r}(\mathbf{p} _k)$, cost
-# $C_k = \mathbf{r} _k^{\mathsf{T}}\mathbf{r} _k$, and Jacobian $\mathbf{J}_k$, forming
-# $\mathbf{A} _k = \mathbf{J} _k^{\mathsf{T}}\mathbf{J} _k$ and $\mathbf{g} _k = \mathbf{J} _k^{\mathsf{T}}\mathbf{r} _k$
-# defines the damped trial step $\Delta\mathbf{p} = -(\mathbf{A} _k + \lambda_k \operatorname{diag}(\mathbf{A} _k))^{-1}\mathbf{g} _k$.
-# When $\mathbf{p}_0 = [150, 3]$ sits deep inside an artificial plastic regime where
-# $(480 / 150)^3 \approx 32.8$, undamped Gauss–Newton takes a massive tangent step that drives $n$ or
-# $\sigma_y$ negative (`NaN` fractional powers), whereas Marquardt's rejected-step loop multiplies
-# $\lambda \leftarrow 4\lambda$ until the damped step stays inside the descent valley, then divides
-# $\lambda \leftarrow \lambda / 3$ to recover quadratic-like local convergence.
+# At parameter vector $\mathbf{p} _ k$ with residual $\mathbf{r} _ k = \mathbf{r}(\mathbf{p} _ k)$, cost
+# $C_k = \mathbf{r} _ k^{\mathsf{T}}\mathbf{r} _ k$, and Jacobian $\mathbf{J} _ k$, forming
+# $\mathbf{A} _ k = \mathbf{J} _ k^{\mathsf{T}}\mathbf{J} _ k$ and $\mathbf{g} _ k = \mathbf{J} _ k^{\mathsf{T}}\mathbf{r} _ k$
+# defines the damped trial step $\Delta\mathbf{p} = -(\mathbf{A} _ k + \lambda_k \operatorname{diag}(\mathbf{A} _ k))^{-1}\mathbf{g} _ k$.
+# When $\mathbf{p} _ 0 = [150, 3]$ sits deep inside an artificial plastic regime where
+# $(480 / 150)^3 \approx 32.8$, an undamped Gauss–Newton step relies purely on local linearisation
+# without step-length control (taking a cautious chord to $[204.24, 3.21]$ on relative residuals here,
+# yet risking unguarded overshoots across high-curvature knees), whereas Marquardt's rejected-step loop
+# multiplies $\lambda \leftarrow 4\lambda$ whenever a trial step increases cost or leaves the positive
+# parameter orthant, then divides $\lambda \leftarrow \lambda / 3$ to recover fast local convergence.
 
 # %%
 def levenberg_marquardt_scratch(
@@ -232,8 +233,8 @@ assert lm_my["converged"]
 assert np.allclose(lm_my["x"], lm_lib.x, rtol=1e-9, atol=1e-9)
 
 print(
-    f"Undamped Gauss-Newton 1st step from [150, 3] jumps to {np.round(p_gn_after1, 2).tolist()} "
-    f"(cost jumps from {float(res_ro2([150.0, 3.0]) @ res_ro2([150.0, 3.0])):.1f} to "
+    f"Undamped Gauss-Newton 1st step from [150, 3] moves to {np.round(p_gn_after1, 2).tolist()} "
+    f"(cost changes from {float(res_ro2([150.0, 3.0]) @ res_ro2([150.0, 3.0])):.1f} to "
     f"{float(res_ro2(p_gn_after1) @ res_ro2(p_gn_after1)) if np.all(p_gn_after1 > 0) else np.nan:.1f})\n"
     f"Scratch LM from [150, 3]: sigma_y = {lm_my['x'][0]:.6f} MPa, n = {lm_my['x'][1]:.6f} ({lm_my['iterations']} steps)\n"
     f"Library LM from [150, 3]: sigma_y = {lm_lib.x[0]:.6f} MPa, n = {lm_lib.x[1]:.6f} (max |diff| = {np.max(np.abs(lm_my['x'] - lm_lib.x)):.2e})"
@@ -281,12 +282,12 @@ panel_label(axes[1], "(b)", "Jacobian SVD identifiability")
 show_figure(fig, "sol08_lm_trajectory_and_identifiability")
 
 # %% [markdown]
-# **Figure S8.1.** (a) Damping-parameter adaptation along the curved Levenberg–Marquardt sum-of-squares valley. (b) Jacobian singular-value decay diagnosing parameter collinearity under narrow time windows.
+# **Figure S8.1.** (a) Damping-parameter adaptation along the curved Levenberg–Marquardt sum-of-squares valley. (b) Jacobian singular-value comparison across partial ( $C_A$ only, $C_C$ only) versus full $(C_A, C_B, C_C)$ species measurement designs.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # From `[150.0, 3.0]`, our standalone `levenberg_marquardt_scratch` converges smoothly to
-# `sigma_y = 349.402685 MPa, n = 11.901635`, matching `optimize.levenberg_marquardt` to `< 1e-11`.
+# `sigma_y = 349.385127 MPa, n = 11.899724`, matching `optimize.levenberg_marquardt` to `1.01e-10`.
 #
 # ### How to Read the Verification Figure
 #
@@ -297,5 +298,5 @@ show_figure(fig, "sol08_lm_trajectory_and_identifiability")
 #   the star marker.
 # - **Panel (b) — Kinetic sensitivity singular values by experimental campaign (Exercise 2):** On
 #   logarithmic vertical axes, $\sigma_2(\mathbf{J})$ sits at machine zero ( $10^{-16}$ ) when only
-#   $C_A$ is measured (unidentifiable $k_2$ ), rises to $0.28$ when $C_C$ is measured, and reaches $1.39$
+#   $C_A$ is measured (unidentifiable $k_2$ ), rises to $0.172$ when $C_C$ is measured, and reaches $0.897$
 #   when all three species including transient intermediate $C_B$ are monitored.

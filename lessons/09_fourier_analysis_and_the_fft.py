@@ -140,9 +140,9 @@ from engnumeric import fourier as fou, datasets
 #
 # For two finite sequences $\mathbf{a} \in \mathbb{R}^{n_a}$ and $\mathbf{b} \in \mathbb{R}^{n_b}$,
 # zero-padding both to a radix-2 length $m \ge n_a + n_b - 1$ prevents wrap-around circular overlap
-# and computes their exact linear convolution $(a \ast b) _\ell = \sum_{j} a_j b_{\ell - j}$ in
+# and computes their exact linear convolution $(a \ast b) _ \ell = \sum_{j} a_j b_{\ell - j}$ in
 # $\mathcal{O}(m \log m)$ operations via $\mathcal{F}^{-1}\{\mathcal{F}(\tilde{\mathbf{a}}) \odot \mathcal{F}(\tilde{\mathbf{b}})\}$.
-# Similarly, for a smooth periodic function of period $L$, $u(x) = \sum_k \hat{u} _k e^{i \kappa_k x}$, sampled on
+# Similarly, for a smooth periodic function of period $L$, $u(x) = \sum_k \hat{u} _ k e^{i \kappa_k x}$, sampled on
 # $x_j = j L / n$ with physical wavenumbers $\kappa_k = 2\pi f_k$, differentiating $r$ times in
 # physical space multiplies each Fourier mode by $(i \kappa_k)^r$:
 #
@@ -155,7 +155,7 @@ from engnumeric import fourier as fou, datasets
 # | $n, \Delta t, f_s$ | Sample count, sampling interval, and sampling rate $1 / \Delta t$ | Dimensionless; $\text{s}$; $\text{Hz}$ |
 # | $T, \Delta f$ | Record duration $n \Delta t$ and bin resolution $1 / T = f_s / n$ | $\text{s}$; $\text{Hz}$ |
 # | $\omega_n, c_k$ | Primitive order $n$ root $\exp(-2\pi i / n)$ and Bluestein chirp $\exp(-i\pi k^2 / n)$ | Complex unit circle, $\lvert \omega_n \rvert = 1$ |
-# | $w_j, \hat{A} _k$ | Time-domain window weights and calibrated one-sided amplitude at bin $k$ | Dimensionless; physical signal units (e.g., $\text{g}$ ) |
+# | $w_j, \hat{A} _ k$ | Time-domain window weights and calibrated one-sided amplitude at bin $k$ | Dimensionless; physical signal units (e.g., $\text{g}$ ) |
 # | $f_{\text{Nyq}}, f_{\text{alias}}$ | Nyquist limit $f_s / 2$ and folded apparent frequency in $[0, f_s / 2]$ | $\text{Hz}$ |
 # | $\kappa_k, L$ | Angular spatial wavenumber $2\pi k / L$ and periodic domain length | $\text{rad m}^{-1}$; $\text{m}$ |
 #
@@ -328,8 +328,9 @@ print(
 # #### How to Read the Window Comparison Table
 #
 # - **`rectangular` (no taper):** A mid-bin sinusoid at $50.5\text{ Hz}$ suffers maximum
-#   **scalloping loss**, reading $4 / \pi \approx 1.273$ ( $-36.3\text{ \%}$ amplitude error ),
-#   while its $\lvert k - k_0 \rvert^{-1}$ sidelobes evaluate to $0.0217$ at $80\text{ Hz}$ —
+#   **scalloping loss**, reading $1.2794$ ( $-36.03\text{ \%}$ amplitude error, close to the
+#   asymptotic single-exponential limit $4 / \pi \approx 1.2732$ ),
+#   while its $\lvert k - k_0 \rvert^{-1}$ sidelobes evaluate to $0.0262$ at $80\text{ Hz}$ —
 #   completely masking the genuine $0.0200$ tone under spectral leakage.
 # - **`hann` (raised cosine):** Smoothly tapering both signal ends accelerates sidelobe decay to
 #   $\lvert k - k_0 \rvert^{-3}$, dropping carrier leakage below $10^{-5}$ at $80\text{ Hz}$ so the
@@ -343,9 +344,9 @@ fig, axes = figure(1, 2)
 
 # Panel (a): Semilogy amplitude spectra comparing rectangular, Hann, and flat-top windows
 win_styles = [
-    ("rectangular", COLORS["crimson"], "-", "Rectangular (peak 1.273)"),
+    ("rectangular", COLORS["crimson"], "-", "Rectangular (peak 1.279)"),
     ("hann", COLORS["cobalt"], "-", "Hann (reveals 80 Hz)"),
-    ("flattop", COLORS["cerulean"], "--", "Flat-top (peak 2.000)"),
+    ("flattop", COLORS["cerulean"], "--", "Flat-top (peak 1.998)"),
 ]
 for w_name, col, ls, lbl in win_styles:
     f_w, a_w = win_spectra[w_name]
@@ -395,7 +396,7 @@ panel_label(axes[1], "(b)", "900 Hz folds to 100 Hz at 1 kHz")
 show_figure(fig, "ch09_leakage_windows_aliasing")
 
 # %% [markdown]
-# **Figure 9.1.** (a) Spectral leakage trade-offs among rectangular, Hann, Hamming, and flat-top windows on off-bin sinusoids. (b) Nyquist folding of a 900 Hz tone onto its 100 Hz alias when sampled at 1 kHz.
+# **Figure 9.1.** (a) Spectral leakage trade-offs among rectangular, Hann, and flat-top windows on off-bin sinusoids. (b) Nyquist folding of a 900 Hz tone onto its 100 Hz alias when sampled at 1 kHz.
 #
 # ### Gearbox Fault Diagnosis, Fast Convolution, and Spectral Differentiation
 #
@@ -467,12 +468,12 @@ print(
 # Step across the five detected spectral lines above $0.08\text{ g}$:
 #
 # 1. **Kinematic gear-mesh triad (`25`, `550`, `575`, `600 Hz`):** The fundamental shaft speed
-#    $25.0\text{ Hz}$ ( $0.305\text{ g}$ ) multiplied by $23$ teeth places the primary gear-mesh
-#    carrier at $575.0\text{ Hz}$ ( $1.001\text{ g}$ ). Equal-height sidebands at
-#    $575 \pm 25 = 550.0\text{ Hz}$ ( $0.146\text{ g}$ ) and $600.0\text{ Hz}$ ( $0.148\text{ g}$ )
+#    $25.0\text{ Hz}$ ( $0.300\text{ g}$ ) multiplied by $23$ teeth places the primary gear-mesh
+#    carrier at $575.0\text{ Hz}$ ( $0.998\text{ g}$ ). Equal-height sidebands at
+#    $575 \pm 25 = 550.0\text{ Hz}$ ( $0.149\text{ g}$ ) and $600.0\text{ Hz}$ ( $0.151\text{ g}$ )
 #    confirm periodic amplitude/phase modulation once per revolution — the diagnostic signature of a
 #    localised tooth defect on the 23-tooth gear.
-# 2. **Diagnosing the anomalous `598.0 Hz` peak (`0.399 g`):** No integer harmonic of $25\text{ Hz}$
+# 2. **Diagnosing the anomalous `598.0 Hz` peak (`0.407 g`):** No integer harmonic of $25\text{ Hz}$
 #    equals $598\text{ Hz}$. Because the data logger's anti-alias filter was bypassed at
 #    $f_s = 2048\text{ Hz}$, the $1450\text{ Hz}$ bearing tone folded across Nyquist to
 #    $2048 - 1450 = 598.0\text{ Hz}$. Only because our $2.0\text{ s}$ record provides
@@ -537,24 +538,24 @@ show_figure(fig, "ch09_gearbox_and_spectral_diff")
 # %% [markdown]
 # **Figure 9.2.** (a) Windowed amplitude spectrum of `gearbox_vibration.csv` (synthetic data) isolating gear-mesh sidebands and an aliased bearing fault tone. (b) Exponential accuracy of Fourier spectral differentiation versus algebraic finite-difference stencils.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 9.1 and 9.2
 #
-# - **Figure 1(a) — Window leakage and dynamic range (Tier 2 synthetic two-tone verification):**
+# - **Figure 9.1(a) — Window leakage and dynamic range (Tier 2 synthetic two-tone verification):**
 #   All three curves transform the identical $1000$ sample record containing an off-bin carrier at
 #   $50.5\text{ Hz}$ ( $A = 2.0$ ) and a weak tone at $80.0\text{ Hz}$ ( $A = 0.02$ ). The crimson
 #   rectangular curve stays above $10^{-2}$ across the entire band and buries the black truth marker
 #   at $80\text{ Hz}$; the cobalt Hann curve plunges four orders of magnitude below the carrier and
 #   hits the $0.02$ marker directly; the dashed cerulean flat-top curve broadens the carrier plateau
-#   so its crest reads $2.000$ accurately.
-# - **Figure 1(b) — Irreversible time-domain Nyquist folding (Tier 1 exact trigonometric identity):**
+#   so its crest reads $1.998$ accurately.
+# - **Figure 9.1(b) — Irreversible time-domain Nyquist folding (Tier 1 exact trigonometric identity):**
 #   Every cobalt $1\text{ kHz}$ sample ( $t = 0, 1, \dots, 10\text{ ms}$ ) of the grey $900\text{ Hz}$
 #   oscillation falls identically on the dashed crimson $-100\text{ Hz}$ sinusoid because
 #   $\sin(2\pi \cdot 900 \cdot 10^{-3} j) = \sin(2\pi j - 0.2\pi j) = -\sin(2\pi \cdot 100 \cdot 10^{-3} j)$.
-# - **Figure 2(a) — Gearbox spectrum around the 575 Hz mesh (Tier 2 synthetic course dataset):**
+# - **Figure 9.2(a) — Gearbox spectrum around the 575 Hz mesh (Tier 2 synthetic benchmark dataset):**
 #   Discrete bin markers spaced by $\Delta f = 0.5\text{ Hz}$ resolve the $598.0\text{ Hz}$ aliased
 #   bearing spike just to the left of the $600.0\text{ Hz}$ upper sideband. On a shorter record with
 #   $\Delta f \ge 4\text{ Hz}$ (explored in Exercise 1), those two peaks merge into one inflated lobe.
-# - **Figure 2(b) — Exponential versus algebraic derivative convergence (Tier 1 analytical benchmark):**
+# - **Figure 9.2(b) — Exponential versus algebraic derivative convergence (Tier 1 analytical benchmark):**
 #   On the smooth periodic function $u(x) = \exp(\sin x)$, second-order central differences follow
 #   the algebraic slope $-2$ line (gaining only $0.6$ digits per doubling of $n$ ), whereas Fourier
 #   spectral differentiation bends downward super-algebraically to the $10^{-14}$ floating-point
@@ -583,7 +584,7 @@ show_figure(fig, "ch09_gearbox_and_spectral_diff")
 #   scalloping loss.
 # - **FFTs accelerate linear algebra on shift-invariant operators:** Zero-padded FFTs compute exact
 #   linear convolutions in $\mathcal{O}(n \log n)$ time, and wavenumber multiplication differentiates
-#   smooth periodic fields to machine precision on remarkably coarse grids.
+#   smooth periodic fields to machine precision on coarse grids.
 #
 # ### Self-Check Questions
 #
@@ -634,7 +635,7 @@ show_figure(fig, "ch09_gearbox_and_spectral_diff")
 #    $4096 / 512 = 8$ to undo zero-padding coherent-gain dilution). Verify quantitatively that the
 #    $2.0\text{ s}$ spectrum resolves two distinct local maxima at $598.0\text{ Hz}$ and
 #    $600.0\text{ Hz}$, whereas both the unpadded and zero-padded $0.25\text{ s}$ spectra collapse
-#    them into a single merged peak near $598\text{--}599\text{ Hz}$.
+#    them into a single merged peak near $598\text{--}600\text{ Hz}$.
 # 2. **[Diagnose] FFT band-pass filtering and Hilbert-envelope demodulation of the gear mesh:**
 #    Transform the full $2.0\text{ s}$ gearbox record with `fou.fft`, retain only frequencies in the
 #    gear-mesh passband $540\text{ Hz} < \lvert f \rvert < 610\text{ Hz}$, and form the one-sided

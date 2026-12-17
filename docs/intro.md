@@ -8,7 +8,7 @@
 :align: center
 ```
 
-## Welcome: Why Build Numerical Methods from Scratch When Libraries Already Exist?
+## Why Build Numerical Methods from Scratch?
 
 Every engineering simulation — pipe-flow hydraulics, truss and finite-element stress analysis, vibration modal testing, chemical-reactor kinetics, heat-fin optimization, or spectral signal analysis — reduces a continuous physical law to floating-point arithmetic. Calling a black-box solver works smoothly until one of three failure modes strikes without throwing an exception:
 
@@ -39,9 +39,8 @@ $$
 
 ## Seven Core Concepts in Plain English
 
-```{tip}
-Keep this diagnostic glossary handy as you read; every theorem and solver in the book operationalizes one of these seven ideas.
-```
+> [!TIP]
+> Keep this diagnostic glossary handy as you read; every theorem and solver in the book operationalizes one of these seven ideas.
 
 | Concept | Plain-English Engineering Meaning | Where You Master It |
 |---|---|---|
@@ -73,9 +72,8 @@ flowchart TD
 
 ## Four Guided Self-Study Pathways
 
-```{note}
-**Prefer a single-method, plain-loop starting point?** Before diving into full matrix factorizations, adaptive stiff integrators, and spectral or finite-element solvers here, see [**Numerical Methods 101 in Python (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/) — 15 focused lessons teaching one method per notebook with explicit `for`/`while` loops and side-by-side `SciPy` calls.
-```
+> [!NOTE]
+> **Prefer a single-method, plain-loop starting point?** Before diving into full matrix factorizations, adaptive stiff integrators, and spectral or finite-element solvers here, see [**Numerical Methods 101 in Python (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/) — 15 focused lessons teaching one method per notebook with explicit `for`/`while` loops and side-by-side `SciPy` calls.
 
 Only single-variable calculus, introductory matrix algebra, and basic Python syntax are assumed. Every chapter builds its core algorithm from scratch in 15 to 40 lines of transparent NumPy before calling `engnumeric`.
 
@@ -98,7 +96,7 @@ Every chapter follows a uniform six-part pedagogical architecture:
 2. **Physical Principles and Mathematical Formulation**: Plain-language intuition first, followed by numbered equations, symbol/unit tables, and a **Worked Arithmetic Example** checkable by hand.
 3. **Inside the Algorithm**: Minimal pure-NumPy implementation verified with `assert` invariants *before* calling `engnumeric`, paired with **Numerical Watch-Outs**.
 4. **Library Workflow and Publication Visuals**: Idiomatic `engnumeric` workflows, diagnostic tables, and two-panel publication figures styled with the `josey2024` diverging palette.
-5. **Summary, Failure Modes & Self-Check**: Diagnostic failure-mode checklist and three collapsible `<details>` self-check Q&A cards (rendered as interactive dropdowns in the HTML book).
+5. **Summary, Failure Modes & Self-Check**: Diagnostic failure-mode checklist and three collapsible self-check Q&A dropdown cards.
 6. **Exercises & Step-by-Step Worked Solutions**: Three graded exercises (`[Verify]`, `[Diagnose]`, `[Extend]`) per chapter (`54` total), paired with complete tutorial derivations in **Worked Solutions** (`solutions/00_solutions.ipynb`–`17_solutions.ipynb`).
 
 ### Running the Code Locally or in Google Colab
@@ -142,7 +140,7 @@ The core `engnumeric` runtime depends on **NumPy only** (`dependencies = ["numpy
 
 ## Companion Open Textbooks
 
-- [**Numerical Methods 101 (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/), [**Computational Thinking (`engthink`)**](https://github.com/ktwyw/engthink), [**From Formulas to Programs (`from-formulas-to-programs`)**](https://github.com/ktwyw/from-formulas-to-programs), and [**SymPy for Engineers (`sympy-for-engineers`)**](https://github.com/ktwyw/sympy-for-engineers) — Gentle second-year numerical methods prequel, problem decomposition, scientific Python foundations, and symbolic-to-numerical derivations.
+- [**Numerical Methods 101 (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/), [**Computational Thinking (`engthink`)**](https://github.com/ktwyw/engthink), [**From Formulas to Programs (`from-formulas-to-programs`)**](https://github.com/ktwyw/from-formulas-to-programs), and [**SymPy for Engineers (`sympy-for-engineers`)**](https://github.com/ktwyw/sympy-for-engineers) — Single-method plain-loop numerical foundations, problem decomposition, scientific Python programming, and symbolic-to-numerical derivations.
 - [**Computational Fluid Dynamics (`engcfd`)**](https://github.com/ktwyw/engcfd) and [**Transport Phenomena (`engtransport`)**](https://github.com/ktwyw/engtransport) — Finite-volume flow solvers, convection-diffusion discretization, and heat and mass transfer.
 - [**Regression Analysis & Calibration (`engregress`)**](https://ktwyw.github.io/engregress/) and [**Experimental Error Analysis (`error-analysis`)**](https://ktwyw.github.io/error-analysis/) — Linear/nonlinear least squares, GUM uncertainty propagation, bootstrap, and Bayesian calibration.
 - [**Design of Experiments (`engdoe`)**](https://ktwyw.github.io/engdoe/), [**Bayesian Optimization (`engbayesopt`)**](https://ktwyw.github.io/engbayesopt/), and [**Stochastic Processes & Monte Carlo (`engstoch`)**](https://ktwyw.github.io/engstoch/) — Factorial/fractional designs, Gaussian-process surrogates, Markov chains, SDEs, and variance-reduced Monte Carlo.

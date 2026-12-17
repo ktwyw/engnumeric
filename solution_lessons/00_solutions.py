@@ -92,8 +92,8 @@ table(
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Evaluation parity between Secant and Newton:** Newton reaches $12$ accurate digits in just
-#   $4$ steps ( $8$ total evaluations of $f$ and $f'$ ), while Secant reaches $12$ digits in $6$
-#   secant updates ( $8$ evaluations of $f$ alone). Because $\varphi^3 \approx 4.236 > 4 = 2^2$,
+#   $4$ steps ( $8$ total evaluations of $f$ and $f'$ ), while Secant reaches $12$ digits in $5$
+#   secant updates ( $7$ evaluations of $f$ alone). Because $\varphi^3 \approx 4.236 > 4 = 2^2$,
 #   three single-evaluation secant steps gain slightly more accuracy than two two-evaluation Newton
 #   steps whenever $f'$ is as expensive to evaluate as $f$.
 # - **Bisection reliability cost:** Bisection requires $39$ midpoint steps ( $41$ evaluations),
@@ -190,15 +190,15 @@ show_figure(fig, "sol00_dottie_and_trapezoid")
 #   drops beneath the small endpoint slope $\lvert g'(3)\rvert \approx 7.4 \times 10^{-4}$ right
 #   around $n = 4$.
 # - From $n = 16$ onward, the observed error hugs $\frac{h^2}{12}\lvert g'(3)\rvert$ closely
-#   ( $5.296 \times 10^{-10}$ observed versus $5.301 \times 10^{-10}$ leading term at $n = 1024$ )
+#   ( $5.2963 \times 10^{-10}$ observed versus $5.2962 \times 10^{-10}$ leading term at $n = 1024$ )
 #   with local order $2.000$.
 #
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Exercise 1 evaluation efficiency:** Plotting $\lvert x_k - x^{\ast}\rvert$ against
-#   cumulative scalar evaluations reveals that `Secant` (coral squares) and `Newton` (cobalt
-#   triangles) cross the dashed $10^{-12}$ threshold at virtually the same evaluation budget ( $8$
-#   evaluations), whereas `Bisection` descends linearly to $41$ evaluations.
+#   cumulative scalar evaluations reveals that `Secant` (coral squares, $7$ evaluations) and `Newton`
+#   (cobalt triangles, $8$ evaluations) cross the dashed $10^{-12}$ threshold at nearly the same
+#   evaluation budget, whereas `Bisection` descends linearly to $41$ evaluations.
 # - **Panel (b) — Exercise 2 Euler–Maclaurin transition:** At $n = 2$, the cobalt trapezoid curve
 #   sits nearly three orders of magnitude above the dashed crimson Euler–Maclaurin asymptote; by
 #   $n = 8$, the pre-asymptotic transient has died out and the discrete markers lie directly on the

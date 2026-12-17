@@ -97,7 +97,7 @@ from engnumeric import bvp, datasets, fem, ode, optimize as opt
 #
 # Discretising $x_j = j\Delta x$ ( $j = 1, \dots, n_x$, $\Delta x = L_0 / n_x$ ) with $T_0 = T_b$
 # and ghost-point tip $T_{n_x + 1} = T_{n_x - 1} - \frac{2\Delta x \hat{h}}{k}(T_{n_x} - T_\infty)$
-# yields the linear Method-of-Lines ODE system $\dot{\mathbf{u}} = \mathbf{J}_m \mathbf{u} + \mathbf{b}$,
+# yields the linear Method-of-Lines ODE system $\dot{\mathbf{u}} = \mathbf{J} _ m \mathbf{u} + \mathbf{b}$,
 # whose eigenvalues span from $-\beta - O(\alpha / L_0^2)$ down to $\approx -4\alpha / \Delta x^2$.
 #
 # ### Log-Scaled Minimum-Mass Optimisation and Cantilever Resonance
@@ -122,7 +122,7 @@ from engnumeric import bvp, datasets, fem, ode, optimize as opt
 # | $D_0, L_0, D_{\text{opt}}, L_{\text{opt}}$ | Tested baseline and mass-optimal fin diameter and length | $\text{m}$ ( $6\text{ mm}, 100\text{ mm}$ ) |
 # | $k, \rho, c_p, E$ | Aluminium 6061 conductivity, density, heat capacity, Young's modulus | $200\text{ W/(m K)}$, $2700\text{ kg/m}^3$, $900\text{ J/(kg K)}$, $70\text{ GPa}$ |
 # | $\hat{h}, \operatorname{SE}(\hat{h}), s$ | Fitted convection coefficient, standard error, and residual SD | $\text{W/(m}^2\text{ K)}$, $\text{W/(m}^2\text{ K)}$, $\text{K}$ |
-# | $\alpha, \beta, \mathbf{J}_m$ | Thermal diffusivity, lateral cooling rate, and $n_x \times n_x$ MOL Jacobian | $\text{m}^2\text{/s}$, $\text{s}^{-1}$, $\text{s}^{-1}$ |
+# | $\alpha, \beta, \mathbf{J} _ m$ | Thermal diffusivity, lateral cooling rate, and $n_x \times n_x$ MOL Jacobian | $\text{m}^2\text{/s}$, $\text{s}^{-1}$, $\text{s}^{-1}$ |
 # | $\eta_f, f_1, f_{\text{fan}}$ | Fin thermal efficiency, fundamental cantilever frequency, fan tone | $(-)$, $\text{Hz}$, $150\text{ Hz}$ |
 #
 # ### Worked Arithmetic Example
@@ -140,8 +140,8 @@ from engnumeric import bvp, datasets, fem, ode, optimize as opt
 #    for $900\text{ s}$ ), whereas $A$ stable BDF2 integrates cleanly at $\Delta t = 5.0\text{ s}$
 #    ( $180$ steps — a $131$ fold step enlargement).
 # 3. **Tested fin bending resonance check:**
-#    Equation (17.6) gives $f_1 = \frac{3.5160 \times 0.006}{8\pi (0.10)^2}\sqrt{70\times 10^9 / 2700} = 427.6\text{ Hz}$,
-#    providing a $427.6 / 150 = 2.85\times$ margin above fan excitation.
+#    Equation (17.6) gives $f_1 = \frac{3.5160 \times 0.006}{8\pi (0.10)^2}\sqrt{70\times 10^9 / 2700} = 427.4\text{ Hz}$,
+#    providing a $427.4 / 150 = 2.85\times$ margin above fan excitation.
 
 # %% [markdown]
 # ## 3. Inside the Algorithm: From-Scratch Derivation and Numerical Watch-Outs
@@ -241,7 +241,7 @@ print(
 # >   here).
 # > - **Extrapolating constant** $h$ across geometry optimisation:
 # >   Forced-convection Nusselt correlations on cylinders in cross-flow scale as
-# >   $\mathrm{Nu} _D \propto \mathrm{Re} _D^{0.6}$, implying $h \propto D^{-0.4}$. Optimising $(D, L)$
+# >   $\mathrm{Nu} _ D \propto \mathrm{Re} _ D^{0.6}$, implying $h \propto D^{-0.4}$. Optimising $(D, L)$
 # >   under fixed $\hat{h}$ produces a strong preliminary sizing that must be checked against
 # >   diameter-dependent $h(D)$ (Exercise 2) and re-tested physically.
 #
@@ -251,7 +251,7 @@ print(
 #
 # Before trusting `fin_profile_fd` inside regression or design, we verify $O(\Delta x^2)$
 # convergence against equation (17.2) across $n \in \{25, 50, 100, 200\}$, confirming that $n = 100$
-# keeps discretisation error ( $3.6\times 10^{-4}\text{ K}$ ) more than $400$ times smaller than the
+# keeps discretisation error ( $9.91\times 10^{-5}\text{ K}$ ) more than $1{,}300$ times smaller than the
 # $0.15\text{ K}$ thermocouple noise. We then compute $\hat{h}$, $\operatorname{SE}(\hat{h})$, and
 # the $95\text{ \%}$ confidence interval, and validate $\hat{h}$ out of sample against the $61$ point
 # transient tip record (`fin_transient.csv`) via stiff Method-of-Lines BDF2 (`ode.bdf`).
@@ -336,12 +336,12 @@ print(f"\n95 % confidence interval for h: [{ci95_lo:.2f}, {ci95_hi:.2f}] W/(m^2 
 # %% [markdown]
 # #### How to Read the Calibration and Validation Summary
 #
-# - **Hierarchy of errors** (`3.6e-4 K` $\ll$ `0.15 K`): At $n = 100$, the BVP solver error is
-#   three orders of magnitude smaller than thermocouple scatter (`s = 0.123 K`), ensuring parameter
+# - **Hierarchy of errors** (`9.91e-5 K` $\ll$ `0.15 K`): At $n = 100$, the BVP solver error is
+#   three orders of magnitude smaller than thermocouple scatter (`s = 0.135 K`), ensuring parameter
 #   estimation reflects physical data rather than grid truncation.
 # - **Zero-tuning transient validation:** Plugging the steady-only estimate
 #   $\hat{h} = 24.99\text{ W/(m}^2\text{ K)}$ into the $40$ node Method-of-Lines transient model
-#   predicts all $61$ warm-up tip temperatures to `0.107 K` RMS — matching the $0.10\text{ K}$
+#   predicts all $61$ warm-up tip temperatures to `0.103 K` RMS — matching the $0.10\text{ K}$
 #   transient sensor noise floor without refitting a single parameter.
 
 # %%
@@ -364,7 +364,7 @@ axes[0].set_ylabel("Steady temperature $T(x)$ ($^\\circ$C)")
 axes[0].set_xlim(-3.0, 103.0)
 axes[0].set_ylim(58.5, 82.0)
 axes[0].legend(loc="upper right", fontsize=7.2)
-panel_label(axes[0], "(a)", "Steady calibration of h (10 sensors)")
+panel_label(axes[0], "(a)", "Steady calibration of $h$ (10 sensors)")
 
 # Panel (b): Independent transient tip warm-up validation via stiff BDF2
 axes[1].plot(sim_tr["t"], sim_tr["y"][:, -1], "-", color=COLORS["cobalt"], lw=1.9, label="Stiff MOL BDF2 ($\\Delta t = 5$ s)")
@@ -466,12 +466,12 @@ print(
 # - **Why the optimiser widens diameter by** $72\text{ \%}$ instead of stretching length to $200\text{ mm}$:
 #   Lengthening a thin fin suffers diminishing thermal returns once $m L \gtrsim 1$ because the far
 #   tip approaches ambient air temperature $T_\infty$. The Augmented Lagrangian balances lateral
-#   surface growth against axial conduction drop, landing at $m L = 0.87$ (fin efficiency
-#   $\eta_f = 0.81$, $D_{\text{opt}} = 10.33\text{ mm}$, $L_{\text{opt}} = 125.7\text{ mm}$ ) with
-#   only the $Q \ge 5.0\text{ W}$ constraint active ( $\nu_1 = 5.47$ ).
+#   surface growth against axial conduction drop, landing at $m L = 0.88$ (fin efficiency
+#   $\eta_f = 0.80$, $D_{\text{opt}} = 10.34\text{ mm}$, $L_{\text{opt}} = 126.1\text{ mm}$ ) with
+#   only the $Q \ge 5.0\text{ W}$ constraint active ( $\nu_1 = 6.22$ ).
 # - **Simultaneous structural benefit:** Because $f_1 \propto D / L^2$, thickening $D$ by $1.72\times$
-#   outpaces the $1.26^2 = 1.58\times$ length penalty, raising the first bending mode from
-#   $427.6\text{ Hz}$ to $465.4\text{ Hz}$ ( $3.10\times$ the $150\text{ Hz}$ fan excitation).
+#   outpaces the $1.26^2 = 1.59\times$ length penalty, raising the first bending mode from
+#   $427.4\text{ Hz}$ to $462.8\text{ Hz}$ ( $3.09\times$ the $150\text{ Hz}$ fan excitation).
 
 # %%
 fig, axes = figure(1, 2)
@@ -491,8 +491,8 @@ QG = (
 )
 
 axes[0].contourf(D_grid_mm, L_grid_mm, np.where(QG >= Q_req, MG_rel, np.nan), levels=12, cmap=JOSEY_CMAP, alpha=0.78)
-cs_m = axes[0].contour(D_grid_mm, L_grid_mm, MG_rel, levels=[1.0, 2.5, 3.73, 6.0, 9.0], colors=COLORS["muted"], linewidths=0.8, linestyles=":")
-axes[0].clabel(cs_m, fmt="%.1fx", fontsize=7.2)
+cs_m = axes[0].contour(D_grid_mm, L_grid_mm, MG_rel, levels=[1.0, 2.5, 3.75, 6.0, 9.0], colors=COLORS["muted"], linewidths=0.8, linestyles=":")
+axes[0].clabel(cs_m, fmt="%.2fx", fontsize=7.0)
 axes[0].contour(D_grid_mm, L_grid_mm, QG, levels=[Q_req], colors=[COLORS["crimson"]], linewidths=2.0)
 axes[0].scatter([D0 * 1e3], [L0 * 1e3], color=COLORS["cobalt"], s=42, zorder=5, label="Tested fin (2.26 W, 1.00x)")
 axes[0].scatter([D_opt * 1e3], [L_opt * 1e3], color=COLORS["crimson"], marker="D", s=46, zorder=5, label=f"Optimal 5 W fin ({mass_ratio_opt:.2f}x)")
@@ -502,7 +502,7 @@ axes[0].set_ylabel("Fin length $L$ (mm)")
 axes[0].set_xlim(4.0, 15.0)
 axes[0].set_ylim(60.0, 200.0)
 axes[0].legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=7.0)
-panel_label(axes[0], "(a)", "Minimum-mass design space (Q >= 5 W)")
+panel_label(axes[0], "(a)", "Minimum-mass design space ($Q \\geq 5$ W)")
 
 # Panel (b): Structural modal frequencies vs 150 Hz fan blade-pass resonance band
 configs_x = np.array([0, 1])
@@ -517,8 +517,8 @@ axes[1].set_xticks(configs_x)
 axes[1].set_xticklabels(["Tested fin\n(6.0 x 100 mm)", "Optimal 5 W fin\n(10.3 x 126 mm)"])
 axes[1].set_ylabel("Fundamental frequency $f_1$ (Hz)")
 axes[1].set_xlim(-0.55, 1.55)
-axes[1].set_ylim(0.0, 565.0)
-axes[1].legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92, fontsize=7.1)
+axes[1].set_ylim(0.0, 660.0)
+axes[1].legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.92, fontsize=7.0)
 panel_label(axes[1], "(b)", "Hermite FEM vibration margin")
 
 show_figure(fig, "ch17_design_optimisation_and_modal_check")
@@ -526,25 +526,25 @@ show_figure(fig, "ch17_design_optimisation_and_modal_check")
 # %% [markdown]
 # **Figure 17.2.** (a) Augmented-Lagrangian minimum-mass cooling-fin design contours subject to the 5 W heat-rejection and aspect-ratio constraints. (b) Hermite cubic FEM natural frequencies confirming more than $3\times$ resonance clearance above the 150 Hz cooling-fan blade-pass frequency.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 17.1 and 17.2
 #
-# - **Figure 1(a) — Calibrated steady BVP with** $95\text{ \%}$ confidence band:
+# - **Figure 17.1(a) — Calibrated steady BVP with** $95\text{ \%}$ confidence band:
 #   All ten audited thermocouple measurements (crimson circles) cluster tightly around the cobalt
 #   finite-difference trajectory ( $\hat{h} = 24.99\text{ W/(m}^2\text{ K)}$ ) within the pale-blue
 #   $\pm 1.96\operatorname{SE}(\hat{h})$ uncertainty envelope, which widens toward the tip where
 #   $\lvert\partial T / \partial h\rvert$ is largest.
-# - **Figure 1(b) — Zero-parameter out-of-sample transient prediction:**
+# - **Figure 17.1(b) — Zero-parameter out-of-sample transient prediction:**
 #   Integrating the stiff $40$ node Method-of-Lines PDE with $\hat{h}$ fixed at its steady value
 #   tracks the $61$ point transient warm-up curve from $20~^\circ\text{C}$ to $61.1~^\circ\text{C}$
-#   across $900\text{ s}$, crossing $95\text{ \%}$ thermal response at $t_{95} = 135\text{ s}$.
-# - **Figure 2(a) — Constrained** $(D, L)$ design landscape:
+#   across $900\text{ s}$, crossing $95\text{ \%}$ thermal response at $t_{95} = 125\text{ s}$.
+# - **Figure 17.2(a) — Constrained** $(D, L)$ design landscape:
 #   Colour shading fills the feasible region $Q(D, L, \hat{h}) \ge 5.0\text{ W}$ above the bold
 #   crimson thermal-duty curve, while dotted grey isolines mark relative mass $M / M_0$. At the
-#   crimson diamond $(10.33, 125.7)\text{ mm}$, the $3.73\times$ mass contour kisses the $5.0\text{ W}$
+#   crimson diamond $(10.34, 126.1)\text{ mm}$, the $3.75\times$ mass contour kisses the $5.0\text{ W}$
 #   duty boundary tangentially — a visual verification of the KKT stationarity condition
 #   $\nabla M + \nu_1 \nabla g_1 = \mathbf{0}$.
-# - **Figure 2(b) — Structural resonance clearance:**
-#   Both the tested baseline ( $427.6\text{ Hz}$ ) and the optimal $5\text{ W}$ design ( $465.4\text{ Hz}$ )
+# - **Figure 17.2(b) — Structural resonance clearance:**
+#   Both the tested baseline ( $427.4\text{ Hz}$ ) and the optimal $5\text{ W}$ design ( $462.8\text{ Hz}$ )
 #   clear the $150\text{ Hz}$ fan excitation band and the $300\text{ Hz}$ ( $2\times$ ) safety line.
 #
 # ## 5. Engineering Interpretation, Failure Modes, Summary, and Self-Check
@@ -596,15 +596,15 @@ show_figure(fig, "ch17_design_optimisation_and_modal_check")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 3: At the minimum-mass 5 W design, why does the Augmented Lagrangian multiplier ν₁ on the heat-duty constraint take a positive value (5.47) while ν₂ and ν₃ equal zero?</strong></summary>
+# <summary><strong>Self-Check Question 3: At the minimum-mass 5 W design, why does the Augmented Lagrangian multiplier ν₁ on the heat-duty constraint take a positive value (6.22) while ν₂ and ν₃ equal zero?</strong></summary>
 #
 # By Karush-Kuhn-Tucker complementary slackness ( $\nu_j g_j(\mathbf{z}^{\ast}) = 0$, $\nu_j \ge 0$ ),
-# inactive geometric bounds ( $L^{\ast} = 125.7\text{ mm} < 200\text{ mm}$ and
-# $D^{\ast} = 10.33\text{ mm} > 3.0\text{ mm}$ ) carry zero multipliers. Because minimising mass
+# inactive geometric bounds ( $L^{\ast} = 126.1\text{ mm} < 200\text{ mm}$ and
+# $D^{\ast} = 10.34\text{ mm} > 3.0\text{ mm}$ ) carry zero multipliers. Because minimising mass
 # pushes heat dissipation down onto the boundary $Q = 5.0\text{ W}$, $g_1(\mathbf{z}^{\ast}) = 0$ is
-# active, and $\nu_1 = 5.47$ measures the shadow mass sensitivity: demanding $1\text{ \%}$ more heat
-# duty increases minimum relative fin mass by $0.01 \times 5.47 \approx 0.055$ ( $1.5\text{ \%}$ of
-# optimal mass).
+# active, and $\nu_1 = 6.22$ measures the shadow mass sensitivity: demanding $1\text{ \%}$ more heat
+# duty increases minimum relative fin mass by $0.01 \times 6.22 \approx 0.062$ ( $1.7\text{ \%}$ of
+# the $3.745\times$ optimal mass).
 # </details>
 #
 # ## 6. Exercises and References
@@ -617,7 +617,7 @@ show_figure(fig, "ch17_design_optimisation_and_modal_check")
 #    simultaneously from the cleaned steady thermocouple record (`fin_temperatures.csv`) via
 #    `opt.levenberg_marquardt` starting from $(20, 150)$. Compute the $2 \times 2$ covariance matrix,
 #    parameter standard errors, correlation coefficient $\rho_{h,k}$, and the singular values of the
-#    relative-scaled Jacobian $\tilde{J} _{ij} = p_j (\partial T_i / \partial p_j)$. Explain using
+#    relative-scaled Jacobian $\tilde{J} _ {ij} = p_j (\partial T_i / \partial p_j)$. Explain using
 #    $m^2 = 4h / (k D)$ why $\sigma_2 / \sigma_1 \ll 10^{-2}$ makes $h$ and $k$ nearly unidentifiable
 #    individually while determining their ratio $\hat{h} / \hat{k}$ to within $1\text{ \%}$.
 # 2. **[Diagnose] Cross-flow Reynolds diameter scaling** $h(D) \propto D^{-0.4}$ in fin sizing:

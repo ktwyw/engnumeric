@@ -34,7 +34,7 @@ from engnumeric import linalg as la, eigen, optimize as opt, ode, datasets
 #    Gauss–Newton steps against scale-invariant Levenberg–Marquardt trust-region damping on a
 #    Ramberg–Osgood steel tensile test (`stress_strain.csv`).
 # 3. **Quantify parameter uncertainties, correlations, and ODE sensitivities:** Compute asymptotic
-#    covariance matrices $\mathbf{C}_{\hat{\boldsymbol{\theta}}} = s^2(\mathbf{J}^{\mathsf{T}}\mathbf{J})^{-1}$
+#    covariance matrices $\mathbf{C} _ {\hat{\boldsymbol{\theta}}} = s^2(\mathbf{J}^{\mathsf{T}}\mathbf{J})^{-1}$
 #    and embed a Runge–Kutta ODE solver inside Levenberg–Marquardt to identify consecutive batch
 #    reaction rate constants (`reaction_kinetics.csv`).
 # 4. **Account for heteroscedastic measurement noise via Weighted Least Squares (WLS):** Weight each
@@ -75,15 +75,15 @@ from engnumeric import linalg as la, eigen, optimize as opt, ode, datasets
 #    loses positive definiteness and Cholesky breaks down.
 # 2. **Householder thin or full QR:** Costs $2 m n^2 - \frac{2}{3}n^3$ flops; orthogonal invariance of the
 #    Euclidean norm ( $\lVert \mathbf{Q}^{\mathsf{T}}(\mathbf{A}\mathbf{x} - \mathbf{b}) \rVert_2 = \lVert \mathbf{A}\mathbf{x} - \mathbf{b} \rVert_2$ )
-#    splits $\mathbf{A} = \mathbf{Q}\begin{bmatrix}\mathbf{R}_1 \\ \mathbf{0}\end{bmatrix}$ and
-#    $\mathbf{Q}^{\mathsf{T}}\mathbf{b} = \begin{bmatrix}\mathbf{c} _1 \\ \mathbf{c} _2\end{bmatrix}$, yielding
+#    splits $\mathbf{A} = \mathbf{Q}[\mathbf{R} _ 1;\ \mathbf{0}]$ and
+#    $\mathbf{Q}^{\mathsf{T}}\mathbf{b} = [\mathbf{c} _ 1;\ \mathbf{c} _ 2]$, yielding
 #
 # $$
 # \lVert \mathbf{A}\mathbf{x} - \mathbf{b} \rVert_2^2 = \lVert \mathbf{R}_1\mathbf{x} - \mathbf{c}_1 \rVert_2^2 + \lVert \mathbf{c}_2 \rVert_2^2 \implies \mathbf{R}_1\mathbf{x}^{\ast} = \mathbf{c}_1, \qquad \lVert \mathbf{r}^{\ast} \rVert_2 = \lVert \mathbf{c}_2 \rVert_2 \tag{8.1}
 # $$
 #
-# 3. **Thin Singular Value Decomposition:** Factoring $\mathbf{A} = \mathbf{U} _1\boldsymbol{\Sigma} _1\mathbf{V}^{\mathsf{T}}$ gives
-#    $\mathbf{x}^{\ast} = \mathbf{V}\boldsymbol{\Sigma} _1^{-1}\mathbf{U} _1^{\mathsf{T}}\mathbf{b} = \sum_{j=1}^{n} \frac{\mathbf{u} _j^{\mathsf{T}}\mathbf{b}}{\sigma_j}\mathbf{v} _j$,
+# 3. **Thin Singular Value Decomposition:** Factoring $\mathbf{A} = \mathbf{U} _ 1\boldsymbol{\Sigma} _ 1\mathbf{V}^{\mathsf{T}}$ gives
+#    $\mathbf{x}^{\ast} = \mathbf{V}\boldsymbol{\Sigma} _ 1^{-1}\mathbf{U} _ 1^{\mathsf{T}}\mathbf{b} = \sum _ {j=1}^{n} \frac{\mathbf{u} _ j^{\mathsf{T}}\mathbf{b}}{\sigma_j}\mathbf{v} _ j$,
 #    permitting truncated regularisation (`eigen.pinv`) when small singular values reveal collinearity.
 #
 # Perturbation analysis of $\mathbf{x}^{\ast}$ shows that relative sensitivity scales as
@@ -96,7 +96,7 @@ from engnumeric import linalg as la, eigen, optimize as opt, ode, datasets
 # When observations have independent zero-mean errors $\varepsilon_i$ with unequal variances
 # $\operatorname{Var}(\varepsilon_i) = \sigma_i^2$ ( $\mathbf{W} = \operatorname{diag}(\sigma_1^{-2}, \dots, \sigma_m^{-2})$ ),
 # maximum-likelihood / minimum-variance estimation minimises
-# $\sum_{i=1}^{m} (( \mathbf{a} _i^{\mathsf{T}}\mathbf{x} - b_i ) / \sigma_i)^2 = \lVert \mathbf{W}^{1/2}\mathbf{A}\mathbf{x} - \mathbf{W}^{1/2}\mathbf{b} \rVert_2^2$.
+# $\sum_{i=1}^{m} (( \mathbf{a} _ i^{\mathsf{T}}\mathbf{x} - b_i ) / \sigma_i)^2 = \lVert \mathbf{W}^{1/2}\mathbf{A}\mathbf{x} - \mathbf{W}^{1/2}\mathbf{b} \rVert_2^2$.
 # Solving via QR on $\tilde{\mathbf{A}} = \mathbf{W}^{1/2}\mathbf{A}$ and
 # $\tilde{\mathbf{b}} = \mathbf{W}^{1/2}\mathbf{b}$ yields the exact **Gauss–Markov estimator** with
 # covariance
@@ -120,10 +120,10 @@ from engnumeric import linalg as la, eigen, optimize as opt, ode, datasets
 # $$
 #
 # Decreasing $\lambda_k$ after accepted steps recovers fast Gauss–Newton steps near $\hat{\boldsymbol{\theta}}$;
-# increasing $\lambda_k$ after rejected steps rotates $\mathbf{p}_k$ toward diagonally scaled steepest
+# increasing $\lambda_k$ after rejected steps rotates $\mathbf{p} _ k$ toward diagonally scaled steepest
 # descent. At convergence on $m - p$ residual degrees of freedom, linearising around
 # $\hat{\boldsymbol{\theta}}$ yields residual variance $s^2$ and parameter covariance matrix
-# $\mathbf{C}_{\hat{\boldsymbol{\theta}}}$:
+# $\mathbf{C} _ {\hat{\boldsymbol{\theta}}}$:
 #
 # $$
 # s^2 = \frac{\lVert \mathbf{r}(\hat{\boldsymbol{\theta}}) \rVert_2^2}{m - p}, \qquad \mathbf{C}_{\hat{\boldsymbol{\theta}}} = s^2\bigl(\mathbf{J}(\hat{\boldsymbol{\theta}})^{\mathsf{T}}\mathbf{J}(\hat{\boldsymbol{\theta}})\bigr)^{-1}, \qquad \mathrm{SE}(\hat{\theta}_j) = \sqrt{(\mathbf{C}_{\hat{\boldsymbol{\theta}}})_{jj}} \tag{8.4}
@@ -144,24 +144,24 @@ from engnumeric import linalg as la, eigen, optimize as opt, ode, datasets
 # $b_2 = 2.6 \pm 1.0$ ( $\mathbf{A} = [1, 1]^{\mathsf{T}}$, $\sigma_1 = 0.1, \sigma_2 = 1.0$ ):
 #
 # 1. **Ordinary least squares (ignoring unequal precision):**
-#    $\hat{\theta} _{\text{OLS}} = \frac{1}{2}(b_1 + b_2) = 2.30$, with true variance
-#    $\operatorname{Var}(\hat{\theta} _{\text{OLS}}) = \frac{1}{4}(\sigma_1^2 + \sigma_2^2) = \frac{1}{4}(0.01 + 1.00) = 0.2525$
+#    $\hat{\theta} _ {\text{OLS}} = \frac{1}{2}(b_1 + b_2) = 2.30$, with true variance
+#    $\operatorname{Var}(\hat{\theta} _ {\text{OLS}}) = \frac{1}{4}(\sigma_1^2 + \sigma_2^2) = \frac{1}{4}(0.01 + 1.00) = 0.2525$
 #    ( $\mathrm{SD} = 0.5025$, corrupted by noisy sensor 2).
 # 2. **Weighted least squares from equation (8.2):**
 #    Weights are $w_1 = 100$ and $w_2 = 1$, giving
-#    $\hat{\theta}_{\text{WLS}} = (100 \times 2.0 + 1 \times 2.6) / (100 + 1) = 202.6 / 101 \approx 2.0059$,
+#    $\hat{\theta} _ {\text{WLS}} = (100 \times 2.0 + 1 \times 2.6) / (100 + 1) = 202.6 / 101 \approx 2.0059$,
 #    with Gauss–Markov variance
-#    $\operatorname{Var}(\hat{\theta} _{\text{WLS}}) = (w_1 + w_2)^{-1} = 1 / 101 \approx 0.00990$
+#    $\operatorname{Var}(\hat{\theta} _ {\text{WLS}}) = (w_1 + w_2)^{-1} = 1 / 101 \approx 0.00990$
 #    ( $\mathrm{SD} = 0.0995$ — a $5\times$ reduction in standard error).
 
 # %% [markdown]
 # ## 3. Inside the Algorithm: From-Scratch Derivation and Numerical Watch-Outs
 #
-# Householder QR least squares reflects each column $\mathbf{x} = \mathbf{R}_{k:, k}$ onto
-# $\alpha\mathbf{e}_1$ with $\alpha = -\operatorname{sgn}(x_0)\lVert \mathbf{x} \rVert_2$ (choosing the
+# Householder QR least squares reflects each column $\mathbf{x} = \mathbf{R} _ {k:, k}$ onto
+# $\alpha\mathbf{e} _ 1$ with $\alpha = -\operatorname{sgn}(x_0)\lVert \mathbf{x} \rVert_2$ (choosing the
 # opposite sign of $x_0$ so $v_0 = x_0 - \alpha$ avoids catastrophic cancellation), applies
 # $\mathbf{I} - 2\mathbf{v}\mathbf{v}^{\mathsf{T}}$ directly to $\mathbf{b}$ without even forming full
-# $\mathbf{Q}$, and back-substitutes $\mathbf{R} _1\mathbf{x} = \mathbf{c} _1$. Below we implement
+# $\mathbf{Q}$, and back-substitutes $\mathbf{R} _ 1\mathbf{x} = \mathbf{c} _ 1$. Below we implement
 # `scratch_householder_lstsq` in pure NumPy and verify it against `linalg.lstsq_qr`.
 
 # %%
@@ -350,7 +350,7 @@ show_figure(fig, "ch08_vandermonde_stability_and_ramberg_osgood")
 #
 # Next we load `reaction_kinetics.csv` (21 timestamps $t \in [0, 20]\text{ min}$ for consecutive
 # first-order batch reactions $A \xrightarrow{k_1} B \xrightarrow{k_2} C$ ), integrate the ODE system
-# $\dot{C} _A = -k_1 C_A$, $\dot{C} _B = k_1 C_A - k_2 C_B$, $\dot{C} _C = k_2 C_B$ with fixed-step RK4
+# $\dot{C} _ A = -k_1 C_A$, $\dot{C} _ B = k_1 C_A - k_2 C_B$, $\dot{C} _ C = k_2 C_B$ with fixed-step RK4
 # inside `optimize.levenberg_marquardt`, and finally verify Weighted Least Squares across $2{,}000$
 # heteroscedastic linear regression campaigns ( $\sigma(x) = 0.1 + 0.2 x$ ).
 
@@ -418,13 +418,13 @@ table(wls_rows, ["Parameter", "OLS MC mean", "OLS MC SD", "WLS MC SD", "Gauss-Ma
 # #### How to Read the ODE Kinetics and Weighted Least Squares Results
 #
 # - **ODE-embedded recovery:** Starting far away at `(0.30, 0.10) /min`, Levenberg–Marquardt converges
-#   in 10 iterations to `k1 = 0.7931 +/- 0.0110 /min` and `k2 = 0.2465 +/- 0.0038 /min`, with residual
-#   standard deviation `0.0094 mol/L` matching the `0.01 mol/L` synthetic assay noise documented in
+#   in 18 iterations to `k1 = 0.7995 +/- 0.0097 /min` and `k2 = 0.2491 +/- 0.0017 /min`, with residual
+#   standard deviation `0.0087 mol/L` matching the `0.01 mol/L` synthetic assay noise documented in
 #   `reaction_kinetics.csv`.
-# - **Gauss–Markov variance reduction (`0.2400` vs `0.0718` on the intercept):** Because measurement error
+# - **Gauss–Markov variance reduction (`0.2404` vs `0.0717` on the intercept):** Because measurement error
 #   grows $21\times$ from $\sigma(0) = 0.1$ to $\sigma(10) = 2.1$, unweighted OLS lets noisy large $x$
 #   points lever the regression line wildly around its centroid, inflating intercept standard deviation
-#   more than three-fold compared with WLS (`0.0718`, matching theoretical $(\mathbf{A}^{\mathsf{T}}\mathbf{W}\mathbf{A})_{00}^{-1/2} = 0.0725$ ).
+#   more than three-fold compared with WLS (`0.0717`, matching theoretical $(\mathbf{A}^{\mathsf{T}}\mathbf{W}\mathbf{A}) _ {00}^{-1/2} = 0.0729$ ).
 
 # %%
 fig, axes = figure(1, 2)
@@ -465,23 +465,23 @@ show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 # %% [markdown]
 # **Figure 8.2.** (a) Levenberg–Marquardt ODE-embedded rate-constant fit and concentration trajectories for consecutive batch kinetics $A \to B \to C$ (`reaction_kinetics.csv`, synthetic data). (b) Empirical parameter variance reduction of heteroscedastic WLS over OLS across 2,000 Monte Carlo trials.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 8.1 and 8.2
 #
-# - **Figure 1(a) — Vandermonde linear least-squares stability:** Normal equations (crimson squares)
+# - **Figure 8.1(a) — Vandermonde linear least-squares stability:** Normal equations (crimson squares)
 #   track the steep $\kappa_2(\mathbf{V})^2 u$ dotted curve until $\mathbf{V}^{\mathsf{T}}\mathbf{V}$
-#   loses numerical positive definiteness after degree 10 (`Cholesky breakdown`). Householder QR
+#   loses numerical positive definiteness after degree 13 (at degree 14, `Cholesky breakdown`). Householder QR
 #   (cobalt circles) and thin SVD (cerulean triangles) hug the much lower $\kappa_2(\mathbf{V}) u$
 #   dashed bound all the way to degree 14, preserving 5–8 extra digits of accuracy.
-# - **Figure 1(b) — Ramberg–Osgood tensile test on log–log axes:** Below $\sigma = 240\text{ MPa}$,
+# - **Figure 8.1(b) — Ramberg–Osgood tensile test on log–log axes:** Below $\sigma = 240\text{ MPa}$,
 #   experimental coupons (crimson circles) follow the dashed Hookean line $\varepsilon = \sigma / E$
-#   (slope 1); above the plum dotted yield stress $\hat{\sigma}_y = 349.4\text{ MPa}$, plastic strain
+#   (slope 1); above the plum dotted yield stress $\hat{\sigma} _ y = 349.4\text{ MPa}$, plastic strain
 #   turns sharply upward with slope $\hat{n} = 11.90$, captured across three strain decades by the
 #   relative-residual Levenberg–Marquardt curve (cobalt solid).
-# - **Figure 2(a) — ODE-embedded batch kinetics fit:** Markers show noisy laboratory samples from
+# - **Figure 8.2(a) — ODE-embedded batch kinetics fit:** Markers show noisy laboratory samples from
 #   `reaction_kinetics.csv`; solid curves trace the continuous fixed-step RK4 integration at the
 #   fitted rate constants, capturing the transient peak of intermediate $C_B$ near
 #   $t_{\max} = \ln(k_1 / k_2) / (k_1 - k_2) \approx 2.11\text{ min}$.
-# - **Figure 2(b) — Heteroscedastic WLS efficiency:** Across $2{,}000$ synthetic experiments, the
+# - **Figure 8.2(b) — Heteroscedastic WLS efficiency:** Across $2{,}000$ synthetic experiments, the
 #   cobalt WLS histogram concentrates tightly around $\beta_0 = 2.0$ and matches the black theoretical
 #   Gauss–Markov normal curve, whereas unweighted OLS spreads into the wide crimson distribution.
 #
@@ -494,7 +494,7 @@ show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 # | **Cholesky failure in `A.T @ A`** | Fitting high-degree monomials or collinear predictors via normal equations | $\kappa_2(\mathbf{A})^2 > u^{-1}$ makes $\mathbf{A}^{\mathsf{T}}\mathbf{A}$ numerically indefinite | Shift/scale predictors to $[-1, 1]$, use orthogonal Chebyshev/Legendre bases, and solve via `linalg.lstsq_qr` |
 # | **Unweighted residuals on multi-decade data** | Minimising $\sum (\varepsilon_{\text{model}} - \varepsilon_i)^2$ when $\varepsilon_i \in [10^{-4}, 10^{-1}]$ has proportional noise | Fit ignores low-strain elastic/yield regime completely, biassing $\sigma_y$ and $E$ | Weight each residual by $1 / \sigma_i$ (yielding relative residuals $(\varepsilon_{\text{model}} - \varepsilon_i)/\varepsilon_i$ for constant-% error) |
 # | **Undamped Gauss–Newton divergence** | Far from optimum or on large-residual problems, $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ is nearly singular or omits $\sum r_i \nabla^2 r_i$ | Linearised step overshoots into unphysical negative parameters ( $\sigma_y < 0$ or $k_1 < 0$ ) | Use Levenberg–Marquardt (`optimize.levenberg_marquardt`) and parameterise strictly positive constants as $\theta = e^{\eta}$ if needed |
-# | **Structural unidentifiability** | Missing key intermediate measurements (e.g. measuring only $C_A$ in $A \to B \to C$ ) | Sensitivity Jacobian $\mathbf{J}$ has zero or tiny singular value; $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ is singular | Inspect singular values of $\mathbf{J}(\boldsymbol{\theta}_0)$ before running experiments to verify parameter identifiability |
+# | **Structural unidentifiability** | Missing key intermediate measurements (e.g. measuring only $C_A$ in $A \to B \to C$ ) | Sensitivity Jacobian $\mathbf{J}$ has zero or tiny singular value; $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ is singular | Inspect singular values of $\mathbf{J}(\boldsymbol{\theta} _ 0)$ before running experiments to verify parameter identifiability |
 #
 # ### Key Takeaways
 #
@@ -555,8 +555,8 @@ show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 #    discarding the low-stress elastic points ( $\sigma < 300\text{ MPa}$ ) and verify how much the
 #    standard error on $E$ inflates.
 # 2. **[Diagnose] Experimental identifiability of consecutive A -> B -> C kinetics from partial species measurements via Jacobian SVD:**
-#    At the true rate constants $\mathbf{k}_{\text{true}} = [0.80, 0.25]\text{ min}^{-1}$ of the batch
-#    reactor model, evaluate the finite-difference sensitivity Jacobian $\mathbf{J}(\mathbf{k}_{\text{true}})$
+#    At the true rate constants $\mathbf{k} _ {\text{true}} = [0.80, 0.25]\text{ min}^{-1}$ of the batch
+#    reactor model, evaluate the finite-difference sensitivity Jacobian $\mathbf{J}(\mathbf{k} _ {\text{true}})$
 #    under three sensor setups: (i) measuring reactant $C_A(t)$ alone, (ii) measuring final product
 #    $C_C(t)$ alone, and (iii) measuring all three species $(C_A, C_B, C_C)$. Compute the singular
 #    values $(\sigma_1, \sigma_2)$ and condition ratio $\sigma_1 / \sigma_2$ of $\mathbf{J}$ for each
@@ -565,7 +565,7 @@ show_figure(fig, "ch08_kinetics_ode_fit_and_weighted_ls")
 # 3. **[Extend] Levenberg–Marquardt solver from scratch with adaptive Marquardt damping:**
 #    Implement a standalone pure-NumPy function `levenberg_marquardt_scratch(residual, x0, jac, lam0=1e-3, tol=1e-10)`
 #    solving equation (8.3) with `numpy.linalg.solve`, shrinking $\lambda \leftarrow \lambda / 3$ upon
-#    strict cost reduction $\lVert \mathbf{r} _{\text{new}} \rVert_2^2 < \lVert \mathbf{r} \rVert_2^2$
+#    strict cost reduction $\lVert \mathbf{r} _ {\text{new}} \rVert_2^2 < \lVert \mathbf{r} \rVert_2^2$
 #    and growing $\lambda \leftarrow 4\lambda$ upon step rejection. Apply it to the two-parameter
 #    Ramberg–Osgood problem from the distant initial guess $[150.0\text{ MPa}, 3.0]$ (verifying first
 #    what happens to undamped Gauss–Newton from the same start) and assert machine-precision agreement

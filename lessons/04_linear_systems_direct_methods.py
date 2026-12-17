@@ -68,9 +68,9 @@ from engnumeric import linalg as la, fem, datasets
 # For a planar truss of $m$ joints and $n_b$ two-force elastic bars, bar $e$ connecting node $i$ to
 # node $j$ has length $L_e = \sqrt{(x_j - x_i)^2 + (y_j - y_i)^2}$, direction cosines
 # $c_e = (x_j - x_i)/L_e$ and $s_e = (y_j - y_i)/L_e$, axial rigidity $E_e A_e$, and first-order
-# elongation $\delta_e = \mathbf{t} _e^{\mathsf{T}}\mathbf{u} _e$, where
-# $\mathbf{t} _e = [-c_e, -s_e, c_e, s_e]^{\mathsf{T}}$ maps the four nodal displacements
-# $\mathbf{u} _e = [u_{ix}, u_{iy}, u_{jx}, u_{jy}]^{\mathsf{T}}$ onto the bar axis. Hooke's law gives
+# elongation $\delta_e = \mathbf{t} _ e^{\mathsf{T}}\mathbf{u} _ e$, where
+# $\mathbf{t} _ e = [-c_e, -s_e, c_e, s_e]^{\mathsf{T}}$ maps the four nodal displacements
+# $\mathbf{u} _ e = [u_{ix}, u_{iy}, u_{jx}, u_{jy}]^{\mathsf{T}}$ onto the bar axis. Hooke's law gives
 # bar tension $N_e = (E_e A_e / L_e)\delta_e$, and enforcing force balance at all free degrees of
 # freedom yields the global stiffness system
 #
@@ -78,9 +78,9 @@ from engnumeric import linalg as la, fem, datasets
 # \mathbf{K}\mathbf{u} = \mathbf{f}, \qquad \mathbf{K} = \sum_{e=1}^{n_b} \mathbf{R}_e^{\mathsf{T}}\left(\frac{E_e A_e}{L_e}\mathbf{t}_e\mathbf{t}_e^{\mathsf{T}}\right)\mathbf{R}_e \tag{4.1}
 # $$
 #
-# where $\mathbf{R}_e$ restricts global nodal displacements to bar $e$. Once essential boundary
-# supports fix rigid-body translations and rotation, the free-DOF submatrix $\mathbf{K}_{ff}$ satisfies
-# $\mathbf{v}^{\mathsf{T}}\mathbf{K} _{ff}\mathbf{v} = \sum_e (E_e A_e / L_e)(\mathbf{t} _e^{\mathsf{T}}\mathbf{v} _e)^2 > 0$
+# where $\mathbf{R} _ e$ restricts global nodal displacements to bar $e$. Once essential boundary
+# supports fix rigid-body translations and rotation, the free-DOF submatrix $\mathbf{K} _ {ff}$ satisfies
+# $\mathbf{v}^{\mathsf{T}}\mathbf{K} _ {ff}\mathbf{v} = \sum_e (E_e A_e / L_e)(\mathbf{t} _ e^{\mathsf{T}}\mathbf{v} _ e)^2 > 0$
 # for every $\mathbf{v} \neq \mathbf{0}$, proving symmetry and positive definiteness from virtual work.
 #
 # ### Doolittle LU Factorisation, Pivoting, and Growth Factor
@@ -160,18 +160,18 @@ from engnumeric import linalg as la, fem, datasets
 # We verify two calculations by hand before touching code:
 #
 # 1. **Why tiny pivots destroy unpivoted elimination in IEEE 754 arithmetic:**
-#    Solve $\begin{bmatrix} 10^{-20} & 1 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$.
+#    Solve the $2 \times 2$ linear system $10^{-20} x_1 + x_2 = 1$ and $x_1 + x_2 = 2$.
 #    The exact solution is $x_1 = 1 / (1 - 10^{-20}) \approx 1.0000000000000000$,
 #    $x_2 = (1 - 2 \times 10^{-20}) / (1 - 10^{-20}) \approx 1.0000000000000000$, and the matrix is
 #    well-conditioned ( $\kappa_{\infty} = 2 \times 2 = 4$ ). Without pivoting, the multiplier is
 #    $\ell_{21} = 1 / 10^{-20} = 10^{20}$. In 53-bit double precision ( $u \approx 1.11 \times 10^{-16}$ ),
 #    $u_{22} = \operatorname{fl}(1 - 10^{20}) = -10^{20}$ and
 #    $y_2 = \operatorname{fl}(2 - 10^{20}) = -10^{20}$ (the original entries $a_{22} = 1$ and $b_2 = 2$
-#    are completely swamped). Back substitution then computes $\hat{x}_2 = (-10^{20})/(-10^{20}) = 1$
-#    and $\hat{x} _1 = (1 - 1 \cdot \hat{x} _2)/10^{-20} = 0 / 10^{-20} = 0$ — 100 % relative error on
+#    are completely swamped). Back substitution then computes $\hat{x} _ 2 = (-10^{20})/(-10^{20}) = 1$
+#    and $\hat{x} _ 1 = (1 - 1 \cdot \hat{x} _ 2)/10^{-20} = 0 / 10^{-20} = 0$ — 100 % relative error on
 #    $x_1$. Swapping the two rows first gives multiplier $\ell_{21} = 10^{-20}$,
 #    $u_{22} = \operatorname{fl}(1 - 10^{-20}) = 1$, $y_2 = \operatorname{fl}(1 - 2 \times 10^{-20}) = 1$,
-#    $\hat{x}_2 = 1$, and $\hat{x}_1 = 2 - 1 = 1$, recovering full precision.
+#    $\hat{x} _ 2 = 1$, and $\hat{x} _ 1 = 2 - 1 = 1$, recovering full precision.
 # 2. **Method-of-sections hand check on the 24 m Pratt truss:**
 #    Our six-bay bridge spans $6 \times 4\text{ m} = 24\text{ m}$ with depth $h = 4\text{ m}$ and
 #    carries five $60\text{ kN}$ downward loads at interior bottom nodes $x = 4, 8, 12, 16, 20\text{ m}$
@@ -190,8 +190,8 @@ from engnumeric import linalg as la, fem, datasets
 #
 # Below we write Doolittle partial-pivoting factorisation $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$,
 # triangular substitution, and the $\mathcal{O}(n)$ Thomas tridiagonal solver directly in NumPy so
-# that row-index permutations, multiplier swaps in $\mathbf{L}_{:, :k}$, and rank-one trailing updates
-# $\mathbf{U} _{k+1:, k:} \leftarrow \mathbf{U} _{k+1:, k:} - \boldsymbol{\ell} _k \mathbf{u} _k^{\mathsf{T}}$
+# that row-index permutations, multiplier swaps in $\mathbf{L} _ {:, :k}$, and rank-one trailing updates
+# $\mathbf{U} _ {k+1:, k:} \leftarrow \mathbf{U} _ {k+1:, k:} - \boldsymbol{\ell} _ k \mathbf{u} _ k^{\mathsf{T}}$
 # map one-to-one with equations (4.2) and (4.4).
 
 # %%
@@ -342,13 +342,13 @@ table(
 # Compare the last four columns across increasing dimension $n$:
 #
 # - **`Exact cond_1(H)` versus `Hager-Higham condest`:** Without ever forming $\mathbf{H}^{-1}$,
-#   `la.condest` tracks $\kappa_1(\mathbf{H} _n)$ across 16 orders of magnitude using at most five
+#   `la.condest` tracks $\kappa_1(\mathbf{H} _ n)$ across 16 orders of magnitude using at most five
 #   $\mathcal{O}(n^2)$ forward/adjoint triangular solves (until $n = 12$, where $\kappa_1 > 1/u$ makes
 #   even `la.inverse` affected by double-precision singular-value saturation).
 # - **`Backward error` versus `Max forward error`:** In every row, `Backward error` remains pinned at
-#   machine precision ( $\le 2 \times 10^{-17}$ ), proving that Doolittle $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$
-#   delivered the exact solution to $(\mathbf{H}_n + \delta\mathbf{H})\hat{\mathbf{x}} = \mathbf{b}$
-#   with $\lVert \delta\mathbf{H} \rVert / \lVert \mathbf{H}_n \rVert \sim 10^{-17}$. Meanwhile,
+#   machine precision ( $\le 10^{-16}$, e.g. $9.06 \times 10^{-17}$ at $n = 6$ ), proving that Doolittle $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$
+#   delivered the exact solution to $(\mathbf{H} _ n + \delta\mathbf{H})\hat{\mathbf{x}} = \mathbf{b}$
+#   with $\lVert \delta\mathbf{H} \rVert / \lVert \mathbf{H} _ n \rVert \lesssim 10^{-16}$. Meanwhile,
 #   `Max forward error` grows linearly with $\kappa_1 u$, losing roughly $\log_{10}\kappa_1$ digits
 #   until $\mathcal{O}(1)$ error appears at $n = 12$.
 
@@ -394,7 +394,7 @@ panel_label(axes[1], "(b)", "Hilbert forward vs backward error")
 show_figure(fig, "ch04_growth_and_hilbert_conditioning")
 
 # %% [markdown]
-# **Figure 4.1.** (a) Exponential $2^{n-1}$ element growth under partial pivoting on Wilkinson's worst-case matrix versus bounded complete pivoting. (b) Divergence between forward error $\kappa(\mathbf{H}_n) u$ and $\mathcal{O}(u)$ Rigal–Gaches backward error on Hilbert systems.
+# **Figure 4.1.** (a) Exponential $2^{n-1}$ element growth under partial pivoting on Wilkinson's worst-case matrix versus bounded complete pivoting. (b) Divergence between forward error $\kappa(\mathbf{H} _ n) u$ and $\mathcal{O}(u)$ Rigal–Gaches backward error on Hilbert systems.
 #
 # ### Engineering Case Study: Six-Bay Steel Pratt Truss Bridge
 #
@@ -456,7 +456,7 @@ print(
 # - **Sign convention (`Force N_e` and `Axial stress`):** Positive values indicate **tension** and
 #   negative values indicate **compression** ( $\sigma_e = N_e / A_e$, where $1\text{ kN}/\text{mm}^2 = 10^3\text{ MPa}$ ).
 #   All stresses remain within $\pm 106\text{ MPa}$, well below structural steel yield ( $\sim 250\text{ MPa}$ ),
-#   and the midspan deflection ( $-15.49\text{ mm}$, or $\text{span}/1550$ ) satisfies typical footbridge
+#   and the midspan deflection ( $-21.74\text{ mm}$, or $\text{span}/1104$ ) satisfies typical footbridge
 #   serviceability limits.
 # - **Verification against our hand calculation:** Top-chord midspan panel `7 (8-9)` carries exactly
 #   `-270.00 kN` ( $-M_{\text{mid}} / h = -1080 / 4\text{ kN}$ ), midspan vertical `12 (3-9)` carries
@@ -511,27 +511,27 @@ panel_label(axes[1], "(b)", "Axial forces across 21 truss bars")
 show_figure(fig, "ch04_pratt_truss_stiffness")
 
 # %% [markdown]
-# **Figure 4.2.** (a) Undeformed and $50\times$ magnified deformed geometry of the six-bay steel Pratt truss bridge (`truss_nodes.csv`, `truss_members.csv`, synthetic data). (b) Tension and compression axial member forces across all 21 bars from the direct-stiffness Cholesky solve.
+# **Figure 4.2.** (a) Undeformed and $50\times$ magnified deformed geometry of the six-bay steel Pratt truss bridge (`truss_nodes.csv`, `truss_members.csv`, synthetic data). (b) Tension and compression axial member forces across all 21 bars from the direct-stiffness pivoted LU solve.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 4.1 and 4.2
 #
-# - **Figure 1(a) — Pivot growth factor scaling:** On Wilkinson's contrived matrix (unit diagonal,
+# - **Figure 4.1(a) — Pivot growth factor scaling:** On Wilkinson's contrived matrix (unit diagonal,
 #   $-1$ below, $+1$ in the last column), partial pivoting swaps no rows and hits the theoretical
 #   upper bound $\rho(n) = 2^{n-1}$ identically (crimson circles on the crimson line, reaching
 #   $\sim 2 \times 10^9$ by $n = 32$ ). Complete pivoting (plum triangles) bounds $\rho < 4$, while on
 #   random Gaussian matrices (cobalt squares) partial pivoting exhibits mild sublinear growth
 #   ( $\rho < 6$ ), explaining why partial pivoting is the universal workhorse in LAPACK.
-# - **Figure 1(b) — Forward versus backward error on Hilbert matrices:** Cobalt squares confirm that
-#   Rigal–Gaches backward error stays at $\mathcal{O}(10^{-17})$ across all $n \in [2, 12]$. Crimson
+# - **Figure 4.1(b) — Forward versus backward error on Hilbert matrices:** Cobalt squares confirm that
+#   Rigal–Gaches backward error stays at $\mathcal{O}(10^{-16})$ across all $n \in [2, 12]$. Crimson
 #   circles show the actual relative forward error climbing in lockstep with the grey dashed bound
-#   $\kappa_{\text{est}}(\mathbf{H} _n) u$ computed via Hager–Higham `condest`: once $n = 12$, every
+#   $\kappa _ {\text{est}}(\mathbf{H} _ n) u$ computed via Hager–Higham `condest`: once $n = 12$, every
 #   significant digit is lost to problem conditioning despite a backward-stable factorisation.
-# - **Figure 2(a) — Direct-stiffness truss deformation (50x exaggerated):** Pale ice dashed
+# - **Figure 4.2(a) — Direct-stiffness truss deformation (50x exaggerated):** Pale ice dashed
 #   lines show the 24 m undeformed frame; solid crimson (tension), cobalt (compression), and grey
 #   (zero-force) segments trace the loaded configuration with line thickness scaled by $\lvert N_e \rvert$.
 #   Node 0 remains pinned at $(0, 0)\text{ m}$, while roller node 6 slides slightly outward as the
 #   bottom chord stretches in tension.
-# - **Figure 2(b) — Member force distribution:** Bars $0..5$ (bottom chord) arch upward in tension to
+# - **Figure 4.2(b) — Member force distribution:** Bars $0..5$ (bottom chord) arch upward in tension to
 #   $+240\text{ kN}$; bars $6..9$ (top chord) peak at $-270.0\text{ kN}$ on the plum dashed hand-check
 #   line; vertical bar $12$ sits identically at zero; end posts $15, 16$ carry $-212.1\text{ kN}$
 #   compression; and interior diagonals $17..20$ stay purely tensile.
@@ -614,7 +614,7 @@ show_figure(fig, "ch04_pratt_truss_stiffness")
 # 2. **[Diagnose] Mechanism detection and near-singular conditioning in a damaged Pratt truss:**
 #    Remove each of the 6 inclined web members (the 2 end posts and 4 interior diagonals) of the 24 m
 #    Pratt truss one at a time, factor the resulting $21 \times 21$ free-DOF stiffness matrix
-#    $\mathbf{K}_{ff}$ with `linalg.lu`, and verify from the pivot ratio
+#    $\mathbf{K} _ {ff}$ with `linalg.lu`, and verify from the pivot ratio
 #    $\min_k \lvert u_{kk} \rvert / \max_k \lvert u_{kk} \rvert < 10^{-12}$ why removing *any* single
 #    bar converts this statically determinate truss into a kinematic mechanism. Next, weaken one
 #    diagonal by a factor of $10^{-8}$ instead of removing it completely: report `linalg.condest`,
@@ -625,7 +625,7 @@ show_figure(fig, "ch04_pratt_truss_stiffness")
 #    Implement a standalone pure-NumPy function `cholesky_scratch(A)` and companion solver
 #    `cholesky_solve_scratch(L, b)` following equation (4.3) with zero calls to `engnumeric` or
 #    `scipy`. Verify that `cholesky_scratch` raises `ValueError` on an indefinite symmetric matrix,
-#    then apply it to the intact $21 \times 21$ Pratt truss reduced stiffness matrix $\mathbf{K}_{ff}$
+#    then apply it to the intact $21 \times 21$ Pratt truss reduced stiffness matrix $\mathbf{K} _ {ff}$
 #    and assert machine-precision agreement with `linalg.cholesky` and `fem.truss`.
 #
 # ### References

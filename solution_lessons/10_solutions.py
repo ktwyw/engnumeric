@@ -115,8 +115,8 @@ table(
 # Because $\mathbf{K}$ is symmetric ( $\mathbf{K}^{\mathsf{T}} = \mathbf{K}$ ), the adjoint equation
 # $\mathbf{K}\boldsymbol{\lambda} = \mathbf{F}$ is identical to the primal equilibrium equation
 # (**self-adjointness**), so $\boldsymbol{\lambda} = \mathbf{u}$ requires *zero* additional matrix
-# solves. Furthermore, bar $k$ contributes $\mathbf{K} _k = (E A_k / L_k)\mathbf{t} _k \mathbf{t} _k^{\mathsf{T}}$
-# on its four nodal degrees of freedom $\mathbf{u} _k$, where $\mathbf{t} _k = [-\cos\theta_k, -\sin\theta_k, \cos\theta_k, \sin\theta_k]^{\mathsf{T}}$:
+# solves. Furthermore, bar $k$ contributes $\mathbf{K} _ k = (E A_k / L_k)\mathbf{t} _ k \mathbf{t} _ k^{\mathsf{T}}$
+# on its four nodal degrees of freedom $\mathbf{u} _ k$, where $\mathbf{t} _ k = [-\cos\theta_k, -\sin\theta_k, \cos\theta_k, \sin\theta_k]^{\mathsf{T}}$:
 #
 # $$
 # \frac{\partial C}{\partial A_k} = -\frac{E}{L_k}\left(\mathbf{t}_k^{\mathsf{T}}\mathbf{u}_k\right)^2 = -\frac{N_k^2 L_k}{E A_k^2} \le 0
@@ -206,16 +206,17 @@ print(f"\nBaseline compliance C0 = {C0:.4f} kN*m; max relative |adjoint - centra
 #
 # We write a standalone recursive adaptive Simpson integrator `adaptive_simpson_counted` that reuses
 # previously evaluated endpoint and midpoint ordinates so every recursive bisection requires only two
-# new evaluations, verifies tolerances $\{10^{-6}, 10^{-9}, 10^{-12}\}$ on the wall-singular
+# new evaluations, verifies tolerances $\{10^{-6}, 10^{-8}, 10^{-10}\}$ on the wall-singular
 # turbulent $1/7$ power-law pipe flow, and plots its evaluation cost alongside `q.tanh_sinh`.
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# On any subinterval $[a, b]$ with midpoint $m = (a + b)/2$ and quarter-points $\ell = (a + m)/2$,
-# $r = (m + b)/2$, let $S_1 = \frac{b - a}{6}[f(a) + 4f(m) + f(b)]$ denote the coarse Simpson
+# On any subinterval $[a, b]$ with half-width $h = (b - a)/2$, midpoint $m = (a + b)/2$, and quarter-points
+# $\ell = (a + m)/2$, $r = (m + b)/2$, let $S_1 = \frac{h}{3}[f(a) + 4f(m) + f(b)]$ denote the coarse Simpson
 # estimate and $S_2 = S_{\text{left}} + S_{\text{right}}$ the sum of the two half-width Simpson
-# rules. For smooth $f$, $S_1 = I + C h^4 + \mathcal{O}(h^6)$ and $S_2 = I + \frac{1}{16} C h^4 + \mathcal{O}(h^6)$,
-# so subtracting eliminates $I$ to yield Lyness's (1969) local error estimate and sixth-order
+# rules. For smooth $f$, the single-panel local expansions are $S_1 = I + C h^5 + \mathcal{O}(h^7)$ and
+# $S_2 = I + \frac{1}{16} C h^5 + \mathcal{O}(h^7)$,
+# so subtracting eliminates $I$ to yield Lyness's (1969) local error estimate and degree-5 exact
 # extrapolated value:
 #
 # $$
@@ -321,13 +322,13 @@ show_figure(fig, "sol10_truss_adjoint_and_simpson")
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **Why adaptive Simpson climbs to >1000 evaluations at `tol = 1e-12` while `tanh-sinh` needs <150:**
+# - **Why adaptive Simpson climbs to 2,037 evaluations at `tol = 1e-10` while `tanh-sinh` needs 73:**
 #   Adaptive Simpson succeeds in isolating the $r = R$ wall singularity by recursively bisecting the
 #   rightmost subinterval dozens of levels deep, overcoming the stalled $\mathcal{O}(n^{-8/7})$
 #   uniform-grid rate. However, each tighter tolerance forces another cascade of local bisections
 #   near the wall, whereas `tanh-sinh` regularises the singularity analytically in a single global
-#   coordinate transformation and achieves $10^{-16}$ relative error in just over a hundred
-#   evaluations.
+#   coordinate transformation and achieves $< 10^{-15}$ relative error in just `73`
+#   evaluations at `tol = 1e-10`.
 #
 # ### How to Read the Verification Figure
 #

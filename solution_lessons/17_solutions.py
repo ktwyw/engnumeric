@@ -17,9 +17,9 @@ from engnumeric import bvp, datasets, optimize as opt
 #
 # Using the $10$ cleaned steady thermocouples from `fin_temperatures.csv`, we fit
 # $\mathbf{p} = [h, k]^{\mathsf{T}}$ simultaneously via `opt.levenberg_marquardt` from
-# $\mathbf{p}_0 = [20.0, 150.0]^{\mathsf{T}}$. Our strategy is to (1) derive algebraically why the
+# $\mathbf{p} _ 0 = [20.0, 150.0]^{\mathsf{T}}$. Our strategy is to (1) derive algebraically why the
 # temperature distribution $T(x; h, k)$ depends almost exclusively on the ratio $\gamma = h / k$,
-# (2) compute the parameter standard errors, correlation $\rho_{h,k}$, and relative-scaled Jacobian
+# (2) compute the parameter standard errors, correlation $\rho _ {h,k}$, and relative-scaled Jacobian
 # singular values $\sigma_1, \sigma_2$, and (3) verify that $\hat{h} / \hat{k}$ remains tightly
 # identified even while $h$ and $k$ separately become severely uncertain.
 #
@@ -31,14 +31,14 @@ from engnumeric import bvp, datasets, optimize as opt
 # m = \sqrt{\frac{4}{D_0}\left(\frac{h}{k}\right)}, \qquad r_t = \frac{h}{m k} = \sqrt{\frac{D_0}{4}\left(\frac{h}{k}\right)}
 # $$
 #
-# Notice a remarkable structural fact: **both** $m$ and the tip Biot ratio $r_t = h / (m k)$ depend
+# Inspect the two dimensionless combinations: **both** $m$ and the tip Biot ratio $r_t = h / (m k)$ depend
 # *solely* on the single ratio $\gamma = h / k$ — neither $h$ nor $k$ appears outside $h / k$
-# anywhere in the exact steady temperature profile $\theta_{\text{exact}}(x)$. In exact arithmetic on
+# anywhere in the exact steady temperature profile $\theta _ {\text{exact}}(x)$. In exact arithmetic on
 # the continuum PDE, scaling $(h, k) \mapsto (c h, c k)$ for any $c > 0$ leaves $T(x)$ *completely
 # unchanged*, meaning $\mathbf{p} = [h, k]^{\mathsf{T}}$ has an exact null vector along
 # $\delta h / h = \delta k / k$ (rank-1 relative Jacobian $\tilde{\mathbf{J}}$, $\sigma_2 = 0$,
-# $\rho_{h,k} = +1$ ). Only finite-difference Jacobian perturbation truncation breaks exact rank
-# deficiency at $\sim 10^{-7}$, causing giant standard errors if an analyst naively inverts
+# $\rho _ {h,k} = +1$ ). Only finite-difference Jacobian perturbation truncation breaks exact rank
+# deficiency at $\sim 2 \times 10^{-11}$, causing orders-of-magnitude inflated standard errors if an analyst naively inverts
 # $\mathbf{J}^{\mathsf{T}}\mathbf{J}$ without checking its singular values.
 
 # %%
@@ -115,11 +115,11 @@ table(
 #
 # - **Exact structural non-identifiability of** $(h, k)$ from temperature alone: Scaling both $h$ and
 #   $k$ by $2\times$ changes $T(x)$ by `0` (`< 1e-13 K`), so the second singular value of the
-#   central-difference relative Jacobian collapses to machine rounding (`sigma_2 / sigma_1 < 1e-14`).
+#   central-difference relative Jacobian collapses to finite-difference rounding (`sigma_2 / sigma_1 = 2.16e-11 < 1e-10`).
 #   Levenberg-Marquardt's Marquardt damping regularises the rank-1 normal matrix and lands cleanly on
-#   the invariant valley $\hat{h} / \hat{k} = 0.12495\text{ m}^{-1}$ (matching true
-#   $25 / 200 = 0.12500\text{ m}^{-1}$ to $0.04\text{ \%}$ ), but individual values
-#   $(\hat{h}, \hat{k}) = (19.01, 152.1)$ simply reflect the starting guess $[20, 150]$. Fixing $k$
+#   the invariant valley $\hat{h} / \hat{k} = 0.12494\text{ m}^{-1}$ (matching true
+#   $25 / 200 = 0.12500\text{ m}^{-1}$ to $0.05\text{ \%}$ ), but individual values
+#   $(\hat{h}, \hat{k}) = (19.35, 154.9)$ simply reflect the starting guess $[20, 150]$. Fixing $k$
 #   from alloy data (or measuring base heat power $Q_b$ in watts simultaneously) breaks the symmetry
 #   and identifies $h$ uniquely.
 #
@@ -209,7 +209,7 @@ axes[0].set_ylabel("Conductivity $k$ ($\\mathrm{W/(m K)}$)")
 axes[0].set_xlim(12.0, 38.0)
 axes[0].set_ylim(100.0, 300.0)
 axes[0].legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.9, fontsize=7.0)
-panel_label(axes[0], "(a)", "Ex. 1: Collinear h/k valley")
+panel_label(axes[0], "(a)", "Ex. 1: Collinear $h/k$ valley")
 
 # Panel (b): Exercise 2 Shift of Q = 5 W feasible boundary under Hilpert h(D) ~ D^-0.4
 Dg_mm = np.linspace(5.0, 15.0, 120)
@@ -238,12 +238,12 @@ axes[1].set_ylabel("Fin length $L$ (mm)")
 axes[1].set_xlim(5.0, 15.0)
 axes[1].set_ylim(80.0, 200.0)
 axes[1].legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=7.0)
-panel_label(axes[1], "(b)", "Ex. 2: Hilpert h(D) design shift")
+panel_label(axes[1], "(b)", "Ex. 2: Hilpert $h(D)$ design shift")
 
 show_figure(fig, "sol17_identifiability_and_hilpert_design")
 
 # %% [markdown]
-# **Figure S17.1.** (a) Joint $(h, k)$ least-squares objective contours illustrating dimensionless Biot/fin-parameter $m L = \sqrt{4 h L^2 / (k D)}$ collinearity. (b) Shift in optimal minimum-mass pin diameter when constant $h$ is replaced by a velocity-dependent Hilpert cross-flow correlation $h(D)$.
+# **Figure S17.1.** (a) Joint $(h, k)$ least-squares objective contours illustrating dimensionless Biot/fin-parameter $m L = \sqrt{4 h L^2 / (k D)}$ collinearity. (b) Shift in optimal minimum-mass $(D, L)$ design when constant $h$ is replaced by a diameter-dependent Hilpert cross-flow correlation $h(D) \propto D^{-0.4}$.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
@@ -344,8 +344,8 @@ print(
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Simulation-driven design verified to five digits:** At $400$ intervals, `Q_fd_2nd` matches the
-#   analytic heat flow on the tested fin to `1.9e-6` relative (`2.261830` versus `2.261834 W`), and
-#   the Augmented Lagrangian optimiser converges to `(10.3303 mm, 125.676 mm)` — within
-#   `0.0005 %` of the analytical optimum. Replacing the uniform-area ODE inside `Q_fd_2nd` with
+#   analytic heat flow on the tested fin to `2.08e-6` relative (`2.257226` versus `2.257231 W`), and
+#   the Augmented Lagrangian optimiser converges to `(10.3382 mm, 126.142 mm)` — within
+#   `0.0006 %` of the analytical optimum. Replacing the uniform-area ODE inside `Q_fd_2nd` with
 #   tapered variable-area or radiative `bvp.nonlinear_fd` models immediately generalises this
 #   optimiser to fins with no closed-form solution.

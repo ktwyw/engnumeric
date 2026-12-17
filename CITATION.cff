@@ -14,8 +14,8 @@ url: "https://ktwyw.github.io/engnumeric/"
 license:
   - MIT
   - CC-BY-4.0
-version: "1.2.0"
-date-released: "2026-12-16"
+version: "1.2.1"
+date-released: "2026-12-17"
 keywords:
   - numerical methods
   - numerical analysis

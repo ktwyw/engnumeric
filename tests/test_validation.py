@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_version_and_methods_atlas_integrity() -> None:
-    assert engnumeric.__version__ == "1.2.0"
+    assert engnumeric.__version__ == "1.2.1"
     entries = datasets.atlas()
     assert len(entries) == 24
     assert [item["id"] for item in entries] == list(range(1, 25))

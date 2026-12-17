@@ -45,10 +45,10 @@ base_cons = [
 # f_1(R, t) = \frac{1.8751^2}{2\pi L^2}\sqrt{\frac{E I}{\rho A}} = \frac{1.8751^2}{2\pi L^2}\sqrt{\frac{E R^2}{2\rho}} = \frac{1.8751^2 R}{2\pi \sqrt{2} L^2}\sqrt{\frac{E}{\rho}}
 # $$
 #
-# Notice that $f_1$ depends *linearly on radius $R$ alone* and is independent of wall thickness $t$
+# Notice that $f_1$ depends *linearly on radius* $R$ *alone* and is independent of wall thickness $t$
 # (physically, thickening a thin shell increases bending stiffness $E I$ and linear mass density
 # $\rho A$ in the exact same proportion). Evaluating $f_1$ at the static Euler-limited radius
-# $R_{\text{static}}^{\ast} = 42.49\text{ mm}$ gives $f_1 = 3.47\text{ Hz} < 5.0\text{ Hz}$, proving
+# $R_{\text{static}}^{\ast} = 42.50\text{ mm}$ gives $f_1 = 3.48\text{ Hz} < 5.0\text{ Hz}$, proving
 # that the static optimum violates the vibration requirement. Enforcing $f_1(R_{\text{freq}}^{\ast}) = 5.0\text{ Hz}$
 # fixes the minimum dynamically admissible radius directly:
 #
@@ -58,7 +58,7 @@ base_cons = [
 #
 # At $R_{\text{freq}}^{\ast} = 61.08\text{ mm}$ and $t^{\ast} = t_{\min} = 2.000\text{ mm}$, the
 # slenderness ratio $R^{\ast} / t^{\ast} = 30.54 < 50$ remains well inside the local-buckling limit,
-# Euler buckling capacity jumps $(61.08 / 42.49)^3 = 2.97$ fold to $29.7\text{ kN} > 10\text{ kN}$
+# Euler buckling capacity jumps $(61.08 / 42.50)^3 = 2.97$ fold to $29.7\text{ kN} > 10\text{ kN}$
 # (making Euler buckling strictly **inactive**), and minimum mass rises to $m_{\text{freq}}^{\ast} = 30.13\text{ kg}$
 # ( $w_{\text{freq}}^{\ast} = m_{\text{freq}}^{\ast} / w_0 = 0.4886$ ).
 #
@@ -87,7 +87,7 @@ w_fr = weight_norm(res_freq["x"])
 
 R_fr_exact = (2.0 * np.pi * np.sqrt(2.0) * (L_col**2) * 5.0 / (1.8751**2)) * np.sqrt(rho_col / E_col)
 assert abs(R_fr - R_fr_exact) / R_fr_exact < 1e-6 and abs(t_fr - 0.002) < 1e-8
-# Euler buckling multiplier drops to 0, while t_min and f1>=5 Hz multipliers both equal w_fr = 0.4899
+# Euler buckling multiplier drops to 0, while t_min and f1>=5 Hz multipliers both equal w_fr = 0.4886
 assert res_freq["nu"][1] < 1e-7
 assert abs(res_freq["nu"][3] - w_fr) < 1e-3 and abs(res_freq["nu"][4] - w_fr) < 1e-3
 
@@ -138,7 +138,7 @@ print(
 # P^{\ast}(\mathbf{b}) = \mathbf{p}^{\mathsf{T}}\mathbf{x}^{\ast} = \mathbf{b}^{\mathsf{T}}\mathbf{y}^{\ast}, \qquad \frac{\partial P^{\ast}}{\partial b_i} = y_i^{\ast}, \qquad y_i^{\ast}\bigl(b_i - (\mathbf{A}\mathbf{x}^{\ast}) _i\bigr) = 0
 # $$
 #
-# Any workstation with unused slack hours ( $(\mathbf{A}\mathbf{x}^{\ast}) _i < b_i$ ) must have zero
+# Any workstation with unused slack hours ( $(\mathbf{A}\mathbf{x}^{\ast}) _ i < b_i$ ) must have zero
 # shadow price ( $y_i^{\ast} = 0$ ), whereas expanding capacity by $\Delta b_m$ on the bottleneck
 # machine $m = \arg\max_i y_i^{\ast}$ raises maximum profit by $\Delta P^{\ast} = y_m^{\ast}\Delta b_m$
 # exactly so long as the active constraint basis does not change.
@@ -201,14 +201,14 @@ print(
 #
 # We write a standalone steepest-descent solver with Armijo backtracking ( $\alpha \in \{1, 1/2, 1/4, \dots\}$,
 # $c_1 = 10^{-4}$ ) using zero calls to `engnumeric`, run it on $f(\mathbf{x}) = \frac{1}{2}(x_1^2 + 20 x_2^2)$
-# from $\mathbf{x}_0 = (20, 1)$, and compare its iteration count and path against exact-line-search
+# from $\mathbf{x} _ 0 = (20, 1)$, and compare its iteration count and path against exact-line-search
 # `opt.steepest_descent`.
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# Under **exact** line search on $\mathbf{A} = \operatorname{diag}(1, 20)$ from $\mathbf{x}_0 = (20, 1)$
-# where $\mathbf{g}_0 = [20, 20]^{\mathsf{T}}$ tilts at $45^\circ$ to both principal axes, every
-# step lands at a tangent point where $\mathbf{g} _{k+1} \perp \mathbf{g} _k$, locking all subsequent
+# Under **exact** line search on $\mathbf{A} = \operatorname{diag}(1, 20)$ from $\mathbf{x} _ 0 = (20, 1)$
+# where $\mathbf{g} _ 0 = [20, 20]^{\mathsf{T}}$ tilts at $45^\circ$ to both principal axes, every
+# step lands at a tangent point where $\mathbf{g} _ {k+1} \perp \mathbf{g} _ k$, locking all subsequent
 # gradients into the exact same two worst-case $45^\circ$ directions $[1, \pm 1]^{\mathsf{T}}$ so
 # every single step suffers the worst-case Kantorovich factor $(19 / 21)^2 = 0.8186$.
 #
@@ -300,7 +300,7 @@ panel_label(axes[1], "(b)", "Exact vs Armijo steepest descent")
 show_figure(fig, "sol11_column_freq_and_armijo")
 
 # %% [markdown]
-# **Figure S11.1.** (a) Shift of the optimal tubular-column design when a 5 Hz fundamental frequency constraint becomes active. (b) Exact line search versus Armijo backtracking steepest-descent trajectories.
+# **Figure S11.1.** (a) Shift of the optimal tubular-column design when a 5 Hz fundamental frequency constraint becomes active. (b) Semi-logarithmic quadratic objective decay $f(\mathbf{x} _ k)$ comparing exact line search against dyadic Armijo backtracking steepest descent.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #

@@ -24,7 +24,7 @@ from engnumeric import iterative as it, linalg as la
 # ### Step-by-Step Mathematical Derivation
 #
 # The 2D five-point Laplacian on an $m \times m$ interior grid is consistently ordered (red-black
-# bipartite graph) and shares the exact 1D Jacobi spectral radius $\rho(\mathbf{G}_J) = \cos(\pi h)$
+# bipartite graph) and shares the exact 1D Jacobi spectral radius $\rho(\mathbf{G} _ J) = \cos(\pi h)$
 # with $h = 1 / (m + 1)$. Expanding for small $h$ gives:
 #
 # $$
@@ -38,10 +38,10 @@ from engnumeric import iterative as it, linalg as la
 # $$
 #
 # Consequently, each halving of $h$ ( $m = 7 \to 15 \to 31$ ) multiplies $k_{GS}$ by $4$ and
-# $k_{\text{SOR}}(\omega_{\text{opt}})$ by $2$. If $\omega$ is frozen at a constant $\omega_0 > \omega_{\text{opt}}(h)$
-# on a coarse grid, all eigenvalues of $\mathbf{G} _{\text{SOR}}(\omega_0)$ become complex of modulus
-# $\omega_0 - 1$ (e.g., $\rho = 0.90$ at $\omega_0 = 1.9$ even when $m = 7$ only needs $\omega_{\text{opt}} = 1.446$ );
-# conversely, once $h$ becomes fine enough that $\omega_0 < \omega_{\text{opt}}(h)$, the spectral
+# $k _ {\text{SOR}}(\omega _ {\text{opt}})$ by $2$. If $\omega$ is frozen at a constant $\omega_0 > \omega _ {\text{opt}}(h)$
+# on a coarse grid, all eigenvalues of $\mathbf{G} _ {\text{SOR}}(\omega_0)$ become complex of modulus
+# $\omega_0 - 1$ (e.g., $\rho = 0.90$ at $\omega_0 = 1.9$ even when $m = 7$ only needs $\omega _ {\text{opt}} = 1.446$ );
+# conversely, once $h$ becomes fine enough that $\omega_0 < \omega _ {\text{opt}}(h)$, the spectral
 # radius reverts toward $1 - \mathcal{O}(h^2)$ scaling.
 
 # %%
@@ -76,13 +76,13 @@ print(f"\nRefinement ratios (m = 7 -> 15 -> 31): Gauss-Seidel {np.round(gs_ratio
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Exact quadratic versus linear refinement ratios:** Gauss–Seidel climbs from
-#   `90` to `357` to `1389` sweeps (ratios `3.97` and `3.89`), whereas Young's optimal SOR climbs
-#   linearly from `22` to `44` to `88` sweeps (ratios `2.00` and `2.00` — cutting sweeps $16\times$ on
+#   `88` to `354` to `1414` sweeps (ratios `4.02` and `3.99`), whereas Young's optimal SOR climbs
+#   linearly from `23` to `47` to `94` sweeps (ratios `2.04` and `2.00` — cutting sweeps $15\times$ on
 #   the $31 \times 31$ grid).
 # - **Why fixed omega misfires across scales:** On $m = 7$ ( $\omega_{\text{opt}} = 1.446$ ), guessing
 #   $\omega = 1.9$ forces underdamped oscillatory eigenvalues of modulus $\omega - 1 = 0.90$, taking
-#   `123` sweeps (worse than Gauss–Seidel's `90`). On $m = 31$ ( $\omega_{\text{opt}} = 1.821$ ),
-#   $\omega = 1.5$ is under-relaxed (`483` sweeps vs `88`).
+#   `141` sweeps (worse than Gauss–Seidel's `88`). On $m = 31$ ( $\omega_{\text{opt}} = 1.821$ ),
+#   $\omega = 1.5$ is under-relaxed (`465` sweeps vs `94`).
 #
 # ---
 #
@@ -105,14 +105,14 @@ print(f"\nRefinement ratios (m = 7 -> 15 -> 31): Gauss-Seidel {np.round(gs_ratio
 # \frac{(k_{i-1/2} + k_{i+1/2} + 2 k_i) T_{i,j} - k_{i-1/2} T_{i-1,j} - k_{i+1/2} T_{i+1,j} - k_i (T_{i,j-1} + T_{i,j+1})}{h^2} = f_{i,j}
 # $$
 #
-# This discrete operator $\mathbf{A}_{\text{comp}}$ is symmetric positive definite, yet the $100\times$
+# This discrete operator $\mathbf{A} _ {\text{comp}}$ is symmetric positive definite, yet the $100\times$
 # jump in $k(x)$ stretches its eigenvalue ratio by two orders of magnitude relative to `poisson2d(31)`,
 # slowing plain CG via equation (5.3). Zero-fill Incomplete Cholesky factors the actual spatially
-# varying entries of $\mathbf{A}_{\text{comp}}$, rescaling the jump automatically. By contrast,
+# varying entries of $\mathbf{A} _ {\text{comp}}$, rescaling the jump automatically. By contrast,
 # `iterative.multigrid(b, h)` applies the hardcoded constant-coefficient stencil $-\nabla^2 u = b$
 # (`_apply_poisson`), solving a *completely different PDE* ( $k \equiv 1$ everywhere) that misses the
 # $100\times$ shallower temperature gradient on the high-conductivity half and leaves an $\mathcal{O}(1)$
-# residual when substituted into $\mathbf{A}_{\text{comp}}$.
+# residual when substituted into $\mathbf{A} _ {\text{comp}}$.
 
 # %%
 m_comp = 31
@@ -160,14 +160,14 @@ print(
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Conditioning inflation and IC(0) recovery:** Jumping $k$ from $1$ to $100$ inflates
-#   $\kappa_2(\mathbf{A})$ from `414` to `3.59e4`, pushing plain CG to `241` steps. Because
+#   $\kappa_2(\mathbf{A})$ from `414.3` to `1.67e+04`, pushing plain CG to `477` steps. Because
 #   `ic_preconditioner(A_comp)` captures both the diagonal scaling jump and nearest-neighbour coupling
-#   across $x = 0.5$, it converges in just `39` steps ( $6.2\times$ fewer).
-# - **Why constant-coefficient geometric multigrid gives `relative residual = 51.00`:** `it.multigrid`
+#   across $x = 0.5$, it converges in just `36` steps ( $13.2\times$ fewer).
+# - **Why constant-coefficient geometric multigrid gives `relative residual = 70.45`:** `it.multigrid`
 #   converged to $10^{-10}$ on $-\nabla^2 u = 1$, predicting comparable curvature on both halves of the
 #   plate; plugging that profile into $-\nabla \cdot (k\nabla T)$ multiplies the right-half curvature
-#   by $k = 100$, producing a $51\times$ flux mismatch. Handling heterogeneous composites with
-#   multigrid requires Galerkin coarse operators $\mathbf{A} _{2h} = \mathbf{R}\mathbf{A} _h\mathbf{P}$
+#   by $k = 100$, producing a $70.5\times$ flux mismatch. Handling heterogeneous composites with
+#   multigrid requires Galerkin coarse operators $\mathbf{A} _ {2h} = \mathbf{R}\mathbf{A} _ h\mathbf{P}$
 #   with flux-preserving interpolation, or Algebraic Multigrid (AMG).
 #
 # ---
@@ -184,16 +184,16 @@ print(
 # ### Step-by-Step Mathematical Derivation
 #
 # On interior nodes $x_j = j h$ ( $j = 1, \dots, n$, $h = 1 / (n + 1)$, $n = 2 m_c + 1$ ), the discrete
-# 1D operator is $(\mathbf{A} _h u) _j = (-u_{j-1} + 2 u_j - u_{j+1}) / h^2$ with diagonal $2 / h^2$.
+# 1D operator is $(\mathbf{A} _ h u) _ j = (-u_{j-1} + 2 u_j - u_{j+1}) / h^2$ with diagonal $2 / h^2$.
 # One two-grid cycle executes five linear maps:
 #
-# 1. **Pre-smoothing (3 sweeps, weight 2/3):** $u \leftarrow u + \frac{\omega h^2}{2}(f - \mathbf{A}_h u)$.
-# 2. **Fine-grid residual:** $r_h = f - \mathbf{A} _h u$.
+# 1. **Pre-smoothing (3 sweeps, weight 2/3):** $u \leftarrow u + \frac{\omega h^2}{2}(f - \mathbf{A} _ h u)$.
+# 2. **Fine-grid residual:** $r_h = f - \mathbf{A} _ h u$.
 # 3. **Full-weighting restriction to coarse nodes:**
-#    $(r_{2h}) _i = \frac{1}{4}(r_h) _{2i-1} + \frac{1}{2}(r_h) _{2i} + \frac{1}{4}(r_h) _{2i+1}$.
-# 4. **Exact coarse-grid defect solve:** $\mathbf{A} _{2h} e_{2h} = r_{2h}$.
-# 5. **Linear prolongation and post-smoothing:** Copy coarse nodes $(e_h) _{2i} = (e_{2h}) _i$, average
-#    midpoints $(e_h) _{2i-1} = \frac{1}{2}((e_{2h}) _{i-1} + (e_{2h}) _i)$ using zero boundary pads,
+#    $(r_{2h}) _ i = \frac{1}{4}(r_h) _ {2i-1} + \frac{1}{2}(r_h) _ {2i} + \frac{1}{4}(r_h) _ {2i+1}$.
+# 4. **Exact coarse-grid defect solve:** $\mathbf{A} _ {2h} e_{2h} = r_{2h}$.
+# 5. **Linear prolongation and post-smoothing:** Copy coarse nodes $(e_h) _ {2i} = (e_{2h}) _ i$, average
+#    midpoints $(e_h) _ {2i-1} = \frac{1}{2}((e_{2h}) _ {i-1} + (e_{2h}) _ i)$ using zero boundary pads,
 #    update $u \leftarrow u + e_h$, and apply $\nu = 3$ post-smoothing sweeps.
 
 # %%
@@ -278,13 +278,13 @@ panel_label(axes[1], "(b)", "Scratch 1D two-grid error decay")
 show_figure(fig, "sol05_composite_jump_and_twogrid")
 
 # %% [markdown]
-# **Figure S5.1.** (a) Preconditioned CG acceleration across a $10^4$ composite conductivity jump using Jacobi and `IC(0)` preconditioners. (b) Two-grid error-mode smoothing and coarse-grid defect correction in 1D.
+# **Figure S5.1.** (a) Mid-plate steady temperature profile across a $100\times$ conductivity jump comparing composite `IC(0)`-PCG against constant-coefficient homogeneous multigrid. (b) Grid-independent error contraction of the scratch 1D two-grid defect-correction cycle across $n \in \{31, 63, 127\}$.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # Across $n = 31, 63, 127$, the asymptotic two-grid error contraction factor remains locked at
-# $\approx 0.027$ per cycle — gaining more than $1.5$ decimal digits per cycle and reaching machine
-# precision ( $< 10^{-14}$ ) within 8 cycles regardless of grid density.
+# $0.030$ to $0.035$ per cycle — gaining roughly $1.5$ decimal digits per cycle and reaching machine
+# precision ( $\le 1.05 \times 10^{-14}$ ) within 8 cycles regardless of grid density.
 #
 # ### How to Read the Verification Figure
 #
@@ -295,5 +295,5 @@ show_figure(fig, "sol05_composite_jump_and_twogrid")
 #   half, whereas constant-coefficient multigrid (crimson dashed) produces a symmetric parabola that
 #   ignores the material jump completely.
 # - **Panel (b) — Scratch 1D two-grid convergence (Exercise 3):** The three semi-log error trajectories
-#   for $n = 31, 63, 127$ run parallel with slope $\log_{10}(0.027) \approx -1.57$ decades per cycle,
+#   for $n = 31, 63, 127$ run parallel with slope $-1.52$ to $-1.46$ decades per cycle,
 #   demonstrating exact grid-independent two-grid contraction.

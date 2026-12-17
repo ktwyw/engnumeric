@@ -66,9 +66,9 @@ from engnumeric import optimize as opt
 # ### Line Searches, Steepest-Descent Zigzag, and Curvature Methods
 #
 # Given a smooth objective $f : \mathbb{R}^n \to \mathbb{R}$ with gradient
-# $\mathbf{g} _k = \nabla f(\mathbf{x} _k)$ and Hessian $\mathbf{H} _k = \nabla^2 f(\mathbf{x} _k)$, a
-# line-search method steps along a descent direction $\mathbf{p}_k$ ( $\mathbf{g} _k^{\mathsf{T}}\mathbf{p} _k < 0$ )
-# via $\mathbf{x} _{k+1} = \mathbf{x} _k + \alpha_k \mathbf{p} _k$. Global convergence requires step
+# $\mathbf{g} _ k = \nabla f(\mathbf{x} _ k)$ and Hessian $\mathbf{H} _ k = \nabla^2 f(\mathbf{x} _ k)$, a
+# line-search method steps along a descent direction $\mathbf{p} _ k$ ( $\mathbf{g} _ k^{\mathsf{T}}\mathbf{p} _ k < 0$ )
+# via $\mathbf{x} _ {k+1} = \mathbf{x} _ k + \alpha_k \mathbf{p} _ k$. Global convergence requires step
 # length $\alpha_k > 0$ to satisfy the **strong Wolfe conditions** ( $0 < c_1 < c_2 < 1$ ):
 #
 # $$
@@ -77,37 +77,37 @@ from engnumeric import optimize as opt
 #
 # On a strictly convex quadratic $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^{\mathsf{T}}\mathbf{A}\mathbf{x}$
 # whose symmetric positive-definite Hessian $\mathbf{A}$ has condition number
-# $\kappa = \lambda_{\max} / \lambda_{\min}$, **steepest descent** ( $\mathbf{p} _k = -\mathbf{g} _k$ )
-# with exact step $\alpha_k = (\mathbf{g} _k^{\mathsf{T}}\mathbf{g} _k) / (\mathbf{g} _k^{\mathsf{T}}\mathbf{A}\mathbf{g} _k)$
+# $\kappa = \lambda_{\max} / \lambda_{\min}$, **steepest descent** ( $\mathbf{p} _ k = -\mathbf{g} _ k$ )
+# with exact step $\alpha_k = (\mathbf{g} _ k^{\mathsf{T}}\mathbf{g} _ k) / (\mathbf{g} _ k^{\mathsf{T}}\mathbf{A}\mathbf{g} _ k)$
 # obeys the Kantorovich linear contraction bound:
 #
 # $$
 # f(\mathbf{x}_{k+1}) \le \left(\frac{\kappa - 1}{\kappa + 1}\right)^2 f(\mathbf{x}_k) \tag{11.2}
 # $$
 #
-# Because successive exact-line-search gradients are orthogonal ( $\mathbf{g} _{k+1}^{\mathsf{T}}\mathbf{g} _k = 0$ ),
+# Because successive exact-line-search gradients are orthogonal ( $\mathbf{g} _ {k+1}^{\mathsf{T}}\mathbf{g} _ k = 0$ ),
 # iterates zigzag across narrow valleys whenever $\kappa \gg 1$. Curvature-aware methods realign
-# $\mathbf{p}_k$ along the valley floor:
+# $\mathbf{p} _ k$ along the valley floor:
 #
-# - **Modified Newton and Dogleg Trust Region:** Newton solves $(\mathbf{H} _k + \tau_k \mathbf{I})\mathbf{p} _k = -\mathbf{g} _k$
+# - **Modified Newton and Dogleg Trust Region:** Newton solves $(\mathbf{H} _ k + \tau_k \mathbf{I})\mathbf{p} _ k = -\mathbf{g} _ k$
 #   (choosing $\tau_k \ge 0$ so Cholesky factorisation succeeds) for local quadratic convergence. A
-#   **dogleg trust region** instead minimises the quadratic model $m_k(\mathbf{p}) = f_k + \mathbf{g} _k^{\mathsf{T}}\mathbf{p} + \frac{1}{2}\mathbf{p}^{\mathsf{T}}\mathbf{B} _k\mathbf{p}$
+#   **dogleg trust region** instead minimises the quadratic model $m_k(\mathbf{p}) = f_k + \mathbf{g} _ k^{\mathsf{T}}\mathbf{p} + \frac{1}{2}\mathbf{p}^{\mathsf{T}}\mathbf{B} _ k\mathbf{p}$
 #   inside $\lVert \mathbf{p} \rVert_2 \le \Delta_k$ along the piecewise-linear path connecting the
-#   Cauchy steepest-descent point $\mathbf{p}_U$ to the Newton point $\mathbf{p}_B$, expanding or
+#   Cauchy steepest-descent point $\mathbf{p} _ U$ to the Newton point $\mathbf{p} _ B$, expanding or
 #   shrinking $\Delta_k$ according to the actual-to-predicted reduction ratio $\rho_k$.
-# - **BFGS and Two-Loop L-BFGS Quasi-Newton:** Defining step $\mathbf{s} _k = \mathbf{x} _{k+1} - \mathbf{x} _k$
-#   and gradient difference $\mathbf{y} _k = \mathbf{g} _{k+1} - \mathbf{g} _k$, the rank-two **BFGS**
-#   formula updates an inverse-Hessian approximation $\mathbf{H}_k \approx (\nabla^2 f)^{-1}$
-#   satisfying the secant equation $\mathbf{H} _{k+1}\mathbf{y} _k = \mathbf{s} _k$:
+# - **BFGS and Two-Loop L-BFGS Quasi-Newton:** Defining step $\mathbf{s} _ k = \mathbf{x} _ {k+1} - \mathbf{x} _ k$
+#   and gradient difference $\mathbf{y} _ k = \mathbf{g} _ {k+1} - \mathbf{g} _ k$, the rank-two **BFGS**
+#   formula updates an inverse-Hessian approximation $\mathbf{H} _ k \approx (\nabla^2 f)^{-1}$
+#   satisfying the secant equation $\mathbf{H} _ {k+1}\mathbf{y} _ k = \mathbf{s} _ k$:
 #
 # $$
 # \mathbf{H}_{k+1} = \left(\mathbf{I} - \rho_k \mathbf{s}_k \mathbf{y}_k^{\mathsf{T}}\right)\mathbf{H}_k\left(\mathbf{I} - \rho_k \mathbf{y}_k \mathbf{s}_k^{\mathsf{T}}\right) + \rho_k \mathbf{s}_k \mathbf{s}_k^{\mathsf{T}}, \qquad \rho_k = \frac{1}{\mathbf{s}_k^{\mathsf{T}}\mathbf{y}_k} \tag{11.3}
 # $$
 #
-#   Notice that the strong Wolfe curvature inequality (11.1) guarantees $\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k \ge (c_2 - 1)\alpha_k \mathbf{g} _k^{\mathsf{T}}\mathbf{p} _k > 0$,
-#   keeping $\mathbf{H}_{k+1}$ strictly positive definite and yielding superlinear convergence
+#   Notice that the strong Wolfe curvature inequality (11.1) guarantees $\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k \ge (c_2 - 1)\alpha_k \mathbf{g} _ k^{\mathsf{T}}\mathbf{p} _ k > 0$,
+#   keeping $\mathbf{H} _ {k+1}$ strictly positive definite and yielding superlinear convergence
 #   without second derivatives. **L-BFGS** discards dense $n \times n$ matrices and applies the last
-#   $m \approx 7$ pairs $\{(\mathbf{s} _j, \mathbf{y} _j)\}$ implicitly in $4mn$ flops via Nocedal's
+#   $m \approx 7$ pairs $\{(\mathbf{s} _ j, \mathbf{y} _ j)\}$ implicitly in $4mn$ flops via Nocedal's
 #   two-loop recursion.
 #
 # ### KKT Conditions, Augmented Lagrangian, and Equality SQP
@@ -157,8 +157,8 @@ from engnumeric import optimize as opt
 #
 # | Symbol | Meaning | Units / Domain |
 # | :--- | :--- | :--- |
-# | $\mathbf{g} _k, \mathbf{H} _k, \kappa$ | Objective gradient, Hessian (or inverse-Hessian in BFGS), and condition number | Objective / variable units; $\kappa \ge 1$ |
-# | $\mathbf{s} _k, \mathbf{y} _k, \Delta_k$ | Quasi-Newton step $\mathbf{x} _{k+1} - \mathbf{x} _k$, gradient change, and trust radius | Variable / gradient units |
+# | $\mathbf{g} _ k, \mathbf{H} _ k, \kappa$ | Objective gradient, Hessian (or inverse-Hessian in BFGS), and condition number | Objective / variable units; $\kappa \ge 1$ |
+# | $\mathbf{s} _ k, \mathbf{y} _ k, \Delta_k$ | Quasi-Newton step $\mathbf{x} _ {k+1} - \mathbf{x} _ k$, gradient change, and trust radius | Variable / gradient units |
 # | $\boldsymbol{\lambda}^{\ast}, \boldsymbol{\nu}^{\ast}$ | Equality and inequality KKT Lagrange multipliers (constraint shadow sensitivities) | Objective per constraint unit; $\nu_j^{\ast} \ge 0$ |
 # | $\mu, \sigma$ | Penalty / barrier parameter and Mehrotra centring ratio $(\mu_{\text{aff}} / \mu)^3$ | Positive scalars |
 # | $R, t, P, L$ | Tubular column mean radius, wall thickness, axial load, and length | $\text{m}$, $\text{m}$, $\text{N}$, $\text{m}$ |
@@ -177,24 +177,24 @@ from engnumeric import optimize as opt
 #    scales as $R^3 t$ whereas mass scales as $R t$, structural efficiency strongly favours maximum
 #    radius and minimum allowable thickness: $t^{\ast} = t_{\min} = 0.002000\text{ m}$ ( $2.000\text{ mm}$ ).
 # 2. **Solve Euler buckling equality for optimal radius:** Setting $P_{\text{cr}}(R^{\ast}, t^{\ast}) = P$ gives
-#    $R^{\ast} = [4 P L^2 / (\pi^3 E t^{\ast})]^{1/3} = [4(10^4)(25) / (\pi^3 \cdot 2.1 \times 10^{11} \cdot 0.002)]^{1/3} = 0.042488\text{ m}$
-#    ( $42.49\text{ mm}$ ), yielding minimum column mass $m^{\ast} = 2\pi(7850)(5.0)(0.042488)(0.002) = 20.958\text{ kg}$
-#    ( $w^{\ast} = m^{\ast} / w_0 = 0.33993$ ).
-# 3. **Check inactive constraints:** Axial stress is $P / (2\pi R^{\ast} t^{\ast}) = 18.73\text{ MPa} \ll 250\text{ MPa}$
-#    ( $g_{\text{stress}} = -0.925 < 0$ ), and wall slenderness is $R^{\ast} / t^{\ast} = 21.24 < 50$
+#    $R^{\ast} = [4 P L^2 / (\pi^3 E t^{\ast})]^{1/3} = [4(10^4)(25) / (\pi^3 \cdot 2.1 \times 10^{11} \cdot 0.002)]^{1/3} = 0.042504\text{ m}$
+#    ( $42.50\text{ mm}$ ), yielding minimum column mass $m^{\ast} = 2\pi(7850)(5.0)(0.042504)(0.002) = 20.964\text{ kg}$
+#    ( $w^{\ast} = m^{\ast} / w_0 = 0.34004$ ).
+# 3. **Check inactive constraints:** Axial stress is $P / (2\pi R^{\ast} t^{\ast}) = 18.72\text{ MPa} \ll 250\text{ MPa}$
+#    ( $g_{\text{stress}} = -0.925 < 0$ ), and wall slenderness is $R^{\ast} / t^{\ast} = 21.25 < 50$
 #    ( $g_{\text{local}} = -0.575 < 0$ ).
 # 4. **Analytical KKT multipliers:** At the optimum where $g_{\text{Euler}}(\mathbf{z}) = e^{-3 z_1 - z_2 + c_E} - 1 = 0$
 #    and $g_{t}(\mathbf{z}) = 1 - e^{z_2 + c_t} = 0$, the gradients are $\nabla w = w^{\ast}[1, 1]^{\mathsf{T}}$,
 #    $\nabla g_{\text{Euler}} = [-3, -1]^{\mathsf{T}}$, and $\nabla g_t = [0, -1]^{\mathsf{T}}$.
 #    KKT stationarity $w^{\ast}[1, 1]^{\mathsf{T}} + \nu_{\text{Euler}}^{\ast}[-3, -1]^{\mathsf{T}} + \nu_t^{\ast}[0, -1]^{\mathsf{T}} = \mathbf{0}$
-#    gives $\nu_{\text{Euler}}^{\ast} = w^{\ast} / 3 = 0.1133$ and $\nu_t^{\ast} = 2 w^{\ast} / 3 = 0.2266$,
+#    gives $\nu_{\text{Euler}}^{\ast} = w^{\ast} / 3 = 0.1133$ and $\nu_t^{\ast} = 2 w^{\ast} / 3 = 0.2267$,
 #    both strictly positive as required by dual feasibility (11.4).
 #
 # ## 3. Inside the Algorithm: From-Scratch Derivation and Numerical Watch-Outs
 #
 # Two compact algorithms form the workhorses of large-scale unconstrained and equality-constrained
 # smooth optimisation: (1) Nocedal's **two-loop L-BFGS recursion**, which computes the quasi-Newton
-# search direction $\mathbf{p} _k = -\mathbf{H} _k \mathbf{g} _k$ from the $m$ most recent $(\mathbf{s} _j, \mathbf{y} _j)$
+# search direction $\mathbf{p} _ k = -\mathbf{H} _ k \mathbf{g} _ k$ from the $m$ most recent $(\mathbf{s} _ j, \mathbf{y} _ j)$
 # pairs using only vector inner products, and (2) one **equality SQP saddle-point step** solving
 # equation (11.6). We implement both in pure NumPy below and verify them against `engnumeric.optimize`.
 
@@ -298,20 +298,20 @@ print(
 # > **Numerical Watch-Outs:**
 # > - **Armijo backtracking alone can corrupt BFGS positive-definiteness:** Simple backtracking
 # >   checks sufficient decrease $f(\mathbf{x} + \alpha\mathbf{p}) \le f(\mathbf{x}) + c_1 \alpha \mathbf{g}^{\mathsf{T}}\mathbf{p}$
-# >   without checking slope flattening, permitting steps where $\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k \le 0$.
-# >   Dividing by $\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k \le 0$ in equation (11.3) makes $\mathbf{H}_{k+1}$
+# >   without checking slope flattening, permitting steps where $\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k \le 0$.
+# >   Dividing by $\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k \le 0$ in equation (11.3) makes $\mathbf{H} _ {k+1}$
 # >   indefinite or singular. Always pair BFGS/L-BFGS with a strong Wolfe line search and skip updates
-# >   whenever $\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k \le 10^{-14}\lVert\mathbf{s} _k\rVert\lVert\mathbf{y} _k\rVert$.
+# >   whenever $\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k \le 10^{-14}\lVert\mathbf{s} _ k\rVert\lVert\mathbf{y} _ k\rVert$.
 # > - **Unscaled physical design variables crash constrained solvers:** In raw metres on our tubular
 # >   column, finite-difference Jacobians mix $R \sim 10^{-2}$ and $t \sim 10^{-3}$ while trial
 # >   steps easily cross $t \le 0$ where $1 / (R^3 t)$ changes sign or overflows — causing SciPy's
 # >   `SLSQP` to fail outright in raw coordinates while converging in milliseconds under dimensionless
 # >   logarithmic variables $z_1 = \ln(R / R_0), z_2 = \ln(t / t_0)$.
 # > - **Initialising equality-SQP multipliers at zero:** If $f(\mathbf{x}) = x_1 + x_2$ is linear,
-# >   $\nabla^2 f(\mathbf{x}) = \mathbf{0}$, so starting SQP at $\boldsymbol{\lambda}_0 = \mathbf{0}$
-# >   makes the upper-left block $\nabla_{\mathbf{x}\mathbf{x}}^2 \mathcal{L} = \mathbf{0}$ singular
-# >   on the nullspace of $\mathbf{A}$. Estimate $\boldsymbol{\lambda}_0$ via least squares from
-# >   $\mathbf{A}(\mathbf{x} _0)^{\mathsf{T}}\boldsymbol{\lambda} _0 \approx -\nabla f(\mathbf{x} _0)$
+# >   $\nabla^2 f(\mathbf{x}) = \mathbf{0}$, so starting SQP at $\boldsymbol{\lambda} _ 0 = \mathbf{0}$
+# >   makes the upper-left block $\nabla _ {\mathbf{x}\mathbf{x}}^2 \mathcal{L} = \mathbf{0}$ singular
+# >   on the nullspace of $\mathbf{A}$. Estimate $\boldsymbol{\lambda} _ 0$ via least squares from
+# >   $\mathbf{A}(\mathbf{x} _ 0)^{\mathsf{T}}\boldsymbol{\lambda} _ 0 \approx -\nabla f(\mathbf{x} _ 0)$
 # >   before the first KKT solve.
 #
 # ## 4. Library Workflow and Publication Visuals
@@ -320,8 +320,8 @@ print(
 #
 # We first verify the exact Kantorovich contraction factor $((\kappa - 1)/(\kappa + 1))^2 = (19/21)^2 = 0.818594$
 # on the $\kappa = 20$ elongated quadratic $f_Q(\mathbf{x}) = \frac{1}{2}(x_1^2 + 20 x_2^2)$ from
-# $\mathbf{x}_0 = (20, 1)$, and then benchmark six unconstrained methods on Rosenbrock's curved
-# valley $f_R(x_1, x_2) = (1 - x_1)^2 + 100(x_2 - x_1^2)^2$ starting at $\mathbf{x}_0 = (-1.2, 1.0)$.
+# $\mathbf{x} _ 0 = (20, 1)$, and then benchmark six unconstrained methods on Rosenbrock's curved
+# valley $f_R(x_1, x_2) = (1 - x_1)^2 + 100(x_2 - x_1^2)^2$ starting at $\mathbf{x} _ 0 = (-1.2, 1.0)$.
 
 # %%
 A_quad = np.diag([1.0, 20.0])
@@ -362,9 +362,9 @@ print(f"\nQuadratic (kappa=20) steepest descent: {sd_quad.iterations} iterations
 #   `Dogleg trust region` evaluate exact $2 \times 2$ Hessians and reach $(1, 1)$ to $10^{-13}$ in
 #   roughly $20\text{--}25$ steps. `BFGS` and `L-BFGS (m = 7)` use *only first derivatives*, taking
 #   roughly $34\text{--}38$ iterations as they learn valley curvature on the fly before snapping in
-#   superlinearly over the final five steps. `Nonlinear CG (PR+)` requires zero matrix storage at the
-#   cost of $\sim 140$ iterations, while derivative-free `Nelder-Mead` crawls down the curved banana
-#   trough via hundreds of simplex reflections and contractions.
+#   superlinearly over the final five steps. `Nonlinear CG (PR+)` requires zero matrix storage and
+#   finishes in $35$ iterations, while derivative-free `Nelder-Mead` crawls down the curved banana
+#   trough in $129$ simplex iterations via reflections and contractions.
 
 # %%
 fig, axes = figure(1, 2)
@@ -414,14 +414,14 @@ panel_label(axes[1], "(b)", "Quadratic, superlinear & linear rates")
 show_figure(fig, "ch11_unconstrained_paths_and_rates")
 
 # %% [markdown]
-# **Figure 11.1.** (a) Optimization trajectories of steepest descent, BFGS, and dogleg trust-region Newton along Rosenbrock's curved valley. (b) Linear, superlinear, and quadratic gradient-norm decay rates.
+# **Figure 11.1.** (a) Optimization trajectories of Modified Newton, dogleg trust-region Newton, BFGS, and Polak–Ribière+ nonlinear CG along Rosenbrock's curved valley. (b) Linear, superlinear, and quadratic gradient-norm decay rates.
 #
 # ### Minimum-Weight Tubular Steel Column, Interior-Point LP, and Global Search
 #
 # Next we execute our full engineering design study on the $5.0\text{ m}$ tubular steel column using
 # `opt.augmented_lagrangian` in dimensionless logarithmic coordinates, verify the analytical KKT
-# solution $(R^{\ast} = 42.49\text{ mm}, t^{\ast} = 2.000\text{ mm}, m^{\ast} = 20.96\text{ kg})$
-# and multipliers $(\nu_{\text{Euler}}^{\ast} = 0.1133, \nu_t^{\ast} = 0.2266)$ derived in Section 2,
+# solution $(R^{\ast} = 42.50\text{ mm}, t^{\ast} = 2.000\text{ mm}, m^{\ast} = 20.96\text{ kg})$
+# and multipliers $(\nu_{\text{Euler}}^{\ast} = 0.1133, \nu_t^{\ast} = 0.2267)$ derived in Section 2,
 # verify `opt.kkt_residual`, and demonstrate how SciPy's `SLSQP` agrees in log-scaled variables while
 # diverging in raw SI metres. Finally, we solve the Wyndor Glass production linear program via
 # Mehrotra's interior-point solver `opt.linprog_inequality` and compare global `opt.differential_evolution`
@@ -578,31 +578,32 @@ panel_label(axes[1], "(b)", "Constrained & interior-point rates")
 show_figure(fig, "ch11_column_design_and_interior_point")
 
 # %% [markdown]
-# **Figure 11.2.** (a) Feasible region, active buckling and yield-stress boundaries, and KKT minimum-mass optimum for a tubular steel column. (b) Constraint-violation decay in augmented Lagrangian / equality SQP and superlinear duality-gap contraction in Mehrotra's primal–dual interior-point LP solver.
+# **Figure 11.2.** (a) Feasible region, active Euler-buckling and minimum-thickness ( $t = 2\text{ mm}$ ) boundaries, and KKT minimum-mass optimum for a tubular steel column. (b) Constraint-violation decay in augmented Lagrangian / equality SQP and superlinear duality-gap contraction in Mehrotra's primal–dual interior-point LP solver.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 11.1 and 11.2
 #
-# - **Figure 1(a) — Rosenbrock banana-valley trajectories (Tier 1 analytical test surface):**
+# - **Figure 11.1(a) — Rosenbrock banana-valley trajectories (Tier 1 analytical test surface):**
 #   Starting at $(-1.2, 1.0)$ on the steep left wall, every solver first drops into the parabolic
 #   trough $x_2 \approx x_1^2$ and then tracks its gently sloping floor around to $(1, 1)$. Modified
 #   Newton and dogleg trust-region steps hug the curved floor directly, whereas BFGS takes slightly
 #   shorter exploratory chords while building curvature information from gradient differences.
-# - **Figure 1(b) — Convergence-rate hierarchy:** On semi-log axes, steepest descent on the
+# - **Figure 11.1(b) — Convergence-rate hierarchy:** On semi-log axes, steepest descent on the
 #   $\kappa = 20$ quadratic decays along a straight line (linear rate), BFGS and L-BFGS curve
 #   downward with accelerating slope (superlinear rate), and Modified Newton / Trust Region plunge
 #   vertically at the end (quadratic rate, doubling accurate digits per step).
-# - **Figure 2(a) — Tubular steel column design space:** Dotted hyperbolas show constant-mass
+# - **Figure 11.2(a) — Tubular steel column design space:** Dotted hyperbolas show constant-mass
 #   contours $m \propto R t$ decreasing toward the lower-left origin. The shaded blue feasible region
 #   is bounded from below by the solid cobalt Euler buckling curve $t \propto R^{-3}$ at small radii,
 #   the dashed crimson $t = 2\text{ mm}$ minimum-gauge line at intermediate radii, and the dash-dot
 #   plum $R / t = 50$ local-buckling ray beyond $R = 100\text{ mm}$. The black star marks the global
 #   minimum ( $20.96\text{ kg}$ ) wedged tightly at the intersection of Euler buckling and minimum wall
 #   thickness, while the coral yield curve sits far outside the active envelope.
-# - **Figure 2(b) — Constrained and interior-point convergence:** Quadratic penalty reduces
-#   infeasibility by only one decade per $10\times$ penalty escalation ( $\mu$ reaching $10^7$ by step
-#   8), whereas the augmented Lagrangian at fixed $\mu$ reaches $10^{-13}$ smoothly in 8 outer updates,
-#   equality SQP squares its error every step ( $10^{-1} \to 10^{-2} \to 10^{-5} \to 10^{-10}$ ), and
-#   Mehrotra's predictor-corrector LP closes the duality gap by ten orders of magnitude in 6 steps.
+# - **Figure 11.2(b) — Constrained and interior-point convergence:** Quadratic penalty reduces
+#   infeasibility by roughly one decade per $10\times$ penalty escalation ( $\mu$ reaching $10^7$ by step
+#   8), whereas the augmented Lagrangian at fixed $\mu = 10$ drops to $1.1 \times 10^{-9}$ by outer update 5
+#   (its finite-difference inner-BFGS floor), equality SQP converges quadratically in 5 steps
+#   ( $3.8 \times 10^{-1} \to 5.5 \times 10^{-2} \to 1.4 \times 10^{-3} \to 1.8 \times 10^{-6} \to 3.3 \times 10^{-12}$ ),
+#   and Mehrotra's predictor-corrector LP closes the duality gap by thirteen orders of magnitude in 6 steps.
 #
 # ## 5. Engineering Interpretation, Failure Modes, Summary, and Self-Check
 #
@@ -613,13 +614,13 @@ show_figure(fig, "ch11_column_design_and_interior_point")
 # | **Poor variable scaling / negative physical trials** | Optimizing raw variables differing by $10^2\text{--}10^6$ or defined only on $(0, \infty)$ | Ill-conditioned Hessians ( $\kappa \gg 1$ ); `NaN` or sign flips outside physical domain | Nondimensionalise relative to nominal design values and map positive dimensions via $x_j = x_{j,0} e^{z_j}$ |
 # | **Finite-difference gradient noise floor** | Supplying noisy $\sim 10^{-7}$ FD gradients to BFGS with `tol = 1e-12` | Line search stalls repeatedly when directional slope hits rounding noise | Supply analytic / AD / complex-step gradients, or set gradient tolerance commensurate with noise and detect two-step stalls |
 # | **Quadratic penalty ill-conditioning** | Driving $\mu \to 10^{10}$ without Lagrange multipliers | Subproblem Hessian condition number grows $\propto \mu$, stalling inner BFGS early | Use `augmented_lagrangian` (exact at moderate $\mu \sim 10$ ) or SQP |
-# | **Local gradient solver on multimodal surface** | Running BFGS/SLSQP from a single initial guess on corrugated / periodic objectives | Converges rapidly to whichever local basin contains $\mathbf{x}_0$ | Use `differential_evolution` or multi-start Latin-hypercube global exploration followed by local BFGS polish |
+# | **Local gradient solver on multimodal surface** | Running BFGS/SLSQP from a single initial guess on corrugated / periodic objectives | Converges rapidly to whichever local basin contains $\mathbf{x} _ 0$ | Use `differential_evolution` or multi-start Latin-hypercube global exploration followed by local BFGS polish |
 #
 # ### Key Takeaways
 #
 # - **Curvature eliminates steepest descent's condition-number zigzag:** BFGS and two-loop L-BFGS
 #   achieve superlinear convergence from first derivatives alone whenever strong Wolfe line searches
-#   enforce $\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k > 0$.
+#   enforce $\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k > 0$.
 # - **KKT multipliers are quantitative engineering sensitivities:** Active inequality multipliers
 #   $\nu_j^{\ast} > 0$ and LP shadow prices tell the designer immediately which physical code limit
 #   or plant bottleneck governs cost, while inactive constraints carry $\nu_j^{\ast} = 0$.
@@ -634,10 +635,10 @@ show_figure(fig, "ch11_column_design_and_interior_point")
 # <details>
 # <summary><strong>Self-Check Question 1: Why does L-BFGS scale to aerodynamic shape optimisations with 1,000,000 surface variables where standard BFGS runs out of memory?</strong></summary>
 #
-# Standard BFGS stores and updates a dense $n \times n$ inverse-Hessian matrix $\mathbf{H}_k$; at
+# Standard BFGS stores and updates a dense $n \times n$ inverse-Hessian matrix $\mathbf{H} _ k$; at
 # $n = 10^6$, storing $10^{12}$ `float64` entries would require $8\text{ TB}$ of RAM and
 # $\mathcal{O}(n^2) = 10^{12}$ operations per step. L-BFGS stores only the last $m \approx 7$ vector
-# pairs $(\mathbf{s} _j, \mathbf{y} _j)$, consuming $2 m n \times 8\text{ bytes} \approx 112\text{ MB}$
+# pairs $(\mathbf{s} _ j, \mathbf{y} _ j)$, consuming $2 m n \times 8\text{ bytes} \approx 112\text{ MB}$
 # and $4 m n$ arithmetic operations per iteration via the two-loop recursion.
 # </details>
 
@@ -657,13 +658,13 @@ show_figure(fig, "ch11_column_design_and_interior_point")
 # <summary><strong>Self-Check Question 3: Why does the strong Wolfe curvature condition guarantee that the BFGS inverse-Hessian update stays symmetric positive definite?</strong></summary>
 #
 # For any nonzero vector $\mathbf{v} \neq \mathbf{0}$, equation (11.3) gives
-# $\mathbf{v}^{\mathsf{T}}\mathbf{H} _{k+1}\mathbf{v} = \mathbf{w}^{\mathsf{T}}\mathbf{H} _k\mathbf{w} + (\mathbf{s} _k^{\mathsf{T}}\mathbf{v})^2 / (\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k)$,
-# where $\mathbf{w} = (\mathbf{I} - \rho_k \mathbf{y} _k\mathbf{s} _k^{\mathsf{T}})\mathbf{v}$. If
-# $\mathbf{H}_k \succ 0$ and $\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k > 0$, both terms are
-# non-negative and cannot vanish simultaneously (since $\mathbf{s}_k^{\mathsf{T}}\mathbf{v} = 0 \implies \mathbf{w} = \mathbf{v} \neq \mathbf{0}$ ).
-# The Wolfe curvature condition $\nabla f(\mathbf{x} _{k+1})^{\mathsf{T}}\mathbf{p} _k \ge c_2 \nabla f(\mathbf{x} _k)^{\mathsf{T}}\mathbf{p} _k$
-# with $c_2 < 1$ and $\mathbf{g} _k^{\mathsf{T}}\mathbf{p} _k < 0$ directly implies
-# $\mathbf{s} _k^{\mathsf{T}}\mathbf{y} _k \ge (c_2 - 1)\alpha_k \mathbf{g} _k^{\mathsf{T}}\mathbf{p} _k > 0$.
+# $\mathbf{v}^{\mathsf{T}}\mathbf{H} _ {k+1}\mathbf{v} = \mathbf{w}^{\mathsf{T}}\mathbf{H} _ k\mathbf{w} + (\mathbf{s} _ k^{\mathsf{T}}\mathbf{v})^2 / (\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k)$,
+# where $\mathbf{w} = (\mathbf{I} - \rho_k \mathbf{y} _ k\mathbf{s} _ k^{\mathsf{T}})\mathbf{v}$. If
+# $\mathbf{H} _ k \succ 0$ and $\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k > 0$, both terms are
+# non-negative and cannot vanish simultaneously (since $\mathbf{s} _ k^{\mathsf{T}}\mathbf{v} = 0 \implies \mathbf{w} = \mathbf{v} \neq \mathbf{0}$ ).
+# The Wolfe curvature condition $\nabla f(\mathbf{x} _ {k+1})^{\mathsf{T}}\mathbf{p} _ k \ge c_2 \nabla f(\mathbf{x} _ k)^{\mathsf{T}}\mathbf{p} _ k$
+# with $c_2 < 1$ and $\mathbf{g} _ k^{\mathsf{T}}\mathbf{p} _ k < 0$ directly implies
+# $\mathbf{s} _ k^{\mathsf{T}}\mathbf{y} _ k \ge (c_2 - 1)\alpha_k \mathbf{g} _ k^{\mathsf{T}}\mathbf{p} _ k > 0$.
 # </details>
 #
 # ## 6. Exercises and References
@@ -692,7 +693,7 @@ show_figure(fig, "ch11_column_design_and_interior_point")
 # 3. **[Extend] Standalone Armijo-backtracking steepest descent versus exact-step Kantorovich zigzag:**
 #    Implement a standalone steepest-descent loop with Armijo backtracking
 #    ( $\alpha \in \{1, 0.5, 0.25, \dots\}$, $c_1 = 10^{-4}$ ) using zero calls to `engnumeric`, and
-#    minimise $f(\mathbf{x}) = \frac{1}{2}(x_1^2 + 20 x_2^2)$ from $\mathbf{x}_0 = (20, 1)$ to
+#    minimise $f(\mathbf{x}) = \frac{1}{2}(x_1^2 + 20 x_2^2)$ from $\mathbf{x} _ 0 = (20, 1)$ to
 #    $\lVert \nabla f \rVert_\infty \le 10^{-8}$. Compare its iteration count and path against
 #    exact-line-search `optimize.steepest_descent`, explaining mathematically why inexact
 #    backtracking steps break the two-direction Kantorovich zigzag and converge in *fewer* iterations.

@@ -240,17 +240,17 @@ show_figure(fig, "sol16_keyway_torsion_and_beam_mass")
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **Two-sided frequency bracketing:** Consistent mass approaches from above (`+0.847 %` $\to$
-#   `+0.080 %` $\to$ `+0.0054 %` on Mode 2, dividing by $14.8 \approx 2^4$ at the last halving),
-#   while HRZ lumped mass approaches from below (`-7.24 %` $\to$ `-2.20 %` $\to$ `-0.58 %`, dividing
-#   by $3.8 \approx 2^2$ ). Computing both on the same mesh brackets the exact natural frequency
+# - **Two-sided frequency bracketing:** Consistent mass approaches from above (`+0.849 %` $\to$
+#   `+0.117 %` $\to$ `+0.0080 %` on Mode 2, dividing by $14.6 \approx 2^4$ at the last halving),
+#   while HRZ lumped mass approaches from below (`-28.78 %` $\to$ `-10.69 %` $\to$ `-3.02 %`, dividing
+#   by $3.54 \approx 2^2$ ). Computing both on the same mesh brackets the exact natural frequency
 #   strictly without knowing the analytical answer.
 #
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Exercise 1 notched shaft stress function:** Cutting the $0.25 \times 0.25$ top
 #   keyway pinches the Prandtl stress-function contours tightly around the two re-entrant notch
-#   corners $(0.875, 0.75)$ and $(1.125, 0.75)$ — visually exposing both the $21.6\text{ \%}$ volume
+#   corners $(0.875, 0.75)$ and $(1.125, 0.75)$ — visually exposing both the $23.2\text{ \%}$ volume
 #   (stiffness) loss and the severe local shear-stress concentration that mandates filleted keyway
 #   roots in mechanical design.
 # - **Panel (b) — Exercise 2 Rayleigh-Ritz vs HRZ bracket:** The cobalt consistent-mass curve
@@ -264,15 +264,15 @@ show_figure(fig, "sol16_keyway_torsion_and_beam_mass")
 # ### Problem Goal and Engineering Strategy
 #
 # We assemble $-u'' = 1$ on $[0, 1]$ with $u(0) = u(1) = 0$ across $n_e = 4$ uniform linear elements
-# ( $h = 0.25$ ) in pure NumPy, inspect $\mathbf{K}_{\text{int}}$ and $\mathbf{F}_{\text{int}}$, and
+# ( $h = 0.25$ ) in pure NumPy, inspect $\mathbf{K} _ {\text{int}}$ and $\mathbf{F} _ {\text{int}}$, and
 # prove via the 1D Green's function why all nodal values equal $x_i(1 - x_i) / 2$ to machine
 # rounding.
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# On each element $[x_e, x_{e+1}]$ of length $h$, $N_1' = -1/h$ and $N_2' = +1/h$, so
-# $\mathbf{K} _e = \int_{x_e}^{x_{e+1}} \nabla\mathbf{N}\nabla\mathbf{N}^{\mathsf{T}} dx = \frac{1}{h}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$
-# and $\mathbf{F} _e = \int_{x_e}^{x_{e+1}} 1 \cdot \mathbf{N} dx = \frac{h}{2}\begin{bmatrix} 1 \\ 1 \end{bmatrix}$.
+# On each element $[x_e, x _ {e+1}]$ of length $h$, $N_1' = -1/h$ and $N_2' = +1/h$, so
+# $\mathbf{K} _ e = \int _ {x_e}^{x _ {e+1}} \nabla\mathbf{N}\nabla\mathbf{N}^{\mathsf{T}} dx = \frac{1}{h}[1,\ -1;\ -1,\ 1]$
+# and $\mathbf{F} _ e = \int _ {x_e}^{x _ {e+1}} 1 \cdot \mathbf{N} dx = \frac{h}{2}[1,\ 1]^{\mathsf{T}}$.
 # Why is $u_h(x_i) = u(x_i)$ exact at every node $x_i$? Let $G_i(x)$ denote the exact Green's
 # function solving $-G_i''(x) = \delta(x - x_i)$ with $G_i(0) = G_i(1) = 0$:
 #
@@ -324,7 +324,7 @@ table(
 #
 # - **Exact tridiagonal correspondence and machine-zero nodal error:** At $h = 1/4$, each shared
 #   interior node sums two diagonal stiffness contributions $4 + 4 = 8$ and two half-element loads
-#   $1/8 + 1/8 = 1/4$, matching $\mathbf{K} _{\text{int}}\mathbf{u} _{\text{int}} = \mathbf{F} _{\text{int}}$
+#   $1/8 + 1/8 = 1/4$, matching $\mathbf{K} _ {\text{int}}\mathbf{u} _ {\text{int}} = \mathbf{F} _ {\text{int}}$
 #   with `0.000000` discrepancy (`< 1e-15`) at all five nodes (`0, 3/32, 1/8, 3/32, 0`). Between
 #   nodes, $u_h(x)$ interpolates linearly while $u(x)$ curves quadratically, producing the $O(h^2)$
 #   interior chord error measured by `fem.errors_1d`.

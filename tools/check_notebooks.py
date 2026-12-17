@@ -25,6 +25,8 @@ BAD_MATH_PATTERNS = [
     (re.compile(r"\$[–—]|[–—]\$"), "en/em-dash touching math delimiter"),
     (re.compile(r"\\,|\\;|\\!"), "LaTeX thin/negative space '\\,', '\\;', or '\\!'"),
     (re.compile(r"<summary>.*?\$.*?</summary>", re.DOTALL), "raw '$' math inside <summary>...</summary> (MyST HTML renders literal '$')"),
+    (re.compile(r"<details>.*?\$\$.*?</details>", re.DOTALL), "'$$' display math inside HTML <details>...</details> block (fails on GitHub GFM)"),
+    (re.compile(r"(?m)^[ \t]+\$\$"), "indented '$$' display math fence (fails inside lists on GitHub GFM; unindent to column 0)"),
     (re.compile(r"[0-9)]\s*\\text\{[A-Za-z\\]"), "missing leading space inside '\\text{ ...}' after number/closing paren (renders glued unit)"),
 ]
 
@@ -53,11 +55,13 @@ def check_markdown_hygiene(md: str, label: str) -> None:
         match = regex.search(cleaned)
         if match:
             raise AssertionError(f"MathJax hygiene violation in {label}: {description} near {match.group(0)!r}")
-    for bold_match in re.finditer(r"\*\*([^*\n]+?)\*\*", cleaned):
-        if re.search(r"\$[^$\n]+\$", bold_match.group(1)):
-            raise AssertionError(
-                f"MathJax hygiene violation in {label}: inline math nested inside **bold** delimiters near {bold_match.group(0)!r}"
-            )
+    for paragraph in re.split(r"\n\s*\n", cleaned):
+        for emph_match in re.finditer(r"\*\*(?!\s)([^*]+?)(?<!\s)\*\*|(?<!\*)\*(?![\s*])([^*]+?)(?<![\s*])\*(?!\*)", paragraph):
+            emph_body = emph_match.group(1) if emph_match.group(1) is not None else emph_match.group(2)
+            if re.search(r"\$[^$\n]+\$", emph_body):
+                raise AssertionError(
+                    f"MathJax hygiene violation in {label}: inline math nested inside *emphasis* or **bold** delimiters near {emph_match.group(0)!r}"
+                )
     for line in cleaned.splitlines():
         if line.lstrip().startswith("|"):
             for match in re.finditer(r"\$[^$]+\$", line):
@@ -75,19 +79,32 @@ def check_markdown_hygiene(md: str, label: str) -> None:
             raise AssertionError(
                 f"Leading or trailing space inside inline math delimiter in {label}: ${inner}$"
             )
-        if re.search(r"[)\]}']_", inner) and inner.count("_") >= 2:
+        if re.search(r"\\begin\{", inner):
+            raise AssertionError(
+                f"Inline '\\begin{{...}}' environment inside '$...$' in {label}: ${inner}$ "
+                "(GitHub GFM math fails on multiline/matrix environments inside single '$'; use '$$...$$' or single-line bracket notation)"
+            )
+        if re.search(r"[)\]}'|]_", inner) or re.search(r" _(?=\S)|(?<=\S)_ ", inner):
             raise AssertionError(
                 f"CommonMark underscore emphasis collision risk inside inline math in {label}: ${inner}$ "
-                "(insert a space before '_' such as $(a + b) _i$ or use display math)"
+                "(pad '_' on both sides such as $(a + b) _ i$ or use display math)"
             )
         if re.search(r"\[[^\]\n]+\]\([^)\n]+\)", inner):
             raise AssertionError(
                 f"CommonMark link syntax '[...](...)' inside inline math in {label}: ${inner}$ "
                 "(CommonMark parses links before '$'; rewrite e.g. '[a(0), b(0)]')"
             )
+        if (match.start() > 0 and no_display[match.start() - 1].isalnum()) or (
+            match.end() < len(no_display) and no_display[match.end()].isalnum()
+        ):
+            ctx = no_display[max(0, match.start() - 6) : min(len(no_display), match.end() + 6)]
+            raise AssertionError(
+                f"Alphanumeric character glued outside inline math '$' delimiter in {label}: {ctx!r}"
+            )
     prose_no_math = re.sub(r"\$[^$]*\$", "", no_display)
     prose_no_links = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", prose_no_math)
-    if "!" in prose_no_links:
+    prose_no_alerts = re.sub(r"\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]|!=|\b\d+!", "", prose_no_links)
+    if "!" in prose_no_alerts:
         raise AssertionError(f"Exclamation mark in prose of {label}")
     promo = PROMO_WORDS.search(prose_no_links)
     if promo:
@@ -109,6 +126,7 @@ MARKDOWN_DOCS = (
     "docs/syllabus.md",
     "docs/notation.md",
     "docs/THEORY.md",
+    "docs/VALIDATION.md",
     "docs/references.md",
 )
 

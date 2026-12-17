@@ -19,7 +19,7 @@ from engnumeric import floating as fl
 # exponential integrators ( $\varphi_1(z) = (e^z - 1)/z$ ), and financial discounting. As $x \to 0$,
 # $e^x \approx 1 + x$ cancels against $1$ in the numerator. We evaluate naive `(exp(x) - 1)/x`,
 # library `expm1(x)/x`, and Higham's formula `(y - 1)/log(y)` with `y = exp(x)` across
-# $x = 10^{-1}, \dots, 10^{-15}$ against a $50$ digit `Decimal` reference, and prove why Higham's
+# $x = 10^{-1}, \dots, 10^{-15}$ against a $60$ digit `Decimal` reference, and prove why Higham's
 # substitution cancels the numerator's rounding error.
 #
 # ### Step-by-Step Mathematical Derivation
@@ -90,7 +90,7 @@ table(
 # %% [markdown]
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - At $x = 10^{-8}$, naive `(exp(x) - 1)/x` drops to `0.999999993923` ( $6.1 \times 10^{-9}$
+# - At $x = 10^{-8}$, naive `(exp(x) - 1)/x` jumps to `1.00000001613` ( $1.11 \times 10^{-8}$
 #   relative error, $8$ digits lost), and at $x = 10^{-15}$ it returns `1.11022302463` — an $11\text{ \%}$
 #   error in the very first decimal place because $\operatorname{fl}(e^{10^{-15}}) = 1 + 2^{-52}$.
 # - Both `expm1(x)/x` and Higham's `(y - 1)/ln(y)` maintain relative error below $3 \times 10^{-16}$
@@ -121,8 +121,8 @@ table(
 #    backward-stable algorithm to lose $8$ digits. Naive subtraction `x - np.sin(x)` loses
 #    $2k$ digits at $x = 10^{-k}$ because $\sin x$ agrees with $x$ to $O(x^3)$, so at
 #    $x = 10^{-4}$ ( $\sin x \approx x - 1.67 \times 10^{-13}$ ) roughly $8$ digits cancel. Replacing
-#    subtraction for $\lvert x\rvert < 0.1$ with the alternating series
-#    $x^3/6 - x^5/120 + x^7/5040 - x^9/362880$ restores all $16$ digits.
+#    subtraction for $\lvert x\rvert < 0.2$ with the five-term alternating series
+#    $x^3/6 - x^5/120 + x^7/5040 - x^9/362880 + x^{11}/39916800$ restores all $16$ digits.
 # 2. **Conditioning of** $g(x) = 1 / (1 - x)$ near $x = 1$: With $g'(x) = 1 / (1 - x)^2$,
 #
 # $$
@@ -132,7 +132,7 @@ table(
 #    At $x = 1 - \delta$ with $\delta = 10^{-8}$, $\kappa_g(1 - 10^{-8}) \approx 10^8$. Merely
 #    rounding the real number $x = 1 - 10^{-8}$ into an IEEE 754 `binary64` float
 #    $\hat{x} = \operatorname{fl}(1 - 10^{-8})$ shifts $1 - \hat{x}$ from $10^{-8}$ to
-#    $9.99999993922529 \times 10^{-9}$ — a relative error of $6.08 \times 10^{-9}$, losing $8$
+#    $1.0000000050247593 \times 10^{-8}$ — a relative error of $5.02 \times 10^{-9}$, losing $8$
 #    decimal digits *before any algorithm even begins*. Only supplying the offset $\delta = 1 - x$
 #    directly as input data avoids that loss.
 
@@ -194,13 +194,13 @@ fig, axes = figure(1, 2)
 axes[0].loglog(xs_ex1, err_naive_ex1, "o-", color=COLORS["crimson"], ms=4.2, label="Naive $(e^x - 1)/x$")
 axes[0].loglog(xs_ex1, err_expm1_ex1, "s-", color=COLORS["cobalt"], ms=4.2, label="$\\mathrm{expm1}(x)/x$")
 axes[0].loglog(xs_ex1, err_higham_ex1, "^--", color=COLORS["cerulean"], ms=4.2, label="Higham $(y - 1)/\\ln y$")
-slope_triangle(axes[0], 1e-10, 2e-6, -1.0, width_decades=1.5, label="slope $-1$", above=True, color=COLORS["crimson"])
+slope_triangle(axes[0], 2.5e-10, 4e-6, -1.0, width_decades=1.5, label="slope $-1$", above=True, color=COLORS["crimson"])
 axes[0].set_xlabel("Evaluation point $x$ (-)")
 axes[0].set_ylabel("Relative error (-)")
 axes[0].set_xlim(3e-16, 0.3)
 axes[0].set_ylim(5e-18, 1.0)
 axes[0].legend(loc="lower left", fontsize=7.4)
-panel_label(axes[0], "(a)", "Cancellation fixes for (e^x - 1)/x")
+panel_label(axes[0], "(a)", "Cancellation fixes for $(e^x - 1)/x$")
 
 # Panel (b): Exercise 2 — Algorithmic cancellation vs problem ill-conditioning
 axes[1].loglog(deltas_ex2, err_f_naive, "o-", color=COLORS["crimson"], ms=4.2, label="Naive $x - \\sin x$ ($\\kappa \\approx 3$)")
@@ -216,7 +216,7 @@ panel_label(axes[1], "(b)", "Formula vs data conditioning")
 show_figure(fig, "sol01_expm1_and_conditioning")
 
 # %% [markdown]
-# **Figure S1.1.** (a) Relative accuracy of $(e^x - 1)/x$ as $x \to 0$ comparing naive subtraction against Taylor/Padé reformulation. (b) Separation of intrinsic problem conditioning $\kappa_f(x)$ from unstable algorithmic intermediate subtractions.
+# **Figure S1.1.** (a) Relative accuracy of $(e^x - 1)/x$ as $x \to 0$ comparing naive subtraction against `expm1(x)/x` and Higham's `(y - 1)/\ln y` formula. (b) Separation of intrinsic problem conditioning $\kappa_f(x)$ from unstable algorithmic intermediate subtractions.
 #
 # ### How to Read the Verification Figure
 #

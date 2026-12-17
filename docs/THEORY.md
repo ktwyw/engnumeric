@@ -1,6 +1,6 @@
 # Mathematical Theory and Derivation Guide
 
-This companion guide summarizes the governing mathematical theorems, error bounds, stability conditions, and algorithmic structures implemented across `src/engnumeric/` and verified by the 390 automated checks in [`VALIDATION.md`](VALIDATION.md). Full physical context, worked hand calculations, and diagnostic experiments are developed in Chapters 00–17.
+This companion guide summarizes the governing mathematical theorems, error bounds, stability conditions, and algorithmic structures implemented across `src/engnumeric/` and verified by the 400 automated checks in [`VALIDATION.md`](VALIDATION.md). Full physical context, worked hand calculations, and diagnostic experiments are developed in Chapters 00–17.
 
 ---
 
@@ -8,7 +8,7 @@ This companion guide summarizes the governing mathematical theorems, error bound
 
 ### 1. IEEE 754 Arithmetic, Conditioning, and Backward Error (`floating`)
 
-An IEEE 754 `binary64` floating-point number represents real values in normalized scientific form $x = (-1)^s (1.f)_2 \cdot 2^{e}$ with $p = 53$ significand bits (1 implicit leading bit plus 52 fraction bits) and exponent $e \in [-1022, 1023]$, plus subnormals at $e = -1022$ down to $2^{-1074}$. Under round-to-nearest-even, every elementary operation $\circ \in \{+, -, \times, /\}$ satisfies the fundamental model
+An IEEE 754 `binary64` floating-point number represents real values in normalized scientific form $x = (-1)^s (1.f) _ 2 \cdot 2^{e}$ with $p = 53$ significand bits (1 implicit leading bit plus 52 fraction bits) and exponent $e \in [-1022, 1023]$, plus subnormals at $e = -1022$ down to $2^{-1074}$. Under round-to-nearest-even, every elementary operation $\circ \in \{+, -, \times, /\}$ satisfies the fundamental model
 
 $$
 \operatorname{fl}(x \circ y) = (x \circ y)(1 + \delta), \qquad \lvert\delta\rvert \le u = 2^{-53} = \frac{1}{2}\varepsilon_{\text{mach}}.
@@ -17,20 +17,16 @@ $$
 Accuracy decomposes into two orthogonal concepts:
 - **Conditioning (problem sensitivity):** For a differentiable map $y = f(x)$, a small relative input perturbation $\delta_x = \Delta x / x$ induces a relative output perturbation $\delta_y \approx \bigl[x f'(x) / f(x)\bigr]\delta_x$, giving the relative condition number
 
-  $$
-  \kappa_f(x) = \left\lvert\frac{x f'(x)}{f(x)}\right\rvert.
-  $$
+$$\kappa_f(x) = \left\lvert\frac{x f'(x)}{f(x)}\right\rvert.$$
 
 - **Backward stability (algorithm quality):** An algorithm $\hat{f}$ is backward stable if $\hat{f}(x) = f(x + \Delta x)$ for some $\lvert\Delta x\rvert / \lvert x\rvert = \mathcal{O}(u)$. Combining both yields the forward error bound
 
-  $$
-  \frac{\lvert\hat{f}(x) - f(x)\rvert}{\lvert f(x)\rvert} \le \kappa_f(x) \frac{\lvert\Delta x\rvert}{\lvert x\rvert} + \mathcal{O}(\Delta x^2) = \mathcal{O}\bigl(\kappa_f(x) u\bigr).
-  $$
+$$\frac{\lvert\hat{f}(x) - f(x)\rvert}{\lvert f(x)\rvert} \le \kappa_f(x) \frac{\lvert\Delta x\rvert}{\lvert x\rvert} + \mathcal{O}(\Delta x^2) = \mathcal{O}\bigl(\kappa_f(x) u\bigr).$$
 
 Classic instabilities arise when an algorithm decomposes a well-conditioned map into ill-conditioned intermediate subtractions:
 - **Quadratic roots** when $b^2 \gg 4ac$: Evaluating $(-b + \sqrt{b^2 - 4ac})/(2a)$ cancels leading digits when $b > 0$; computing the non-canceling root $r_1 = -\bigl(b + \operatorname{sign}(b)\sqrt{b^2 - 4ac}\bigr)/(2a)$ and recovering $r_2 = c / (a r_1)$ via Vieta's product formula restores $\mathcal{O}(u)$ accuracy.
 - **Summation of many terms:** Naive left-to-right accumulation of $n$ terms suffers worst-case error $(n - 1) u \sum \lvert x_i\rvert$; recursive pairwise summation reduces the factor to $\lceil\log_2 n\rceil u$; **Kahan compensated summation** tracks the low-order rounding residual $c$ at each addition to achieve $\lvert\hat{S} - S\rvert \le \bigl(2u + \mathcal{O}(n u^2)\bigr)\sum \lvert x_i\rvert$.
-- **Sample variance:** The two-term textbook identity $\sum x_i^2 - n\bar{x}^2$ has condition number $1 + \bar{x}^2 / s^2$, failing catastrophically when mean $\lvert\bar{x}\rvert \gg s$; **Welford's online recurrence** $M_{2,k} = M_{2,k-1} + (x_k - \bar{x} _{k-1})(x_k - \bar{x} _k)$ maintains non-negativity and stability in a single pass.
+- **Sample variance:** The two-term textbook identity $\sum x_i^2 - n\bar{x}^2$ has condition number $1 + \bar{x}^2 / s^2$, failing catastrophically when mean $\lvert\bar{x}\rvert \gg s$; **Welford's online recurrence** $M_{2,k} = M_{2,k-1} + (x_k - \bar{x} _ {k-1})(x_k - \bar{x} _ k)$ maintains non-negativity and stability in a single pass.
 
 *Primary references:* Higham (2002); Overton (2001); Kahan (1965); Welford (1962).
 
@@ -51,9 +47,9 @@ For polynomials $p(z) = \sum_{k=0}^n a_k z^{n-k}$ of degree $n$, Wilkinson's pol
 
 ### 3. Nonlinear Algebraic Systems (`roots`)
 
-For $\mathbf{F} : \mathbb{R}^n \to \mathbb{R}^n$, linearizing $\mathbf{F}(\mathbf{x} _k + \Delta\mathbf{x} _k) \approx \mathbf{F}(\mathbf{x} _k) + \mathbf{J}(\mathbf{x} _k)\Delta\mathbf{x} _k = \mathbf{0}$ yields the Newton system $\mathbf{J}(\mathbf{x} _k)\Delta\mathbf{x} _k = -\mathbf{F}(\mathbf{x} _k)$.
-- **Armijo line-search globalization:** Because $\Delta\mathbf{x} _k$ is always a descent direction for the merit function $\phi(\mathbf{x}) = \frac{1}{2}\lVert\mathbf{F}(\mathbf{x})\rVert_2^2$ with directional derivative $\nabla\phi(\mathbf{x} _k)^\top\Delta\mathbf{x} _k = -\lVert\mathbf{F}(\mathbf{x} _k)\rVert_2^2 < 0$, backtracking $\alpha \in \{1, \frac{1}{2}, \frac{1}{4}, \dots\}$ until $\phi(\mathbf{x} _k + \alpha\Delta\mathbf{x} _k) \le (1 - 2 c_1 \alpha)\phi(\mathbf{x} _k)$ stabilizes poor initial guesses while accepting $\alpha = 1$ (quadratic convergence) close to $\mathbf{x}^{\ast}$.
-- **Broyden's quasi-Newton method** updates an approximate Jacobian $\mathbf{B} _k$ via the minimum-Frobenius-change rank-one secant formula $\mathbf{B} _{k+1} = \mathbf{B} _k + (\mathbf{y} _k - \mathbf{B} _k\mathbf{s} _k)\mathbf{s} _k^\top / (\mathbf{s} _k^\top\mathbf{s} _k)$, achieving Dennis–Moré superlinear convergence at $\mathcal{O}(n^2)$ work per step after the initial factorization.
+For $\mathbf{F} : \mathbb{R}^n \to \mathbb{R}^n$, linearizing $\mathbf{F}(\mathbf{x} _ k + \Delta\mathbf{x} _ k) \approx \mathbf{F}(\mathbf{x} _ k) + \mathbf{J}(\mathbf{x} _ k)\Delta\mathbf{x} _ k = \mathbf{0}$ yields the Newton system $\mathbf{J}(\mathbf{x} _ k)\Delta\mathbf{x} _ k = -\mathbf{F}(\mathbf{x} _ k)$.
+- **Armijo line-search globalization:** Because $\Delta\mathbf{x} _ k$ is always a descent direction for the merit function $\phi(\mathbf{x}) = \frac{1}{2}\lVert\mathbf{F}(\mathbf{x})\rVert_2^2$ with directional derivative $\nabla\phi(\mathbf{x} _ k)^\top\Delta\mathbf{x} _ k = -\lVert\mathbf{F}(\mathbf{x} _ k)\rVert_2^2 < 0$, backtracking $\alpha \in \{1, \frac{1}{2}, \frac{1}{4}, \dots\}$ until $\phi(\mathbf{x} _ k + \alpha\Delta\mathbf{x} _ k) \le (1 - 2 c_1 \alpha)\phi(\mathbf{x} _ k)$ stabilizes poor initial guesses while accepting $\alpha = 1$ (quadratic convergence) close to $\mathbf{x}^{\ast}$.
+- **Broyden's quasi-Newton method** updates an approximate Jacobian $\mathbf{B} _ k$ via the minimum-Frobenius-change rank-one secant formula $\mathbf{B} _ {k+1} = \mathbf{B} _ k + (\mathbf{y} _ k - \mathbf{B} _ k\mathbf{s} _ k)\mathbf{s} _ k^\top / (\mathbf{s} _ k^\top\mathbf{s} _ k)$, achieving Dennis–Moré superlinear convergence at $\mathcal{O}(n^2)$ work per step after the initial factorization.
 - **Homotopy continuation** embeds hard multi-branch problems into $\mathbf{H}(\mathbf{x}, \lambda) = (1 - \lambda)\mathbf{G}(\mathbf{x}) + \lambda\mathbf{F}(\mathbf{x}) = \mathbf{0}$ and marches $\lambda : 0 \to 1$ via Euler predictor and Newton corrector steps.
 
 *Primary references:* Brent (1973); Kelley (2003); Dennis & Moré (1974); Wilkinson (1963).
@@ -72,21 +68,19 @@ $$
 
 - **LU with partial pivoting:** Factoring $\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}$ swaps the largest subdiagonal entry into the pivot so all multipliers satisfy $\lvert\ell_{ij}\rvert \le 1$, controlling element growth $\rho_n = \max_{i,j,k}\lvert u_{ij}^{(k)}\rvert / \max_{i,j}\lvert a_{ij}\rvert$ in $\frac{2}{3}n^3$ flops (`linalg.lu`). Extended-precision residual iterative refinement (`linalg.iterative_refinement`) drives the Rigal–Gaches backward error $\eta(\hat{\mathbf{x}})$ to $\mathcal{O}(u)$.
 - **Cholesky, symmetric indefinite LDLT, and Thomas:** For symmetric positive-definite $\mathbf{A} \succ \mathbf{0}$, diagonal pivots remain strictly positive without row swaps, satisfying $\lVert\mathbf{L}\rVert_F^2 = \operatorname{tr}(\mathbf{A})$ in $\frac{1}{3}n^3$ flops (`linalg.cholesky`); symmetric non-singular indefinite matrices factor as $\mathbf{A} = \mathbf{L}\mathbf{D}\mathbf{L}^\top$ (`linalg.ldlt`), and tridiagonal matrices solve in $8n$ scalar operations via the Thomas algorithm (`linalg.thomas`).
-- **Householder and Givens QR:** Orthogonal reflectors $\mathbf{H} _k = \mathbf{I} - 2\mathbf{v} _k\mathbf{v} _k^\top / (\mathbf{v} _k^\top\mathbf{v} _k)$ choose $\mathbf{v} _k = \mathbf{z} _k + \operatorname{sign}(z_{k,1})\lVert\mathbf{z} _k\rVert_2\mathbf{e} _1$ (avoiding cancellation) to triangularize $\mathbf{A} \in \mathbb{R}^{m \times n}$ for $m \ge n$ in $2mn^2 - \frac{2}{3}n^3$ flops with exact 2-norm preservation $\lVert\mathbf{H} _k\mathbf{y}\rVert_2 = \lVert\mathbf{y}\rVert_2$.
+- **Householder and Givens QR:** Orthogonal reflectors $\mathbf{H} _ k = \mathbf{I} - 2\mathbf{v} _ k\mathbf{v} _ k^\top / (\mathbf{v} _ k^\top\mathbf{v} _ k)$ choose $\mathbf{v} _ k = \mathbf{z} _ k + \operatorname{sign}(z _ {k,1})\lVert\mathbf{z} _ k\rVert _ 2\mathbf{e} _ 1$ (avoiding cancellation) to triangularize $\mathbf{A} \in \mathbb{R}^{m \times n}$ for $m \ge n$ in $2mn^2 - \frac{2}{3}n^3$ flops with exact 2-norm preservation $\lVert\mathbf{H} _ k\mathbf{y}\rVert _ 2 = \lVert\mathbf{y}\rVert _ 2$.
 
 ### 5. Stationary Splittings, Preconditioned Krylov, and Multigrid (`iterative`)
 
-Splitting $\mathbf{A} = \mathbf{M} - \mathbf{N}$ produces the fixed-point iteration $\mathbf{x} _{k+1} = \mathbf{G}\mathbf{x} _k + \mathbf{M}^{-1}\mathbf{b}$ with $\mathbf{G} = \mathbf{M}^{-1}\mathbf{N}$, converging for arbitrary $\mathbf{x} _0$ if and only if $\rho(\mathbf{G}) < 1$. On the 2D $m \times m$ Poisson stencil with spacing $h = 1/(m+1)$:
-- Jacobi gives $\rho(\mathbf{G}_J) = \cos(\pi h) \approx 1 - \frac{1}{2}\pi^2 h^2$, requiring $\mathcal{O}(m^2)$ iterations;
-- Gauss–Seidel squares the factor, $\rho(\mathbf{G}_{GS}) = \cos^2(\pi h) \approx 1 - \pi^2 h^2$;
-- **Young's optimal SOR** $\omega^{\ast} = 2 / (1 + \sin(\pi h))$ achieves $\rho(\mathbf{G}_{\omega^{\ast}}) = \omega^{\ast} - 1 \approx 1 - 2\pi h$, cutting iteration count from $\mathcal{O}(m^2)$ to $\mathcal{O}(m)$.
+Splitting $\mathbf{A} = \mathbf{M} - \mathbf{N}$ produces the fixed-point iteration $\mathbf{x} _ {k+1} = \mathbf{G}\mathbf{x} _ k + \mathbf{M}^{-1}\mathbf{b}$ with $\mathbf{G} = \mathbf{M}^{-1}\mathbf{N}$, converging for arbitrary $\mathbf{x} _ 0$ if and only if $\rho(\mathbf{G}) < 1$. On the 2D $m \times m$ Poisson stencil with spacing $h = 1/(m+1)$:
+- Jacobi gives $\rho(\mathbf{G} _ J) = \cos(\pi h) \approx 1 - \frac{1}{2}\pi^2 h^2$, requiring $\mathcal{O}(m^2)$ iterations;
+- Gauss–Seidel squares the factor, $\rho(\mathbf{G} _ {GS}) = \cos^2(\pi h) \approx 1 - \pi^2 h^2$;
+- **Young's optimal SOR** $\omega^{\ast} = 2 / (1 + \sin(\pi h))$ achieves $\rho(\mathbf{G} _ {\omega^{\ast}}) = \omega^{\ast} - 1 \approx 1 - 2\pi h$, cutting iteration count from $\mathcal{O}(m^2)$ to $\mathcal{O}(m)$.
 
-**Krylov subspace solvers** search $\mathbf{x} _k \in \mathbf{x} _0 + \mathcal{K} _k(\mathbf{A}, \mathbf{r} _0)$:
-- **Conjugate Gradients (CG)** on symmetric positive-definite $\mathbf{A} = \mathbf{A}^\top \succ \mathbf{0}$ minimizes the energy error $\lVert\mathbf{e} _k\rVert _{\mathbf{A}} = (\mathbf{e} _k^\top\mathbf{A}\mathbf{e} _k)^{1/2}$; Chebyshev polynomial minimax theory yields
+**Krylov subspace solvers** search $\mathbf{x} _ k \in \mathbf{x} _ 0 + \mathcal{K} _ k(\mathbf{A}, \mathbf{r} _ 0)$:
+- **Conjugate Gradients (CG)** on symmetric positive-definite $\mathbf{A} = \mathbf{A}^\top \succ \mathbf{0}$ minimizes the energy error $\lVert\mathbf{e} _ k\rVert _ {\mathbf{A}} = (\mathbf{e} _ k^\top\mathbf{A}\mathbf{e} _ k)^{1/2}$; Chebyshev polynomial minimax theory yields
 
-  $$
-  \frac{\lVert\mathbf{e}_k\rVert_{\mathbf{A}}}{\lVert\mathbf{e}_0\rVert_{\mathbf{A}}} \le 2\left(\frac{\sqrt{\kappa_2(\mathbf{A})} - 1}{\sqrt{\kappa_2(\mathbf{A})} + 1}\right)^k.
-  $$
+$$\frac{\lVert\mathbf{e}_k\rVert_{\mathbf{A}}}{\lVert\mathbf{e}_0\rVert_{\mathbf{A}}} \le 2\left(\frac{\sqrt{\kappa_2(\mathbf{A})} - 1}{\sqrt{\kappa_2(\mathbf{A})} + 1}\right)^k.$$
 
   Preconditioning with Jacobi diagonal scaling or **Incomplete Cholesky `IC(0)`** replaces $\kappa_2(\mathbf{A})$ by $\kappa_2(\mathbf{M}^{-1}\mathbf{A})$, clustering eigenvalues across heterogeneous coefficient jumps.
 - **GMRES** and **BiCGSTAB** extend right-preconditioned Krylov projection to nonsymmetric advection-diffusion systems via Arnoldi orthogonalization + Givens plane rotations (`gmres`) or short bi-orthogonal recurrences (`bicgstab`).
@@ -94,13 +88,11 @@ Splitting $\mathbf{A} = \mathbf{M} - \mathbf{N}$ produces the fixed-point iterat
 
 ### 6. Eigenvalue Algorithms and the SVD (`eigen`)
 
-- **Power, Inverse, and Rayleigh-Quotient Iteration:** Power iteration amplifies the dominant mode at rate $\lvert\lambda_2/\lambda_1\rvert$; shift-and-invert $(\mathbf{A} - \sigma\mathbf{I})^{-1}$ targets the eigenvalue nearest $\sigma$ at rate $\lvert\lambda_j - \sigma\rvert / \lvert\lambda_\ell - \sigma\rvert$; updating $\sigma_k = \mathbf{q} _k^\top\mathbf{A}\mathbf{q} _k$ on symmetric $\mathbf{A}$ yields **cubic** convergence $\lvert\sigma_{k+1} - \lambda\rvert = \mathcal{O}(\lvert\sigma_k - \lambda\rvert^3)$.
-- **Hessenberg Reduction + Wilkinson-Shifted QR:** Direct QR iteration costs $\mathcal{O}(n^3)$ *per step*. Pre-reducing $\mathbf{Q} _0^{\ast}\mathbf{A}\mathbf{Q} _0 = \mathbf{H}$ to upper Hessenberg form (tridiagonal when symmetric) drops each QR step to $\mathcal{O}(n^2)$, and Wilkinson's trailing $2\times 2$ eigenvalue shift delivers quadratic/cubic deflation in 2 to 3 sweeps per eigenvalue for $\mathcal{O}(n^3)$ total cost.
+- **Power, Inverse, and Rayleigh-Quotient Iteration:** Power iteration amplifies the dominant mode at rate $\lvert\lambda_2/\lambda_1\rvert$; shift-and-invert $(\mathbf{A} - \sigma\mathbf{I})^{-1}$ targets the eigenvalue nearest $\sigma$ at rate $\lvert\lambda_j - \sigma\rvert / \lvert\lambda_\ell - \sigma\rvert$; updating $\sigma _ k = \mathbf{q} _ k^\top\mathbf{A}\mathbf{q} _ k$ on symmetric $\mathbf{A}$ yields **cubic** convergence $\lvert\sigma _ {k+1} - \lambda\rvert = \mathcal{O}(\lvert\sigma _ k - \lambda\rvert^3)$.
+- **Hessenberg Reduction + Wilkinson-Shifted QR:** Direct QR iteration costs $\mathcal{O}(n^3)$ *per step*. Pre-reducing $\mathbf{Q} _ 0^{\ast}\mathbf{A}\mathbf{Q} _ 0 = \mathbf{H}$ to upper Hessenberg form (tridiagonal when symmetric) drops each QR step to $\mathcal{O}(n^2)$, and Wilkinson's trailing $2\times 2$ eigenvalue shift delivers quadratic/cubic deflation in 2 to 3 sweeps per eigenvalue for $\mathcal{O}(n^3)$ total cost.
 - **Jacobi Eigenvalue & QR-Preconditioned SVD:** Factoring $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ via cyclic Jacobi plane rotations annihilates off-diagonal entries monotonically, achieving high relative accuracy on tiny singular values; when $m > \frac{5}{3}n$, thin Householder QR pre-reduces $\mathbf{A}$ to an $n \times n$ upper-triangular factor before column Jacobi sweeps (Drmač & Veselić, 2008). By the **Eckart–Young–Mirsky theorem**, truncating at rank $k < r$ minimizes approximation error across both 2-norm and Frobenius norm:
 
-  $$
-  \min_{\operatorname{rank}(\mathbf{B}) \le k} \lVert\mathbf{A} - \mathbf{B}\rVert_2 = \lVert\mathbf{A} - \mathbf{A}_k\rVert_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}(\mathbf{B}) \le k} \lVert\mathbf{A} - \mathbf{B}\rVert_F = \left(\sum_{j=k+1}^r \sigma_j^2\right)^{1/2}.
-  $$
+$$\min_{\operatorname{rank}(\mathbf{B}) \le k} \lVert\mathbf{A} - \mathbf{B}\rVert_2 = \lVert\mathbf{A} - \mathbf{A}_k\rVert_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}(\mathbf{B}) \le k} \lVert\mathbf{A} - \mathbf{B}\rVert_F = \left(\sum_{j=k+1}^r \sigma_j^2\right)^{1/2}.$$
 
 *Primary references:* Trefethen & Bau (1997); Golub & Van Loan (2013); Saad (2003); Briggs, Henson & McCormick (2000); Demmel (1997).
 
@@ -110,7 +102,7 @@ Splitting $\mathbf{A} = \mathbf{M} - \mathbf{N}$ produces the fixed-point iterat
 
 ### 7. Barycentric Chebyshev Interpolation, Splines, and Minimax (`approx`)
 
-Every polynomial interpolant $p_n$ of degree $n$ satisfies $\lVert f - p_n\rVert _\infty \le (1 + \Lambda_n)\inf _{q \in \mathcal{P} _n}\lVert f - q\rVert _\infty$, where the **Lebesgue constant** $\Lambda_n = \max_{x \in [-1, 1]}\sum_{j=0}^n \lvert\ell_j(x)\rvert$ depends solely on the node geometry:
+Every polynomial interpolant $p_n$ of degree $n$ satisfies $\lVert f - p_n\rVert _ \infty \le (1 + \Lambda_n)\inf _ {q \in \mathcal{P} _ n}\lVert f - q\rVert _ \infty$, where the **Lebesgue constant** $\Lambda_n = \max _ {x \in [-1, 1]}\sum _ {j=0}^n \lvert\ell_j(x)\rvert$ depends solely on the node geometry:
 - Equispaced nodes suffer $\Lambda_n \sim \frac{2^{n+1}}{e \cdot n \ln n}$, causing **Runge's boundary blow-up** on analytic functions such as $1/(1 + 25x^2)$ whose complex poles at $\pm i/5$ lie inside the equispaced logarithmic potential contour.
 - **Chebyshev nodes** $x_j = \cos(j\pi / n)$ project uniform circle angles onto $[-1, 1]$, clustering quadratically near $\pm 1$ to achieve $\Lambda_n \le \frac{2}{\pi}\ln(n + 1) + 1$ and geometric convergence $\mathcal{O}(\rho^{-n})$ inside any Bernstein ellipse of sum-of-semiaxes $\rho > 1$ free of singularities.
 - Evaluating $p_n(x)$ via the **second barycentric formula** with closed-form weights $w_j = (-1)^j \delta_j$ where $\delta_0 = \delta_n = \frac{1}{2}$ and $\delta_j = 1$ otherwise costs $\mathcal{O}(n)$ operations per query point and is forward stable across $[-1, 1]$ (Higham, 2004; Berrut & Trefethen, 2004).
@@ -119,8 +111,8 @@ Every polynomial interpolant $p_n$ of degree $n$ satisfies $\lVert f - p_n\rVert
 ### 8. Linear, Weighted, and Nonlinear Least Squares (`linalg`, `eigen`, `optimize`)
 
 For overdetermined data $\mathbf{A}\mathbf{x} \approx \mathbf{b}$ with $\mathbf{A} \in \mathbb{R}^{m \times n}$ and $m \ge n$:
-- Solving via Householder QR through $\mathbf{R} _1\mathbf{x} = \mathbf{Q} _1^\top\mathbf{b}$ in `linalg.lstsq_qr` avoids squaring $\kappa_2(\mathbf{A})$, keeping perturbation sensitivity proportional to $\kappa_2(\mathbf{A}) + \kappa_2(\mathbf{A})^2 \tan\theta$, where $\sin\theta = \lVert\mathbf{r}\rVert_2 / \lVert\mathbf{b}\rVert_2$ vanishes on small-residual problems.
-- Rank-deficient systems are stabilized by **truncated SVD pseudoinversion** $\mathbf{A}^{+} = \sum_{\sigma_i > \tau} \sigma_i^{-1}\mathbf{v} _i\mathbf{u} _i^\top$ (`eigen.pinv`), while heteroscedastic measurement noise $\operatorname{Cov}(\boldsymbol{\varepsilon}) = \operatorname{diag}(\sigma_i^2)$ attains minimum-variance Gauss–Markov parameter estimates via weighted least squares $\mathbf{W}^{1/2}\mathbf{A}\mathbf{x} \approx \mathbf{W}^{1/2}\mathbf{b}$.
+- Solving via Householder QR through $\mathbf{R} _ 1\mathbf{x} = \mathbf{Q} _ 1^\top\mathbf{b}$ in `linalg.lstsq_qr` avoids squaring $\kappa_2(\mathbf{A})$, keeping perturbation sensitivity proportional to $\kappa_2(\mathbf{A}) + \kappa_2(\mathbf{A})^2 \tan\theta$, where $\sin\theta = \lVert\mathbf{r}\rVert_2 / \lVert\mathbf{b}\rVert_2$ vanishes on small-residual problems.
+- Rank-deficient systems are stabilized by **truncated SVD pseudoinversion** $\mathbf{A}^{+} = \sum_{\sigma_i > \tau} \sigma_i^{-1}\mathbf{v} _ i\mathbf{u} _ i^\top$ (`eigen.pinv`), while heteroscedastic measurement noise $\operatorname{Cov}(\boldsymbol{\varepsilon}) = \operatorname{diag}(\sigma_i^2)$ attains minimum-variance Gauss–Markov parameter estimates via weighted least squares $\mathbf{W}^{1/2}\mathbf{A}\mathbf{x} \approx \mathbf{W}^{1/2}\mathbf{b}$.
 - Nonlinear curve fitting $\min_{\boldsymbol{\theta}} \frac{1}{2}\lVert\mathbf{r}(\boldsymbol{\theta})\rVert_2^2$ is solved by **Gauss–Newton** (`optimize.gauss_newton`) and **Levenberg–Marquardt** $(\mathbf{J}^\top\mathbf{J} + \mu\mathbf{I})\Delta\boldsymbol{\theta} = -\mathbf{J}^\top\mathbf{r}$ (`optimize.levenberg_marquardt`), smoothly interpolating between Gauss–Newton as $\mu \to 0$ and gradient descent as $\mu \to \infty$.
 
 ### 9. Discrete Fourier Transform, Bluestein Chirp-z, and Spectral Leakage (`fourier`)
@@ -149,9 +141,9 @@ The discrete Fourier transform $X_k = \sum_{j=0}^{N-1} x_j \omega_N^{jk}$ of len
 - **Unconstrained smooth minimization** of $f(\mathbf{x})$ over $\mathbf{x} \in \mathbb{R}^n$:
   - Steepest descent with exact line search on an SPD quadratic contracts energy at rate $\bigl(\frac{\kappa - 1}{\kappa + 1}\bigr)^2$, zig-zagging severely in narrow valleys when $\kappa \gg 1$.
   - **Modified & Trust-Region Dogleg Newton** combines the Cauchy steepest-descent step with the quadratic Newton step inside a dynamically adjusted radius $\Delta_k$, guaranteeing global convergence with local quadratic convergence.
-  - **Nonlinear CG, BFGS & L-BFGS** use strong Wolfe zoom line searches (`optimize.wolfe`) to maintain curvature $\mathbf{s} _k^\top\mathbf{y} _k > 0$, updating either Fletcher–Reeves / Polak–Ribière+ conjugate directions or an inverse-Hessian approximation $\mathbf{H} _k$ (explicit in `bfgs`, two-loop $\mathcal{O}(mn)$ recursion in `lbfgs`) for superlinear convergence.
+  - **Nonlinear CG, BFGS & L-BFGS** use strong Wolfe zoom line searches (`optimize.wolfe`) to maintain curvature $\mathbf{s} _ k^\top\mathbf{y} _ k > 0$, updating either Fletcher–Reeves / Polak–Ribière+ conjugate directions or an inverse-Hessian approximation $\mathbf{H} _ k$ (explicit in `bfgs`, two-loop $\mathcal{O}(mn)$ recursion in `lbfgs`) for superlinear convergence.
 - **Constrained nonlinear & linear programming:**
-  - First-order **Karush–Kuhn–Tucker (KKT)** optimality for $\min f(\mathbf{x})$ subject to $\mathbf{h}(\mathbf{x}) = \mathbf{0}$ and $\mathbf{g}(\mathbf{x}) \le \mathbf{0}$ requires stationarity $\nabla f + \mathbf{J} _h^\top\boldsymbol{\lambda} + \mathbf{J} _g^\top\boldsymbol{\mu} = \mathbf{0}$, primal feasibility, dual non-negativity $\boldsymbol{\mu} \ge \mathbf{0}$, and complementary slackness $\mu_i g_i(\mathbf{x}^{\ast}) = 0$.
+  - First-order **Karush–Kuhn–Tucker (KKT)** optimality for $\min f(\mathbf{x})$ subject to $\mathbf{h}(\mathbf{x}) = \mathbf{0}$ and $\mathbf{g}(\mathbf{x}) \le \mathbf{0}$ requires stationarity $\nabla f + \mathbf{J} _ h^\top\boldsymbol{\lambda} + \mathbf{J} _ g^\top\boldsymbol{\mu} = \mathbf{0}$, primal feasibility, dual non-negativity $\boldsymbol{\mu} \ge \mathbf{0}$, and complementary slackness $\mu_i g_i(\mathbf{x}^{\ast}) = 0$.
   - **Augmented Lagrangian** (`augmented_lagrangian`) shifts equality and active inequality multipliers so feasibility is reached at finite penalty $\rho$ without $\rho \to \infty$ ill-conditioning; **Equality SQP** (`sqp_equality`) solves saddle-point KKT linear systems equivalent to Newton steps on the Lagrangian optimality conditions; **Primal–Dual Interior-Point LP** (`linprog_ip`, `linprog_inequality`) tracks the logarithmic barrier central path $x_i s_i = \tau \to 0$ with Mehrotra predictor–corrector directions.
 
 *Primary references:* Fornberg (1988); Squire & Trapp (1998); Griewank & Walther (2008); Golub & Welsch (1969); Davis & Rabinowitz (1984); Takahasi & Mori (1974); Nocedal & Wright (2006).
@@ -162,7 +154,7 @@ The discrete Fourier transform $X_k = \sum_{j=0}^{N-1} x_j \omega_N^{jk}$ of len
 
 ### 12. Explicit, Adaptive, and Symplectic ODE Integrators (`ode`)
 
-For $\mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y})$ with $\mathbf{y}(t_0) = \mathbf{y} _0$:
+For $\mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y})$ with $\mathbf{y}(t_0) = \mathbf{y} _ 0$:
 - A Runge–Kutta tableau $(\mathbf{A}, \mathbf{b}, \mathbf{c})$ of $s$ stages achieves global order $p$ when its elementary weight polynomials match the rooted-tree Taylor coefficients up to order $p$, giving local truncation error $\mathcal{O}(h^{p+1})$ and global error $\mathcal{O}(h^p)$.
 - **Dormand–Prince 5(4)** (`ode.dopri45`) advances with the 5th-order 7-stage FSAL (*First Same As Last*, 6 effective evaluations per accepted step) solution while using the embedded 4th-order companion $\hat{\mathbf{b}}$ for PI step-size control, paired with 4th-order cubic Hermite dense output and Brent zero-crossing event detection.
 - **Störmer–Verlet / Velocity-Verlet** (`ode.stormer_verlet`) evolves separable Hamiltonian systems $H(\mathbf{q}, \mathbf{p}) = T(\mathbf{p}) + V(\mathbf{q})$ via an exact symplectic map whose Jacobian determinant equals $1$, conserving a shadow Hamiltonian $\tilde{H} = H + \mathcal{O}(h^2)$ with bounded oscillatory energy error over hundreds of orbits where standard RK4 drifts secularly.
@@ -184,7 +176,7 @@ $$
 For $y''(x) = p(x)y'(x) + q(x)y(x) + r(x)$ on $[a, b]$:
 - Second-order central differences with fictitious ghost nodes at Robin boundaries $\alpha y + \beta y' = g$ preserve global $\mathcal{O}(h^2)$ accuracy across both interior and boundary nodes via an $\mathcal{O}(n)$ tridiagonal Thomas solve; nonlinear $y'' = f(x, y, y')$ converges quadratically under damped Newton–Thomas iterations or secant shooting.
 - Discrete Sturm–Liouville operators $-(p y')' + q y = \lambda w y$ transform via $\mathbf{W}^{-1/2}\mathbf{A}\mathbf{W}^{-1/2}$ into symmetric tridiagonal eigenproblems recovering natural buckling and vibration modes $(m\pi / L)^2 + \mathcal{O}(m^4 h^2)$.
-- **Chebyshev spectral collocation** replaces local 3-point stencils with the dense $(N+1)\times(N+1)$ differentiation matrix $\mathbf{D}_N$ on $x_j = \cos(j\pi/N)$, converging exponentially at rate $\mathcal{O}(C^{-N})$ so $N = 16$ to $24$ points reach machine precision on analytic BVPs.
+- **Chebyshev spectral collocation** replaces local 3-point stencils with the dense $(N+1)\times(N+1)$ differentiation matrix $\mathbf{D} _ N$ on $x_j = \cos(j\pi/N)$, converging exponentially at rate $\mathcal{O}(C^{-N})$ so $N = 16$ to $24$ points reach machine precision on analytic BVPs.
 
 *Primary references:* Hairer, Nørsett & Wanner (1993); Hairer & Wanner (1996); Ascher & Petzold (1998); Trefethen (2000).
 
@@ -197,27 +189,23 @@ For $y''(x) = p(x)y'(x) + q(x)y(x) + r(x)$ on $[a, b]$:
 Von Neumann Fourier mode insertion $u_j^n = g^n e^{i k j \Delta x}$ characterizes linear constant-coefficient stability via $\lvert g(\xi)\rvert \le 1$ for all phase angles $\xi = k\Delta x \in [-\pi, \pi]$:
 - **1D Heat equation** $u_t = \kappa u_{xx}$ with Fourier number $r = \kappa\Delta t / \Delta x^2$: The parabolic $\theta$ scheme has amplification factor
 
-  $$
-  g(\xi) = \frac{1 - 4(1 - \theta)r\sin^2(\xi/2)}{1 + 4\theta r\sin^2(\xi/2)}.
-  $$
+$$g(\xi) = \frac{1 - 4(1 - \theta)r\sin^2(\xi/2)}{1 + 4\theta r\sin^2(\xi/2)}.$$
 
   Explicit FTCS at $\theta = 0$ requires $r \le \frac{1}{2}$; Crank–Nicolson at $\theta = \frac{1}{2}$ is second-order $\mathcal{O}(\Delta t^2 + \Delta x^2)$ and unconditionally A-stable with $\lvert g\rvert \le 1$ for all $r > 0$, though $g(\pi) \to -1$ as $r \to \infty$ (cured by Rannacher's two half-step Backward-Euler startup `rannacher=True`); Backward Euler at $\theta = 1$ is unconditionally L-stable. In 2D, **Peaceman–Rachford ADI** splits each step into two $\mathcal{O}(N)$ tridiagonal sweeps while retaining unconditional second-order stability.
-- **Wave, Advection & Burgers equations** — $u_{tt} = c^2 u_{xx}$, $u_t + a u_x = 0$, and $u_t + (\frac{1}{2}u^2) _x = 0$: Explicit leapfrog wave propagation and 1D advection require the **Courant–Friedrichs–Lewy (CFL)** domain-of-dependence condition $\lvert\nu\rvert \le 1$ where $\nu = c\Delta t / \Delta x$ or $a\Delta t / \Delta x$. By **Godunov's barrier theorem (1959)**, any *linear* monotone (oscillation-free) advection scheme is at most first-order accurate, introducing upwind numerical diffusion $\frac{1}{2}\lvert a\rvert\Delta x(1 - \lvert\nu\rvert)u_{xx}$. High-resolution finite-volume schemes equip Lax–Wendroff antidiffusive fluxes with nonlinear **Sweby TVD limiters** (`minmod`, `van_leer`, `mc`, `superbee`), satisfying $\operatorname{TV}(u^{n+1}) = \sum_j \lvert u_{j+1}^{n+1} - u_j^{n+1}\rvert \le \operatorname{TV}(u^n)$, while conservative **Godunov Riemann fluxes** (`godunov_flux`, `burgers`) propagate nonlinear shocks at the exact Rankine–Hugoniot speed.
+- **Wave, Advection & Burgers equations** — $u _ {tt} = c^2 u _ {xx}$, $u_t + a u_x = 0$, and $u_t + (\frac{1}{2}u^2) _ x = 0$: Explicit leapfrog wave propagation and 1D advection require the **Courant–Friedrichs–Lewy (CFL)** domain-of-dependence condition $\lvert\nu\rvert \le 1$ where $\nu = c\Delta t / \Delta x$ or $a\Delta t / \Delta x$. By **Godunov's barrier theorem (1959)**, any *linear* monotone (oscillation-free) advection scheme is at most first-order accurate, introducing upwind numerical diffusion $\frac{1}{2}\lvert a\rvert\Delta x(1 - \lvert\nu\rvert)u _ {xx}$. High-resolution finite-volume schemes equip Lax–Wendroff antidiffusive fluxes with nonlinear **Sweby TVD limiters** (`minmod`, `van_leer`, `mc`, `superbee`), satisfying $\operatorname{TV}(u^{n+1}) = \sum _ j \lvert u _ {j+1}^{n+1} - u _ j^{n+1}\rvert \le \operatorname{TV}(u^n)$, while conservative **Godunov Riemann fluxes** (`godunov_flux`, `burgers`) propagate nonlinear shocks at the exact Rankine–Hugoniot speed.
 
 ### 16. Elliptic PDEs and the Galerkin Finite Element Method (`fem`)
 
-Multiplying $-\nabla\cdot(\kappa\nabla u) = f$ on $\Omega \subset \mathbb{R}^2$ by a test function $v \in V_0 = \{v \in H^1(\Omega) : v|_{\Gamma_D} = 0\}$ and integrating by parts via Green's identity lowers derivative requirements from second to first order and incorporates Neumann/Robin fluxes $\kappa\frac{\partial u}{\partial n} = g_N - h_c(u - u_\infty)$ naturally into the boundary integral:
+Multiplying $-\nabla\cdot(\kappa\nabla u) = f$ on $\Omega \subset \mathbb{R}^2$ by a test function $v \in V_0 = \lbrace v \in H^1(\Omega) : v\rvert _ {\Gamma_D} = 0\rbrace$ and integrating by parts via Green's identity lowers derivative requirements from second to first order and incorporates Neumann/Robin fluxes $\kappa\frac{\partial u}{\partial n} = g_N - h_c(u - u_\infty)$ naturally into the boundary integral:
 
 $$
 \int_\Omega \kappa\nabla u \cdot \nabla v \ \mathrm{d}\Omega + \int_{\Gamma_R} h_c u v \ \mathrm{d}\Gamma = \int_\Omega f v \ \mathrm{d}\Omega + \int_{\Gamma_N} g_N v \ \mathrm{d}\Gamma + \int_{\Gamma_R} h_c u_\infty v \ \mathrm{d}\Gamma.
 $$
 
-Over 1D Lagrange/Hermite elements (`solve_1d`, `beam`, `beam_modes`) and 2D conforming triangulations $\mathcal{T}_h$ of piecewise-linear $P_1$ hat functions $\{\varphi_i\} _{i=1}^{N_h}$ (`poisson_p1`):
+Over 1D Lagrange/Hermite elements (`solve_1d`, `beam`, `beam_modes`) and 2D conforming triangulations $\mathcal{T} _ h$ of piecewise-linear $P_1$ hat functions $\{\varphi_i\} _ {i=1}^{N_h}$ (`poisson_p1`):
 - Constant element gradients $\nabla\varphi_\alpha = \frac{1}{2\lvert K\rvert}[y_\beta - y_\gamma,\ x_\gamma - x_\beta]^\top$ assemble local $3 \times 3$ SPD element stiffness blocks $K_{\alpha\beta}^{(e)} = \kappa_e \lvert K\rvert \nabla\varphi_\alpha \cdot \nabla\varphi_\beta$ (evaluating constant or spatially varying $\kappa(x, y)$ at element centroids) into the global SPD system $\mathbf{K}\mathbf{u} = \mathbf{f}$.
 - **Céa's Lemma + Aubin–Nitsche Duality:** Because $u_h$ is the exact energy-orthogonal projection of $u$ onto $V_h$, $P_1$ elements pass Iron's linear **patch test** up to machine precision on arbitrary triangles and converge on smooth $H^2(\Omega)$ solutions (measured via 7-point degree-5 Dunavant quadrature in `errors_2d`) at optimal rates
 
-  $$
-  \lVert\nabla(u - u_h)\rVert_{L^2(\Omega)} \le C_1 h \lvert u\rvert_{H^2(\Omega)}, \qquad \lVert u - u_h\rVert_{L^2(\Omega)} \le C_2 h^2 \lvert u\rvert_{H^2(\Omega)}.
-  $$
+$$\lVert\nabla(u - u_h)\rVert_{L^2(\Omega)} \le C_1 h \lvert u\rvert_{H^2(\Omega)}, \qquad \lVert u - u_h\rVert_{L^2(\Omega)} \le C_2 h^2 \lvert u\rvert_{H^2(\Omega)}.$$
 
 *Primary references:* Courant, Friedrichs & Lewy (1928); Peaceman & Rachford (1955); Harten (1983); LeVeque (2002, 2007); Hughes (2000); Dunavant (1985).

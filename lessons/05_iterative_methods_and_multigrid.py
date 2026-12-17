@@ -71,8 +71,8 @@ from engnumeric import iterative as it, linalg as la
 #
 # Iteration (5.1) converges from every $\mathbf{x}^{(0)}$ if and only if its spectral radius
 # $\rho(\mathbf{G}) = \max_i \lvert \lambda_i(\mathbf{G}) \rvert < 1$. On the 1D and 2D model
-# Poisson grids with spacing $h = 1 / (m + 1)$, $\rho(\mathbf{G}_J) = \cos(\pi h) \approx 1 - \frac{1}{2}\pi^2 h^2$
-# and $\rho(\mathbf{G} _{GS}) = \rho(\mathbf{G} _J)^2 \approx 1 - \pi^2 h^2$. By Young's theorem for
+# Poisson grids with spacing $h = 1 / (m + 1)$, $\rho(\mathbf{G} _ J) = \cos(\pi h) \approx 1 - \frac{1}{2}\pi^2 h^2$
+# and $\rho(\mathbf{G} _ {GS}) = \rho(\mathbf{G} _ J)^2 \approx 1 - \pi^2 h^2$. By Young's theorem for
 # consistently ordered matrices, choosing the optimal over-relaxation factor
 #
 # $$
@@ -84,12 +84,12 @@ from engnumeric import iterative as it, linalg as la
 #
 # ### Krylov Subspaces, Preconditioned CG, GMRES, and BiCGSTAB
 #
-# Given initial residual $\mathbf{r} _0 = \mathbf{b} - \mathbf{A}\mathbf{x} _0$, step $k$ of a Krylov
-# method searches the affine subspace $\mathbf{x} _0 + \mathcal{K} _k(\mathbf{A}, \mathbf{r} _0)$ where
-# $\mathcal{K} _k = \operatorname{span}\{\mathbf{r} _0, \mathbf{A}\mathbf{r} _0, \dots, \mathbf{A}^{k-1}\mathbf{r} _0\}$:
+# Given initial residual $\mathbf{r} _ 0 = \mathbf{b} - \mathbf{A}\mathbf{x} _ 0$, step $k$ of a Krylov
+# method searches the affine subspace $\mathbf{x} _ 0 + \mathcal{K} _ k(\mathbf{A}, \mathbf{r} _ 0)$ where
+# $\mathcal{K} _ k = \operatorname{span}\{\mathbf{r} _ 0, \mathbf{A}\mathbf{r} _ 0, \dots, \mathbf{A}^{k-1}\mathbf{r} _ 0\}$:
 #
 # - **Preconditioned Conjugate Gradients (SPD matrices):** Minimises the energy norm
-#   $\lVert \mathbf{e} _k \rVert_{\mathbf{A}} = (\mathbf{e} _k^{\mathsf{T}}\mathbf{A}\mathbf{e} _k)^{1/2}$
+#   $\lVert \mathbf{e} _ k \rVert _ {\mathbf{A}} = (\mathbf{e} _ k^{\mathsf{T}}\mathbf{A}\mathbf{e} _ k)^{1/2}$
 #   using a three-term recurrence. With preconditioner $\mathbf{M} \approx \mathbf{A}$ and effective
 #   condition number $\kappa = \kappa_2(\mathbf{M}^{-1/2}\mathbf{A}\mathbf{M}^{-1/2})$, Chebyshev
 #   polynomial bounds guarantee
@@ -99,9 +99,9 @@ from engnumeric import iterative as it, linalg as la
 # $$
 #
 # - **GMRES(m) and BiCGSTAB (nonsymmetric matrices):** GMRES builds an orthonormal basis
-#   $\mathbf{V}_k$ of $\mathcal{K}_k$ via Arnoldi's modified Gram–Schmidt process
-#   ( $\mathbf{A}\mathbf{V} _k = \mathbf{V} _{k+1}\tilde{\mathbf{H}} _k$ ) and minimises the Euclidean
-#   residual $\lVert \mathbf{b} - \mathbf{A}\mathbf{x} _k \rVert_2 = \lVert \beta\mathbf{e} _1 - \tilde{\mathbf{H}} _k\mathbf{y} \rVert_2$,
+#   $\mathbf{V} _ k$ of $\mathcal{K} _ k$ via Arnoldi's modified Gram–Schmidt process
+#   ( $\mathbf{A}\mathbf{V} _ k = \mathbf{V} _ {k+1}\tilde{\mathbf{H}} _ k$ ) and minimises the Euclidean
+#   residual $\lVert \mathbf{b} - \mathbf{A}\mathbf{x} _ k \rVert_2 = \lVert \beta\mathbf{e} _ 1 - \tilde{\mathbf{H}} _ k\mathbf{y} \rVert_2$,
 #   guaranteeing monotone residual decrease at $\mathcal{O}(m N)$ storage per restart cycle of length
 #   $m$. BiCGSTAB replaces the growing Arnoldi basis with two matrix-vector products and fixed
 #   storage per step, trading monotone decay for constant memory.
@@ -110,10 +110,10 @@ from engnumeric import iterative as it, linalg as la
 #
 # On $-\nabla^2 u = f$ with spacing $h$, weighted Jacobi with $\omega = \frac{2}{3}$ (1D) or
 # $\omega = \frac{4}{5}$ (2D) damps oscillatory Fourier modes ( $\theta \in [\pi/2, \pi]$ ) strongly in
-# $\nu_1 \approx 2$ sweeps, leaving a smooth residual $r_h = f_h - \mathbf{A} _h u_h$. Restricting
-# $r_h$ to spacing $2h$ via full weighting $r_{2h} = \mathcal{I} _h^{2h} r_h$, solving the coarse
-# defect equation $\mathbf{A} _{2h} e_{2h} = r_{2h}$ recursively, prolongating via linear/bilinear
-# interpolation $u_h \leftarrow u_h + \mathcal{I} _{2h}^h e_{2h}$, and applying $\nu_2$ post-smoothing
+# $\nu_1 \approx 2$ sweeps, leaving a smooth residual $r_h = f_h - \mathbf{A} _ h u_h$. Restricting
+# $r_h$ to spacing $2h$ via full weighting $r_{2h} = \mathcal{I} _ h^{2h} r_h$, solving the coarse
+# defect equation $\mathbf{A} _ {2h} e_{2h} = r_{2h}$ recursively, prolongating via linear/bilinear
+# interpolation $u_h \leftarrow u_h + \mathcal{I} _ {2h}^h e_{2h}$, and applying $\nu_2$ post-smoothing
 # sweeps forms one **V-cycle**:
 #
 # $$
@@ -125,8 +125,8 @@ from engnumeric import iterative as it, linalg as la
 # | $\mathbf{D}, -\mathbf{L}, -\mathbf{U}$ | Diagonal, strictly lower, and strictly upper parts of $\mathbf{A}$ | Matrix units |
 # | $\mathbf{G}, \rho(\mathbf{G})$ | Stationary iteration matrix and its spectral radius $\max \lvert \lambda_i \rvert$ | Dimensionless; converges iff $\rho(\mathbf{G}) < 1$ |
 # | $\omega, \omega_{\text{opt}}$ | SOR relaxation parameter and Young's optimal value | Dimensionless, $\omega \in (0, 2)$ for SPD $\mathbf{A}$ |
-# | $\mathcal{K} _k(\mathbf{A}, \mathbf{r} _0)$ | Dimension $k$ Krylov subspace generated by $\mathbf{A}$ and $\mathbf{r}_0$ | Subspace of $\mathbb{R}^N$ |
-# | $\mathcal{I} _h^{2h}, \mathcal{I} _{2h}^h$ | Full-weighting restriction and linear/bilinear prolongation operators | Grid transfer maps between $h$ and $2h$ |
+# | $\mathcal{K} _ k(\mathbf{A}, \mathbf{r} _ 0)$ | Dimension $k$ Krylov subspace generated by $\mathbf{A}$ and $\mathbf{r} _ 0$ | Subspace of $\mathbb{R}^N$ |
+# | $\mathcal{I} _ h^{2h}, \mathcal{I} _ {2h}^h$ | Full-weighting restriction and linear/bilinear prolongation operators | Grid transfer maps between $h$ and $2h$ |
 # | $k_{\text{plate}}, q, T$ | Plate thermal conductivity, volumetric heat source, and temperature rise | $\text{W/(m K)}, \text{ W/m}^3, \text{ K}$ |
 #
 # ### Worked Arithmetic Example
@@ -135,12 +135,12 @@ from engnumeric import iterative as it, linalg as la
 # sweeps do Jacobi, Gauss–Seidel, and optimal SOR require to reduce the error by $10^{-8}$?
 #
 # 1. **Spectral radii from equation (5.2):**
-#    $\rho_J = \cos(\pi / 31) = 0.994869$, $\rho_{GS} = \rho_J^2 = 0.989765$, and
+#    $\rho_J = \cos(\pi / 31) = 0.994869$, $\rho_{GS} = \rho_J^2 = 0.989764$, and
 #    $\omega_{\text{opt}} = 2 / (1 + \sin(\pi / 31)) = 1.816236$, giving
 #    $\rho_{\text{SOR}} = \omega_{\text{opt}} - 1 = 0.816236$.
 # 2. **Predicted asymptotic sweep counts:** $k \approx \ln(10^{-8}) / \ln\rho$ gives
 #    - Jacobi: $-18.4207 / \ln(0.994869) \approx 3581$ sweeps.
-#    - Gauss–Seidel: $-18.4207 / \ln(0.989765) \approx 1791$ sweeps (exactly half of Jacobi).
+#    - Gauss–Seidel: $-18.4207 / \ln(0.989764) \approx 1791$ sweeps (exactly half of Jacobi).
 #    - Optimal SOR: $-18.4207 / \ln(0.816236) \approx 91$ sweeps (nearly $40\times$ faster than Jacobi).
 
 # %% [markdown]
@@ -203,8 +203,8 @@ print(f"2D Poisson (400 DOFs) IC(0)-PCG converged in {ref_pcg.iterations} steps;
 # > - **Restarted GMRES stagnation and BiCGSTAB recursive-residual drift:** Truncating the
 # >   Arnoldi basis too aggressively in `GMRES(m)` discards Krylov directions and stalls, while
 # >   large intermediate spikes in BiCGSTAB can cause the recursively updated residual
-# >   $\mathbf{r} _k = \mathbf{s} _k - \omega_k\mathbf{t} _k$ to drift from the true residual
-# >   $\mathbf{b} - \mathbf{A}\mathbf{x}_k$. Always verify $\lVert \mathbf{b} - \mathbf{A}\hat{\mathbf{x}} \rVert_2$
+# >   $\mathbf{r} _ k = \mathbf{s} _ k - \omega_k\mathbf{t} _ k$ to drift from the true residual
+# >   $\mathbf{b} - \mathbf{A}\mathbf{x} _ k$. Always verify $\lVert \mathbf{b} - \mathbf{A}\hat{\mathbf{x}} \rVert_2$
 # >   after termination on strongly advective systems.
 #
 # ## 4. Library Workflow and Publication Visuals
@@ -215,7 +215,7 @@ print(f"2D Poisson (400 DOFs) IC(0)-PCG converged in {ref_pcg.iterations} steps;
 # problem against our hand-calculated spectral radii; then compare unpreconditioned CG,
 # Jacobi-preconditioned CG, and `IC(0)` preconditioned CG on a $30 \times 30$ 2D Poisson
 # grid ( $900$ unknowns); and finally test full GMRES, restarted $\mathrm{GMRES}(20)$, and BiCGSTAB
-# on a 1D convection–diffusion operator $\mathbf{C} = \mathbf{A} _{\text{diff}} + \mathrm{Pe} _{\text{half}}(\mathbf{S} _{+} - \mathbf{S} _{-})$.
+# on a 1D convection–diffusion operator $\mathbf{C} = \mathbf{A} _ {\text{diff}} + \mathrm{Pe} _ {\text{half}}(\mathbf{S} _ {+} - \mathbf{S} _ {-})$.
 
 # %%
 n1d = 30
@@ -273,9 +273,9 @@ table(solver_rows, ["Problem and Solver", "Asymptotic factor", "Iterations", "Fi
 # #### How to Read the Iterative Solver Benchmark Table
 #
 # - **Stationary spectral radii match observed counts:** On 1D Poisson, squaring $\rho_J = 0.99487$ to
-#   $\rho_{GS} = 0.98977$ cuts sweeps almost in half (`3265` to `1634`), while Young's optimal SOR
-#   ( $\rho = 0.81624$ ) finishes in `110` sweeps.
-# - **Why `CG` and `Jacobi-PCG` tie at `96` iterations while `IC(0)-PCG` drops to `33`:** Because
+#   $\rho_{GS} = 0.98976$ cuts sweeps almost in half (`3564` to `1783`), while Young's optimal SOR
+#   ( $\rho = 0.81624$ ) finishes in `115` sweeps.
+# - **Why `CG` and `Jacobi-PCG` tie at `95` iterations while `IC(0)-PCG` drops to `33`:** Because
 #   `poisson2d(30)` has constant diagonal $4$, diagonal scaling leaves all eigenvalue ratios intact;
 #   zero-fill Incomplete Cholesky approximates the inverse Laplacian factors and cuts iterations by
 #   nearly two-thirds.
@@ -393,24 +393,24 @@ show_figure(fig, "ch05_multigrid_scaling_and_heated_plate")
 # %% [markdown]
 # **Figure 5.2.** (a) Grid-independent residual contraction of geometric multigrid V-cycles across $15^2$ to $127^2$ interior unknowns. (b) Steady two-dimensional temperature distribution in a dual-source heated plate solved by `iterative.multigrid`.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 5.1 and 5.2
 #
-# - **Figure 1(a) — Stationary splittings versus Preconditioned CG:** On semi-log axes, stationary
+# - **Figure 5.1(a) — Stationary splittings versus Preconditioned CG:** On semi-log axes, stationary
 #   methods trace straight lines with slopes $\log_{10}\rho(\mathbf{G})$: Jacobi and Gauss–Seidel
 #   crawl downward near slope zero, whereas Young's optimal SOR drops steeply to $10^{-8}$ at iteration
-#   110. On the 900-unknown 2D Poisson problem, `IC(0)` preconditioned CG (crimson) outpaces
+#   115. On the 900-unknown 2D Poisson problem, `IC(0)` preconditioned CG (crimson) outpaces
 #   unpreconditioned CG (coral dash-dot) nearly three-fold.
-# - **Figure 1(b) — Nonsymmetric Krylov histories:** Full GMRES (cobalt) decreases monotonically at
-#   every step because each iterate minimises $\lVert \mathbf{r} _k \rVert_2$ over an expanding
+# - **Figure 5.1(b) — Nonsymmetric Krylov histories:** Full GMRES (cobalt) decreases monotonically at
+#   every step because each iterate minimises $\lVert \mathbf{r} _ k \rVert_2$ over an expanding
 #   subspace. Restarted $\mathrm{GMRES}(20)$ (plum dashed) exhibits kinked plateaus every 20 steps
 #   where basis truncation discards directional history. BiCGSTAB (crimson) oscillates locally — spikes
 #   are normal because it enforces Petrov–Galerkin biorthogonality rather than norm minimisation —
 #   before plunging to $10^{-10}$ at step 115.
-# - **Figure 2(a) — Grid-independent multigrid scaling:** Increasing unknowns $71\times$ from
+# - **Figure 5.2(a) — Grid-independent multigrid scaling:** Increasing unknowns $71\times$ from
 #   $N = 225$ to $N = 16{,}129$ leaves the V-cycle convergence lines nearly superimposed at a reduction
-#   factor of $\approx 0.16$ per cycle (12–13 cycles to $10^{-10}$ ), proving $\mathcal{O}(N)$ total
+#   factor of $\approx 0.16$ per cycle (13–14 cycles to $10^{-10}$ ), proving $\mathcal{O}(N)$ total
 #   work.
-# - **Figure 2(b) — Steady temperature distribution in the aluminium cold plate:** Computed on the
+# - **Figure 5.2(b) — Steady temperature distribution in the aluminium cold plate:** Computed on the
 #   $63 \times 63$ interior grid via `iterative.multigrid`, the two asymmetric heat modules create
 #   distinct thermal plumes peaking at $4.88\text{ K}$ above the cooled $0\text{ K}$ edges, with
 #   smooth diffusive coupling between quadrants resolved in 14 V-cycles.
@@ -421,10 +421,10 @@ show_figure(fig, "ch05_multigrid_scaling_and_heated_plate")
 #
 # | Failure Mode | Physical / Algorithmic Cause | Numerical Consequence | Preventive Action / Diagnostic Check |
 # | :--- | :--- | :--- | :--- |
-# | **SOR instability (omega >= 2)** | Setting over-relaxation parameter outside $(0, 2)$ | $\rho(\mathbf{G} _{\text{SOR}}) \ge \lvert \omega - 1 \rvert \ge 1$; iterates blow up exponentially | Keep $\omega \in [1, 2)$ and estimate $\rho_J$ coarsely before applying Young's formula (5.2) |
+# | **SOR instability (omega >= 2)** | Setting over-relaxation parameter outside $(0, 2)$ | $\rho(\mathbf{G} _ {\text{SOR}}) \ge \lvert \omega - 1 \rvert \ge 1$; iterates blow up exponentially | Keep $\omega \in [1, 2)$ and estimate $\rho_J$ coarsely before applying Young's formula (5.2) |
 # | **IC(0) pivot breakdown** | Applying zero-fill Incomplete Cholesky to general SPD matrices that are not M-matrices | Dropped off-diagonal fill subtracts too much from a diagonal pivot ( $L_{kk}^2 \le 0$ ) | Add a small diagonal shift $\mathbf{A} + \alpha \operatorname{diag}(\mathbf{A})$ or use modified IC / algebraic multigrid |
-# | **BiCGSTAB shadow-residual breakdown** | $\hat{\mathbf{r}} _0^{\mathsf{T}}\mathbf{r} _k \approx 0$ or $\omega_k \approx 0$ on strongly skew-symmetric advection | Iteration terminates early with `message="breakdown"` or stagnates | Switch to preconditioned $\mathrm{GMRES}(m)$ with larger restart window $m$ or BiCGSTAB( $\ell$ ) |
-# | **Constant-coefficient geometric MG on jumping media** | Using uniform Laplacian coarse operators when conductivity $k(\mathbf{x})$ jumps $100\times$ across material interfaces | Coarse correction violates flux continuity $k_{-} \partial_n T_{-} = k_{+} \partial_n T_{+}$, leaving $\mathcal{O}(1)$ error | Use Galerkin coarse operators $\mathbf{A} _{2h} = \mathcal{I} _h^{2h}\mathbf{A} _h\mathcal{I} _{2h}^h$ or Algebraic Multigrid (AMG) |
+# | **BiCGSTAB shadow-residual breakdown** | $\hat{\mathbf{r}} _ 0^{\mathsf{T}}\mathbf{r} _ k \approx 0$ or $\omega_k \approx 0$ on strongly skew-symmetric advection | Iteration terminates early with `message="breakdown"` or stagnates | Switch to preconditioned $\mathrm{GMRES}(m)$ with larger restart window $m$ or BiCGSTAB( $\ell$ ) |
+# | **Constant-coefficient geometric MG on jumping media** | Using uniform Laplacian coarse operators when conductivity $k(\mathbf{x})$ jumps $100\times$ across material interfaces | Coarse correction violates flux continuity $k_{-} \partial_n T_{-} = k_{+} \partial_n T_{+}$, leaving $\mathcal{O}(1)$ error | Use Galerkin coarse operators $\mathbf{A} _ {2h} = \mathcal{I} _ h^{2h}\mathbf{A} _ h\mathcal{I} _ {2h}^h$ or Algebraic Multigrid (AMG) |
 #
 # ### Key Takeaways
 #
@@ -467,10 +467,10 @@ show_figure(fig, "ch05_multigrid_scaling_and_heated_plate")
 # <summary><strong>Self-Check Question 3: Why does full GMRES guarantee a non-increasing residual norm at every step, whereas BiCGSTAB's residual norm often spikes upward before converging?</strong></summary>
 #
 # At step $k$, full GMRES solves a least-squares problem that explicitly minimises
-# $\lVert \mathbf{b} - \mathbf{A}\mathbf{x} \rVert_2$ over $\mathbf{x} _0 + \mathcal{K} _k$; because
-# $\mathcal{K} _k \subseteq \mathcal{K} _{k+1}$, the minimum over a larger nested space can never exceed
-# the previous minimum. BiCGSTAB avoids storing the full orthonormal basis $\mathbf{V}_k$ by enforcing
-# short-recurrence biorthogonality against a shadow vector $\hat{\mathbf{r}}_0$ combined with a local
+# $\lVert \mathbf{b} - \mathbf{A}\mathbf{x} \rVert_2$ over $\mathbf{x} _ 0 + \mathcal{K} _ k$; because
+# $\mathcal{K} _ k \subseteq \mathcal{K} _ {k+1}$, the minimum over a larger nested space can never exceed
+# the previous minimum. BiCGSTAB avoids storing the full orthonormal basis $\mathbf{V} _ k$ by enforcing
+# short-recurrence biorthogonality against a shadow vector $\hat{\mathbf{r}} _ 0$ combined with a local
 # 1D minimal-residual step, which loses global norm monotonicity in exchange for $\mathcal{O}(N)$
 # fixed memory.
 # </details>
@@ -494,7 +494,7 @@ show_figure(fig, "ch05_multigrid_scaling_and_heated_plate")
 #    $k = 100$ for $x \ge 0.5$. Compare matrix condition number, unpreconditioned CG iterations, and
 #    `ic_preconditioner` CG iterations (`tol = 1e-8`). Then pass the right-hand side directly to
 #    `iterative.multigrid` (whose internal stencil assumes constant $k = 1$ ) and evaluate the relative
-#    residual $\lVert \mathbf{A} _{\text{comp}}\mathbf{u} _{\text{mg}} - \mathbf{b} \rVert_2 / \lVert \mathbf{b} \rVert_2$,
+#    residual $\lVert \mathbf{A} _ {\text{comp}}\mathbf{u} _ {\text{mg}} - \mathbf{b} \rVert_2 / \lVert \mathbf{b} \rVert_2$,
 #    explaining why constant-coefficient geometric multigrid fails on jumping coefficients and how
 #    operator-dependent or algebraic multigrid fixes it.
 # 3. **[Extend] Two-grid defect-correction cycle from scratch in 1D:**

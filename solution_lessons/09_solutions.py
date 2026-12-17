@@ -110,10 +110,10 @@ table(
 #
 # - **Why zero-padding leaves `Peaks in 592-606 Hz = 1`:** Although zero-padding reduces the
 #   *plotting grid step* `df` from $4.000\text{ Hz}$ to $0.500\text{ Hz}$, the single merged crest
-#   at $598.5\text{ Hz}$ ( $0.453\text{ g}$ ) shows that the $598\text{ Hz}$ bearing alias and
+#   at $598.0\text{ Hz}$ ( $0.440\text{ g}$ ) shows that the $598\text{ Hz}$ bearing alias and
 #   $600\text{ Hz}$ gear sideband remain fused together. Constructive interference over the short
-#   $0.25\text{ s}$ window even inflates the merged peak height to $0.453\text{ g}$ (compared with
-#   $0.399\text{ g}$ and $0.148\text{ g}$ individually), tempting an analyst to misdiagnose severe
+#   $0.25\text{ s}$ window even inflates the merged peak height to $0.440\text{ g}$ (compared with
+#   $0.407\text{ g}$ and $0.151\text{ g}$ individually), tempting an analyst to misdiagnose severe
 #   tooth damage when the dominant contributor is actually an un-filtered bearing tone.
 # - **Exact interpolation check (`a_pad[::8] == a_short`):** Every eighth bin of the zero-padded
 #   transform matches the unpadded $0.25\text{ s}$ spectrum to $12$ digits, confirming algebraically
@@ -223,14 +223,14 @@ panel_label(axes[1], "(b)", "Hilbert envelope demodulation")
 show_figure(fig, "sol09_gearbox_padding_and_envelope")
 
 # %% [markdown]
-# **Figure S9.1.** (a) Zero-padding interpolation of a fixed window versus true frequency-resolution gain from longer observation time. (b) Analytic-signal Hilbert envelope demodulation of bearing fault impacts.
+# **Figure S9.1.** (a) Zero-padding interpolation of a fixed window versus true frequency-resolution gain from longer observation time. (b) Analytic-signal Hilbert envelope demodulation of the gear-mesh passband separating the $25.0\text{ Hz}$ shaft tooth-fault modulation from the $23.0\text{ Hz}$ bearing-alias beat.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **True shaft fault (`25.0 Hz`, `0.278 g`) versus alias beat (`23.0 Hz`, `0.381 g`):** The
+# - **True shaft fault (`25.0 Hz`, `0.264 g`) versus alias beat (`23.0 Hz`, `0.394 g`):** The
 #   $25.0\text{ Hz}$ peak matches the $1500\text{ rpm}$ shaft speed and confirms that the damaged
 #   tooth resides on the 23-tooth gear mounted on that shaft. However, the *strongest* line in the
-#   envelope spectrum is $23.0\text{ Hz}$ ( $0.381\text{ g}$ ), plus second-order beat cross-terms near
+#   envelope spectrum is $23.0\text{ Hz}$ ( $0.394\text{ g}$ ), plus second-order beat cross-terms near
 #   $46.0\text{ Hz}$. An engineer unaware of the $598\text{ Hz}$ bearing alias inside the
 #   $(540, 610)\text{ Hz}$ passband might search in vain for a nonexistent $23\text{ Hz}$
 #   ( $1380\text{ rpm}$ ) auxiliary shaft. Inspecting the narrowband spectrum before blind envelope
@@ -240,7 +240,7 @@ show_figure(fig, "sol09_gearbox_padding_and_envelope")
 #
 # - **Panel (a) — Exercise 1 zero-padding verification:** The dashed crimson zero-padded curve passes
 #   smoothly through every black circle of the unpadded $0.25\text{ s}$ DFT, interpolating a single
-#   broad hump around $598.5\text{ Hz}$, whereas only the solid cobalt $2.0\text{ s}$ spectrum splits
+#   broad hump around $598.0\text{ Hz}$, whereas only the solid cobalt $2.0\text{ s}$ spectrum splits
 #   the $598.0\text{ Hz}$ alias cleanly from the $600.0\text{ Hz}$ sideband.
 # - **Panel (b) — Exercise 2 Hilbert envelope spectrum:** Demodulating the $(540, 610)\text{ Hz}$
 #   passband shifts the $575 \pm 25\text{ Hz}$ sideband pair down to $25.0\text{ Hz}$ while

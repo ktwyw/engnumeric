@@ -2,6 +2,17 @@
 
 All notable changes to `engnumeric` are documented in this file.
 
+## [1.2.1] - 2026-12-17
+
+### Fixed
+- **1-to-1 Prose, Caption, and Stored-Output Numerical Audit (`lessons/00_*.py`–`17_*.py`, `solution_lessons/00_solutions.py`–`17_solutions.py`, `docs/THEORY.md`)**:
+  - Reconciled every prose benchmark, formula, and figure caption with exact executed notebook outputs across all 36 notebooks: corrected Chapter 01 decimal-precision wording, Chapter 02 four-bar linkage initial guess and Pratt truss parameter summaries, Chapter 05 Jacobi/Gauss–Seidel/SOR/PCG iteration and residual narratives, Chapter 07 spline/B-spline/RBF captions, Chapter 08 FFT window-leakage and autocorrelation captions, Chapter 09 quadrature node/order wording, Chapter 11 constrained/DE optimization step counts and global minimum values, Chapter 12 Dormand–Prince/Adams/BDF/Radau step and function-evaluation counts, Chapter 14 Chebyshev spectral collocation error magnitudes, Chapter 15 heat-equation initial-condition and Burgers shock-formation wording, Chapter 16 beam/Poisson FEM assembly and convergence captions, and Chapter 17 cooling-fin parameter sensitivity and design trade-off reporting, alongside worked-solution captions and `docs/THEORY.md` check count (`400` automated checks).
+  - Standardized all chapter figure reading guides (`### How to Read Figures X.1 and X.2` with bold `**Figure X.1(a)**`–`**Figure X.2(b)**` callouts) across Chapters `00`–`17`, removed academic-year labels and informal headings across `docs/intro.md`, `docs/syllabus.md`, `docs/notation.md`, and all 36 notebooks, and synchronized every stored notebook preamble banner to `engnumeric 1.2.1 ready`.
+- **GitHub GFM + MyST Dual-Compatible Markdown & Inline Math (`docs/`, `lessons/`, `solution_lessons/`, `tools/check_notebooks.py`)**:
+  - Replaced raw MyST admonition directives (`tip`, `note`, `important`) in `docs/intro.md` and `docs/notation.md` with GitHub/MyST-compatible `> [!TIP]`, `> [!NOTE]`, and `> [!IMPORTANT]` alerts, unindented list-nested `$$...$$` display math blocks in `docs/THEORY.md`, eliminated CommonMark `_` and `*...*` emphasis collisions across `$...$` inline math by padding punctuation-adjacent subscripts (` _ `), replaced inline `\begin{bmatrix}...\end{bmatrix}` environments with single-line or display math, and hardened `tools/check_notebooks.py` (including `docs/VALIDATION.md`).
+- **Publication Figure Layout & Label Refinements (`lessons/`, `solution_lessons/`, `docs/images/gallery_*.png`)**:
+  - Eliminated legend, annotation, title, and panel-badge overlaps across Chapters `00`, `01`, `06`, `07`, `10`, `12`, `13`, `15`, `16`, and `17` and Worked Solutions `01`, `02`, `06`, `07`, `12`, `13`, `15`, and `17`, and regenerated the synchronized `docs/images/gallery_*.png` chapter panels.
+
 ## [1.2.0] - 2026-12-16
 
 ### Added

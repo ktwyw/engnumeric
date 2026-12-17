@@ -350,7 +350,7 @@ show_figure(fig, "ch00_convergence_and_flops")
 # %% [markdown]
 # **Figure 0.1.** (a) Semi-logarithmic root-error trajectories comparing linear bisection against superlinear secant and quadratic Newton iterations. (b) Asymptotic floating-point operation scaling contrasting dense LU factorisation at $\frac{2}{3}n^3$ flops with $2n^2$ triangular back-substitutions.
 #
-# ### Reproducible Experiments, Grid Convergence, and Bundled Course Datasets
+# ### Reproducible Experiments, Grid Convergence, and Bundled Engineering Datasets
 #
 # Every stochastic or noisy test in `engnumeric` uses an explicitly seeded PCG64 generator
 # `np.random.default_rng(seed)` so results reproduce bit-for-bit across runs. In addition,
@@ -401,7 +401,7 @@ fig, axes = figure(1, 2)
 axes[0].loglog(ns_quad, err_trap, "o-", color=COLORS["cobalt"], ms=4.5, label="Composite trapezoid ($O(n^{-2})$)")
 axes[0].loglog(ns_quad, err_simp, "s-", color=COLORS["crimson"], ms=4.5, label="Composite Simpson ($O(n^{-4})$)")
 slope_triangle(axes[0], 180.0, 3.5e-4, -2.0, width_decades=0.45, label="slope $-2$", above=True, color=COLORS["cobalt"])
-slope_triangle(axes[0], 64.0, 3.0e-7, -4.0, width_decades=0.42, label="slope $-4$", above=False, color=COLORS["crimson"])
+slope_triangle(axes[0], 64.0, 1.0e-7, -4.0, width_decades=0.42, label="slope $-4$", above=False, color=COLORS["crimson"])
 axes[0].set_xlabel("Subinterval count $n = 1 / h$ (-)")
 axes[0].set_ylabel("Quadrature error $|I_n - I_{\\mathrm{exact}}|$ (-)")
 axes[0].set_xlim(11.0, 3000.0)
@@ -435,29 +435,29 @@ axes[1].set_ylabel("Steady fin temperature $T$ ($^\\circ$C)")
 axes[1].set_xlim(-4.0, 104.0)
 axes[1].set_ylim(54.0, 83.0)
 axes[1].legend(loc="upper right", fontsize=7.3)
-panel_label(axes[1], "(b)", "Course dataset audit: cooling fin")
+panel_label(axes[1], "(b)", "Telemetry audit: cooling fin")
 
 show_figure(fig, "ch00_quadrature_and_fin_dataset")
 
 # %% [markdown]
 # **Figure 0.2.** (a) Log-log mesh-refinement slopes of composite trapezoid at $\mathcal{O}(n^{-2})$ and composite Simpson at $\mathcal{O}(n^{-4})$ quadrature against exact integral (0.1). (b) Aluminium pin-fin telemetry audit (`fin_temperatures.csv`, synthetic data) restoring the Kelvin-offset channel and flagging the dead sensor.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 0.1 and 0.2
 #
-# - **Figure 1(a) — Semi-logarithmic iteration trajectories:** On semi-log axes, bisection (cerulean
+# - **Figure 0.1(a) — Semi-logarithmic iteration trajectories:** On semi-log axes, bisection (cerulean
 #   circles) fluctuates just beneath the straight dashed $2^{-k}$ bracket bound, gaining roughly
 #   $0.301$ decimal digits per step. Secant (coral squares) and Newton (cobalt triangles) curve
 #   steeply downward — the visual hallmark of superlinear convergence $p > 1$ — reaching machine
 #   precision in $8$ and $6$ steps, respectively.
-# - **Figure 1(b) — Log-log operation counts:** Power laws $W(n) = c n^\alpha$ appear as straight
+# - **Figure 0.1(b) — Log-log operation counts:** Power laws $W(n) = c n^\alpha$ appear as straight
 #   lines of slope $\alpha$ on log-log axes. The slope-3 LU factorisation curve outgrows the slope-2
 #   triangular-solve curve rapidly: at $n = 4096$, factoring costs $4.6 \times 10^{10}$ flops
 #   whereas each new right-hand side costs $3.4 \times 10^7$ flops (over $1{,}360$ times cheaper).
-# - **Figure 2(a) — Mesh-refinement verification against exact integral (0.1):** Doubling $n$ cuts
+# - **Figure 0.2(a) — Mesh-refinement verification against exact integral (0.1):** Doubling $n$ cuts
 #   the composite trapezoid error by $2^2 = 4$ (slope $-2$ ) and the composite Simpson error by
-#   $2^4 = 16$ (slope $-4$ ) until Simpson reaches the IEEE 754 rounding floor near $10^{-13}$ at
-#   $n = 1024$.
-# - **Figure 2(b) — Sensor data provenance (`fin_temperatures.csv`):** Blue circles lie directly on
+#   $2^4 = 16$ (slope $-4$ ), driving Simpson's error down to $6.11 \times 10^{-12}$ at $n = 1024$
+#   and $3.82 \times 10^{-13}$ at $n = 2048$.
+# - **Figure 0.2(b) — Sensor data provenance (`fin_temperatures.csv`):** Blue circles lie directly on
 #   the analytical convective-fin temperature curve (solid black line), the coral triangle shows
 #   the mid-fin channel restored to the physical curve after subtracting $273.15\text{ K}$, and the
 #   dashed crimson vertical line marks the axial station where an open-circuit thermocouple reported

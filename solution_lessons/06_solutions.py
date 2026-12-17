@@ -44,17 +44,17 @@ def solve_chain_modes(masses: np.ndarray, K: np.ndarray) -> tuple[np.ndarray, np
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# Projecting the building onto its mass-normalised fundamental mode $\boldsymbol{\phi}_1$
-# ( $\boldsymbol{\phi} _1^{\mathsf{T}}\mathbf{M}\boldsymbol{\phi} _1 = 1$, roof amplitude $\phi_{1,4}$ )
+# Projecting the building onto its mass-normalised fundamental mode $\boldsymbol{\phi} _ 1$
+# ( $\boldsymbol{\phi} _ 1^{\mathsf{T}}\mathbf{M}\boldsymbol{\phi} _ 1 = 1$, roof amplitude $\phi _ {1,4}$ )
 # reduces the coupled building-plus-TMD system near $\omega_1$ to an effective two-oscillator system
-# with effective mass ratio $\mu_{\text{eff}} = m_d \phi_{1,4}^2$:
+# with effective mass ratio $\mu _ {\text{eff}} = m_d \phi _ {1,4}^2$:
 #
 # $$
 # \det\begin{bmatrix} \omega_1^2 + \mu_{\text{eff}}\omega_1^2 - \omega^2 & -\sqrt{\mu_{\text{eff}}}\omega_1^2 \\ -\sqrt{\mu_{\text{eff}}}\omega_1^2 & \omega_1^2 - \omega^2 \end{bmatrix} = 0 \implies \frac{\omega_{\pm}}{\omega_1} \approx 1 \pm \frac{1}{2}\sqrt{\mu_{\text{eff}}}
 # $$
 #
-# Here $\phi_{1,4}^2 m_d \approx 0.023$, predicting a symmetric split of $\pm \frac{1}{2}\sqrt{0.023} \approx \pm 7.6\text{ \%}$
-# around $f_1 = 2.502\text{ Hz}$ (to $\approx 2.32\text{ Hz}$ and $2.70\text{ Hz}$ ), with the lighter
+# Here $\phi _ {1,4}^2 m_d \approx 0.021$, predicting a symmetric split of $\pm \frac{1}{2}\sqrt{0.021} \approx \pm 7.2\text{ \%}$
+# around $f_1 = 2.496\text{ Hz}$ (to $\approx 2.32\text{ Hz}$ and $2.68\text{ Hz}$ ), with the lighter
 # TMD mass undergoing several times the roof's horizontal excursion so a dashpot attached across $k_d$
 # dissipates wind or seismic energy efficiently.
 
@@ -88,10 +88,10 @@ print(
 # %% [markdown]
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# Adding a TMD weighing only $1.0\text{ \%}$ of the total building mass splits the single `2.502 Hz`
-# resonance into `2.317 Hz` (damper moving $6.32\times$ the roof amplitude in phase) and `2.697 Hz`
-# (damper moving $6.83\times$ the roof amplitude in anti-phase), while modes $2..4$ (`6.273, 9.338, 12.423 Hz`)
-# shift by at most `0.004 Hz` because their frequencies lie far off TMD resonance.
+# Adding a TMD weighing only $1.0\text{ \%}$ of the total building mass splits the single `2.496 Hz`
+# resonance into `2.320 Hz` (damper moving $7.38\times$ the roof amplitude in phase) and `2.678 Hz`
+# (damper moving $6.60\times$ the roof amplitude in anti-phase), while modes $2..4$ (`6.266, 9.342, 12.422 Hz`)
+# shift by at most `0.013 Hz` because their frequencies lie far off TMD resonance.
 #
 # ---
 #
@@ -116,10 +116,10 @@ print(
 # \lVert \mathbf{E} \rVert_2 \approx \sigma_{\text{noise}}\bigl(\sqrt{m} + \sqrt{n}\bigr)
 # $$
 #
-# Any singular triplet with $\sigma_j(\mathbf{F} _{\text{noisy}}) > \tau$ carries dominant physical
+# Any singular triplet with $\sigma_j(\mathbf{F} _ {\text{noisy}}) > \tau$ carries dominant physical
 # signal, whereas components $j > k^{\ast}$ are dominated by isotropic noise. Discarding those
 # $r - k^{\ast}$ noisy subspaces removes $(m n - k^{\ast}(m + n - k^{\ast})) / (m n)$ of the noise
-# variance while incurring only $\mathcal{O}(\sigma_{k^{\ast}+1}^2)$ signal truncation bias.
+# variance while incurring only $\mathcal{O}(\sigma _ {k^{\ast}+1}^2)$ signal truncation bias.
 
 # %%
 xg = np.linspace(0.0, 1.0, 60)
@@ -225,7 +225,7 @@ for j, (col, mk, tag) in enumerate(((COLORS["cobalt"], "s-", "In-phase"), (COLOR
 axes[0].set_xlabel("Displacement relative to Roof (-)")
 axes[0].set_ylabel("Structural level (-)")
 axes[0].set_yticks(lvls_5, ["Ground", "1", "2", "3", "4 (Roof)", "TMD"])
-axes[0].set_xlim(-7.6, 7.2)
+axes[0].set_xlim(-7.6, 8.0)
 axes[0].legend(loc="lower left", fontsize=7.3)
 panel_label(axes[0], "(a)", "TMD resonance splitting (5-DOF)")
 
@@ -244,19 +244,19 @@ panel_label(axes[1], "(b)", "SVD denoising spectral knee")
 show_figure(fig, "sol06_tmd_modes_and_svd_denoising")
 
 # %% [markdown]
-# **Figure S6.1.** (a) Resonance peak splitting when a tuned mass damper is coupled to the four-storey shear building (5-DOF eigenproblem). (b) Singular-value knee separating rank-3 signal structure from additive noise.
+# **Figure S6.1.** (a) Resonance peak splitting when a tuned mass damper is coupled to the four-storey shear building (5-DOF eigenproblem). (b) Singular-value knee and Marchenko–Pastur threshold isolating the rank-7 coherent signal structure from additive noise.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# Shifted inverse iteration at $6.0\text{ Hz}$ locks onto `f_2 = 6.273145 Hz` in a few triangular
+# Shifted inverse iteration at $6.0\text{ Hz}$ locks onto `f_2 = 6.266355 Hz` in `13` triangular
 # solves from a single $4 \times 4$ LU factorisation, agreeing with cyclic Jacobi to `< 1e-14 Hz`
 # and achieving unit mass-inner-product alignment (`1.000000000000`) with the reference mode shape.
 #
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Rooftop TMD frequency splitting (Exercise 1):** Normalising displacements to unit
-#   Floor 4 (Roof) motion highlights how the rooftop absorber whips to $+6.3\times$ roof motion in the
-#   `2.32 Hz` lower split mode (cobalt squares) and $-6.8\times$ roof motion in the `2.70 Hz` upper
+#   Floor 4 (Roof) motion highlights how the rooftop absorber whips to $+7.38\times$ roof motion in the
+#   `2.32 Hz` lower split mode (cobalt squares) and $-6.60\times$ roof motion in the `2.68 Hz` upper
 #   split mode (crimson triangles), drawing kinetic energy out of the primary structure.
 # - **Panel (b) — Noisy SVD plateau and Marchenko–Pastur threshold (Exercise 2):** Clean singular
 #   values (cobalt curve) plunge exponentially past $10^{-8}$, whereas noisy singular values (crimson

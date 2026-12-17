@@ -36,7 +36,7 @@ jobs:
           assert "matplotlib" not in sys.modules
           assert "scipy" not in sys.modules
           assert "pandas" not in sys.modules
-          assert engnumeric.__version__ == importlib.metadata.version("engnumeric") == "1.2.0"
+          assert engnumeric.__version__ == importlib.metadata.version("engnumeric") == "1.2.1"
           assert len(datasets.atlas()) == 24
           d = datasets.load("fin_temperatures.csv")
           assert d["data"].shape == (11, 3) and "[SYNTHETIC TEACHING DATASET]" in d["header"]

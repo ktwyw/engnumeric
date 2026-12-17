@@ -25,6 +25,6 @@ One chapter per week, paired with its three graded `[Verify]`, `[Diagnose]`, and
 
 ## Shorter Course Tracks
 
-- **9-week undergraduate engineering numerical methods core:** Chapters 00, 01, 02, 04, 07, 08, 10, 12, and 14.
+- **9-week core engineering numerical methods track:** Chapters 00, 01, 02, 04, 07, 08, 10, 12, and 14.
 - **7-week differential equations, PDEs, and finite elements module:** Chapters 04, 05, 13, 14, 15, 16, and 17.
 - **7-week scientific data fitting, signal analysis, AD, and optimisation module:** Chapters 01, 06, 07, 08, 09, 10, and 11.

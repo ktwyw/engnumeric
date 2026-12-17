@@ -50,7 +50,7 @@ from engnumeric import floating as fl, roots
 #   pericentre on a nearly parabolic orbit ( $e = 0.999, M = 0.01$ ), the local slope
 #   $f'(E) = 1 - e\cos E \approx 10^{-3}$ almost vanishes, causing naive Newton steps from $E_0 = M$
 #   to launch wild overshoots unless initialised safely or safeguarded.
-# - **Supercritical and subcritical real-gas thermodynamics:** Industrial $\mathrm{CO}_2$ capture
+# - **Supercritical and subcritical real-gas thermodynamics:** Industrial $\mathrm{CO} _ 2$ capture
 #   and pipeline compression operate around $T = 300\text{ K}$ and $P = 50\text{ bar}$ — right near
 #   the critical point ( $T_c = 304.2\text{ K}, P_c = 73.8\text{ bar}$ ) where ideal-gas predictions
 #   err by more than $25\text{ \%}$. Rewriting the van der Waals equation of state produces a cubic
@@ -336,7 +336,7 @@ print(f"Fixed point x = cos(x): plain {fp_plain.iterations} steps vs Aitken-acce
 #   $b = 1.3$ stays frozen while $a_k$ creeps toward $1.0$ from below; Illinois halving cuts the
 #   count nearly seven-fold to $16$ steps, and Brent–Dekker finishes in $15$ steps (nearly three
 #   times faster than bisection's $41$ steps while retaining bisection's ironclad bracket guarantee).
-# - **Open-method table:** Observed orders match theory ( $1.62$, $2.02$, $2.00$, $2.98$ ), and
+# - **Open-method table:** Observed orders match theory ( $1.60$, $2.00$, $2.00$, $2.99$ ), and
 #   Ostrowski's last column `p^(1/m)` explains why `Secant` ( $1.618$ ) and `Halley` ( $1.442$ ) are so
 #   competitive with `Newton` ( $1.414$ ) per scalar evaluation.
 
@@ -380,15 +380,15 @@ panel_label(axes[1], "(b)", "Open convergence orders ($p = 1..3$)")
 show_figure(fig, "ch02_bracketing_and_orders")
 
 # %% [markdown]
-# **Figure 2.1.** (a) Plain Regula Falsi stagnation on $x^{10} - 1 = 0$ compared with Illinois halving and safeguarded Brent-Dekker steps. (b) Asymptotic convergence orders $p = 1$, $1.618$, $2$, and $3$ for bisection, secant, Newton/Steffensen, and Halley iterations.
+# **Figure 2.1.** (a) Plain Regula Falsi stagnation on $x^{10} - 1 = 0$ compared with Illinois halving and safeguarded Brent-Dekker steps. (b) Asymptotic convergence orders $p = 1$, $1.618$, $2$, and $3$ for double-root Newton ( $C = 1/2$ ), secant, simple-root Newton/Steffensen, and Halley iterations.
 #
-# ### Complex Newton Basins, Polynomial Solvers, Kepler's Orbit, and Real-Gas $\mathrm{CO}_2$
+# ### Complex Newton Basins, Polynomial Solvers, Kepler's Orbit, and Real-Gas $\mathrm{CO} _ 2$
 #
 # Next we map which cube root of unity $\omega_j = e^{2\pi i j / 3}$ ( $j = 0, 1, 2$ ) complex Newton
 # iteration reaches from a $360 \times 360$ grid of initial guesses $z_0 \in [-2, 2]^2$, verify
 # agreement among `roots.polynomial_roots` (`"laguerre"` and `"durand-kerner"`) and
 # `roots.companion_matrix` eigenvalues on $p(x) = (x - 3)(x^2 + 1)(x^2 + 4)$, and solve our two
-# physical case studies: Kepler's equation at $e = 0.999$ and van der Waals $\mathrm{CO}_2$ at
+# physical case studies: Kepler's equation at $e = 0.999$ and van der Waals $\mathrm{CO} _ 2$ at
 # $T = 300\text{ K}, P = 50\text{ bar}$.
 
 # %%
@@ -489,23 +489,23 @@ panel_label(axes[1], "(b)", "Van der Waals $\\mathrm{CO}_2$ isotherms")
 show_figure(fig, "ch02_basins_and_engineering")
 
 # %% [markdown]
-# **Figure 2.2.** (a) Complex-plane Newton fractal basins of attraction for the cube roots of unity $z^3 - 1 = 0$. (b) Subcritical, critical, and supercritical Van der Waals isotherms of real-gas $\mathrm{CO}_2$ solved for molar volume.
+# **Figure 2.2.** (a) Complex-plane Newton fractal basins of attraction for the cube roots of unity $z^3 - 1 = 0$. (b) Subcritical $285\text{ K}$ and near-critical $300\text{ K}$ van der Waals isotherms of real-gas $\mathrm{CO} _ 2$ compared with the $300\text{ K}$ ideal-gas isotherm at $50\text{ bar}$.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 2.1 and 2.2
 #
-# - **Figure 1(a) — Bracketing solvers on** $x^{10} - 1 = 0$: Plain regula falsi (grey curve) crawls
+# - **Figure 2.1(a) — Bracketing solvers on** $x^{10} - 1 = 0$: Plain regula falsi (grey curve) crawls
 #   horizontally across the top of the panel because $f(1.3) \approx 12.8$ dwarfs $\lvert f(a_k)\rvert \le 1$.
 #   Illinois ordinates-halving (coral squares) breaks that stalemate, and Brent–Dekker (cobalt
 #   triangles) plunges vertically once inverse quadratic interpolation locks in.
-# - **Figure 1(b) — Open convergence orders:** On semi-log axes, Newton at a double root (dashed
+# - **Figure 2.1(b) — Open convergence orders:** On semi-log axes, Newton at a double root (dashed
 #   grey line) decays linearly with constant slope $-\log_{10} 2$, whereas simple-root Secant,
 #   Steffensen, Newton, and Halley curve downward with progressively steeper superlinear curvature
-#   ( $p = 1.62, 2.0, 2.0, 3.0$ ).
-# - **Figure 2(a) — Complex Newton fractal basins:** Each colour encodes which of the three cube
+#   ( $p = 1.60, 2.0, 2.0, 3.0$ ).
+# - **Figure 2.2(a) — Complex Newton fractal basins:** Each colour encodes which of the three cube
 #   roots of unity (white markers) Newton reaches from $z_0 = \operatorname{Re}(z_0) + i\operatorname{Im}(z_0)$.
 #   Along every boundary between two basins sits a necklace of lobes belonging to the *third* root,
 #   illustrating why unguarded Newton steps far from a root behave unpredictably.
-# - **Figure 2(b) — Van der Waals** $\mathrm{CO}_2$ isotherms: At $T = 300\text{ K}$ (solid cobalt)
+# - **Figure 2.2(b) — Van der Waals** $\mathrm{CO} _ 2$ isotherms: At $T = 300\text{ K}$ (solid cobalt)
 #   and $P = 50\text{ bar}$ (dotted crimson), intermolecular attraction pulls the true molar volume
 #   down to $366\text{ cm}^3/\text{mol}$ ( $Z = 0.733$ ), well left of the ideal-gas square at
 #   $499\text{ cm}^3/\text{mol}$. At $T = 285\text{ K}$ (dash-dot cerulean), the subcritical
@@ -597,7 +597,7 @@ show_figure(fig, "ch02_basins_and_engineering")
 #    your own Horner loop, finds a real root by Newton's method starting from $V_0 = R_{\text{gas}} T / P$,
 #    deflates the cubic by synthetic division, and extracts the remaining two roots with the
 #    cancellation-free Vieta quadratic formula. Verify against `roots.polynomial_roots` for
-#    $\mathrm{CO}_2$ both at $T = 300\text{ K}, P = 50\text{ bar}$ ( $1$ real root, $2$ complex
+#    $\mathrm{CO} _ 2$ both at $T = 300\text{ K}, P = 50\text{ bar}$ ( $1$ real root, $2$ complex
 #    conjugate roots) and in the subcritical two-phase region at $T = 285\text{ K}, P = 50\text{ bar}$
 #    ( $3$ distinct positive real roots).
 #

@@ -42,16 +42,16 @@ from engnumeric import bvp, linalg as la, ode, roots
 #   $\mathbf{u}' = [u_2, \frac{4}{k D} q_{\text{surf}}(u_1)]^{\mathsf{T}}$ from
 #   $\mathbf{u}(0) = [T_b, s]^{\mathsf{T}}$. The scalar shooting residual at the tip is
 #   $\Phi(s) = k u_2(L; s) + q_{\text{surf}}(u_1(L; s)) = 0$.
-# - **Independent ghost-point nonlinear FD cross-check:** At node $n$ ( $x_n = L$ ), eliminating the
-#   centred ghost temperature $T_{n+1} = T_{n-1} - \frac{2\Delta x}{k} q_{\text{surf}}(T_n)$ from
-#   the interior stencil gives the nonlinear boundary equation
+# **Independent ghost-point nonlinear FD cross-check.** At node $n$ ( $x_n = L$ ), eliminating the
+# centred ghost temperature $T_{n+1} = T_{n-1} - \frac{2\Delta x}{k} q_{\text{surf}}(T_n)$ from
+# the interior stencil gives the nonlinear boundary equation
 #
-#   $$
-#   F_n(\mathbf{T}) = \frac{2 T_{n-1} - 2 T_n}{\Delta x^2} - \left(\frac{2}{k\Delta x} + \frac{4}{k D}\right) q_{\text{surf}}(T_n) = 0
-#   $$
+# $$
+# F_n(\mathbf{T}) = \frac{2 T_{n-1} - 2 T_n}{\Delta x^2} - \left(\frac{2}{k\Delta x} + \frac{4}{k D}\right) q_{\text{surf}}(T_n) = 0
+# $$
 #
-#   whose derivative $\partial F_n / \partial T_n = -2/\Delta x^2 - (2/(k\Delta x) + 4/(k D)) q_{\text{surf}}'(T_n)$
-#   keeps the full $(n + 1)$ node Newton Jacobian strictly tridiagonal.
+# whose derivative $\partial F_n / \partial T_n = -2/\Delta x^2 - (2/(k\Delta x) + 4/(k D)) q_{\text{surf}}'(T_n)$
+# keeps the full $(n + 1)$ node Newton Jacobian strictly tridiagonal.
 
 # %%
 sigma_sb, eps_r, h_c, T_inf, T_b = 5.67e-8, 0.90, 25.0, 300.0, 600.0
@@ -155,8 +155,8 @@ print(
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Exact verification on both models:** Without radiation, secant shooting recovers
-#   $Q_b = 11.2895\text{ W}$ in $4$ secant steps, matching the analytic hyperbolic formula to $10$
-#   digits. With radiation active, shooting ( $Q_b = 16.3459\text{ W}$, $T(L) = 472.7\text{ K}$ ) and
+#   $Q_b = 11.2895\text{ W}$ in $2$ secant steps, matching the analytic hyperbolic formula to $10$
+#   digits. With radiation active, shooting ( $Q_b = 16.3459\text{ W}$, $T(L) = 472.6\text{ K}$ ) and
 #   the independent $200$ interval ghost-point Newton solver agree within $0.003\text{ \%}$.
 # - **Why neglecting radiation at 600 K under-predicts duty by 30.9 %:** At $600\text{ K}$, the
 #   radiative flux $\varepsilon\sigma_{\text{SB}}(600^4 - 300^4) = 6{,}200\text{ W/m}^2$ near the
@@ -271,22 +271,22 @@ panel_label(axes[1], "(b)", "Ex. 2: Bratu ignition fold diagram")
 show_figure(fig, "sol14_radiating_fin_and_bratu_fold")
 
 # %% [markdown]
-# **Figure S14.1.** (a) Global energy balance verification between base conduction and integrated surface convection + $T^4$ radiation along the 600 K pin fin. (b) Pseudo-arclength fold continuation around Bratu's critical ignition turning point $\lambda_c$.
+# **Figure S14.1.** (a) Axial temperature profiles of the 600 K cooling fin with a physical convective–radiative tip balance solved by Dormand–Prince shooting and ghost-point finite-difference Newton iteration. (b) Natural parameter continuation of Bratu's lower and upper steady-state branches up to the critical thermal-ignition fold $\lambda_c \approx 3.5138$.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Jacobian singularity diagnosis:** At $\lambda = 0.10$, the discrete operator is close to the
-#   negative Laplacian with smallest singular value $\sigma_{\min}(\mathbf{J}) = 9.7669 \approx \pi^2 - 0.10$.
+#   negative Laplacian with smallest singular value $\sigma_{\min}(\mathbf{J}) = 9.7683 \approx \pi^2 - 0.10$.
 #   As $\lambda$ climbs to $3.51$, reactive feedback $+\lambda e^y$ cancels diffusive restoring
-#   stiffness and collapses $\sigma_{\min}(\mathbf{J})$ twenty-fold to $0.5179$, shrinking Newton's
+#   stiffness and collapses $\sigma_{\min}(\mathbf{J})$ twenty-one-fold to $0.4646$, shrinking Newton's
 #   quadratic convergence radius to near zero. At $\lambda = 3.60 > \lambda_c$, Newton diverges
 #   because steady heat conduction can no longer remove reactive heat generation.
 #
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Exercise 1 physical tip cooling:** The solid crimson shooting profile and black
-#   ghost-point FD markers overlap identically across the $100\text{ mm}$ fin, running $46.3\text{ K}$
-#   cooler at the tip and carrying $7.58\text{ W}$ more base heat than the dashed cobalt
+#   ghost-point FD markers overlap identically across the $100\text{ mm}$ fin, running $32.8\text{ K}$
+#   cooler at the tip and carrying $5.06\text{ W}$ more base heat than the dashed cobalt
 #   convection-only curve.
 # - **Panel (b) — Exercise 2 Bratu S-fold:** Tracing $\max_x y(x)$ versus $\lambda$ reveals the
 #   classic thermal-ignition fold where the solid cobalt lower branch and dashed crimson upper
@@ -360,9 +360,9 @@ table(
 # %% [markdown]
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **Zero-row-sum stability:** `||D * 1||_inf` sits at $3.55\times 10^{-15}$ (machine epsilon),
+# - **Zero-row-sum stability:** `||D * 1||_inf` sits at $1.42\times 10^{-14}$ (machine precision),
 #   confirming that the negative-row-sum formula eliminates trigonometric cancellation near the
 #   clustered endpoints $x \approx \pm 1$.
 # - **11-digit accuracy from a small dense linear system** ( $17 \times 17$ ): Both the from-scratch solver and
-#   `bvp.spectral_bvp` achieve $4.6\times 10^{-11}$ maximum error at $N = 16$; achieving comparable
+#   `bvp.spectral_bvp` achieve $1.94\times 10^{-11}$ maximum error at $N = 16$; achieving comparable
 #   accuracy with a second-order finite-difference grid would require $n \approx 10^5$ intervals.

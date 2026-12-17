@@ -79,12 +79,12 @@ table(
 #
 # - **Why stiff relaxation oscillators demand *both* implicitness and step adaptivity:** Explicit
 #   `dopri45` accurately tracks the jumps (matching adaptive BDF at $T_{\text{end}}$ to $10^{-2}$ ),
-#   but its maximum step never exceeds $h_{\max} = 0.044\text{ s}$ on a $323\text{ s}$ horizon,
-#   consuming over $18{,}000$ steps. Variable-step implicit `BDF` stretches up to
-#   $h_{\max} > 5\text{ s}$ across the slow plateaus and finishes in fewer than $1{,}400$ steps
-#   ( $> 13\times$ fewer steps). Conversely, fixed-step `BDF2` at $h = 0.02\text{ s}$ spends $16{,}137$
+#   but its maximum step never exceeds $h_{\max} = 0.0521\text{ s}$ on a $323\text{ s}$ horizon,
+#   consuming $18{,}913$ steps. Variable-step implicit `BDF` stretches up to
+#   $h_{\max} = 3.85\text{ s}$ across the slow plateaus and finishes in $1{,}369$ steps
+#   ( $13.8\times$ fewer steps). Conversely, fixed-step `BDF2` at $h = 0.02\text{ s}$ spends $16{,}137$
 #   steps yet still under-resolves the four $\Delta t \sim 0.01\text{ s}$ cliff transitions, arriving
-#   at $T_{\text{end}}$ noticeably out of phase ( $y_1 \approx -1.91$ versus $-1.15$ ).
+#   at $T_{\text{end}}$ noticeably out of phase ( $y_1 \approx 1.158$ versus $1.751$ ).
 #
 # ---
 #
@@ -93,7 +93,7 @@ table(
 # ### Problem Goal and Engineering Strategy
 #
 # Discretising $u_t = u_{xx}$ on $(0, 1)$ with $n_x = 50$ intervals ( $\Delta x = 0.02$ ) from a
-# discontinuous hot-band initial condition $u_0(x) = \mathbf{1} _{0.4 < x < 0.6}$, we step forward
+# discontinuous hot-band initial condition $u_0(x) = \mathbf{1} _ {0.4 < x < 0.6}$, we step forward
 # with $h = 0.02\text{ s}$ using A-stable `ode.trapezoidal` (Crank-Nicolson) and `ode.bdf(..., order=2)`,
 # counting local spatial extrema and minimum nodal values to diagnose why Crank-Nicolson violates the
 # physical maximum principle of heat diffusion.
@@ -101,9 +101,9 @@ table(
 # ### Step-by-Step Mathematical Derivation
 #
 # Expanding the discontinuous square pulse $u_0(x)$ in discrete sine eigenmodes $\sin(m\pi x)$
-# populates high-wavenumber modes with slowly decaying Fourier amplitudes $\hat{u}_m(0) = \mathcal{O}(m^{-1})$.
-# For the fastest grid mode $m = 49$ ( $\lambda_{49} = -9990.1\text{ s}^{-1}$ ), macro-step
-# $h = 0.02\text{ s}$ sits at $z_{49} = h\lambda_{49} = -199.8$. Under the trapezoidal rule:
+# populates high-wavenumber modes with slowly decaying Fourier amplitudes $\hat{u} _ m(0) = \mathcal{O}(m^{-1})$.
+# For the fastest grid mode $m = 49$ ( $\lambda _ {49} = -9990.1\text{ s}^{-1}$ ), macro-step
+# $h = 0.02\text{ s}$ sits at $z _ {49} = h\lambda _ {49} = -199.8$. Under the trapezoidal rule:
 #
 # $$
 # R_{\text{trap}}(-199.8) = \frac{1 - 99.9}{1 + 99.9} = -0.9802
@@ -171,11 +171,11 @@ axes[0].plot(
 )
 axes[0].plot(bdf_fixed["t"][::40], bdf_fixed["y"][::40, 0], ":", color=COLORS["muted"], lw=1.2, label="Fixed BDF2 ($h = 0.02$ s)")
 axes[0].set_xlim(0.0, T_vdp)
-axes[0].set_ylim(-2.75, 3.35)
+axes[0].set_ylim(-2.80, 3.65)
 axes[0].set_xlabel("Time $t$ (s)")
 axes[0].set_ylabel("Oscillator state $y_1(t)$ (-)")
-axes[0].legend(loc="upper center", ncol=2, fontsize=6.7)
-panel_label(axes[0], "(a)", "Van der Pol (mu=100) & BDF steps")
+axes[0].legend(loc="upper center", ncol=2, frameon=True, facecolor="white", framealpha=0.92, edgecolor=COLORS["muted"], fontsize=6.7)
+panel_label(axes[0], "(a)", "Van der Pol ($\\mu = 100$) & BDF steps")
 
 # Panel (b): Exercise 2 MOL temperature snapshot at t = 0.06 s (step 3) from discontinuous hot band
 x_full_m = np.r_[0.0, x_mol, 1.0]
@@ -208,13 +208,13 @@ panel_label(axes[1], "(b)", "Crank-Nicolson ringing vs BDF2")
 show_figure(fig, "sol13_vanderpol_and_mol_ringing")
 
 # %% [markdown]
-# **Figure S13.1.** (a) Relaxation oscillations of the stiff Van der Pol oscillator at $\mu = 100$ solved by implicit `BDF` and adaptive Radau IIA. (b) Elimination of Crank–Nicolson spatial sawtooth ringing on step-initial heat data by L-stable `BDF2`.
+# **Figure S13.1.** (a) Relaxation oscillations of the stiff Van der Pol oscillator at $\mu = 100$ solved by explicit adaptive `dopri45`, adaptive implicit `BDF`, and fixed-step `BDF2`. (b) Elimination of Crank–Nicolson spatial sawtooth ringing on step-initial heat data by stiffly decaying `BDF2`.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **Violation of thermodynamic positivity under Trapezoidal (`min u = -0.205`):** Even though heat
+# - **Violation of thermodynamic positivity under Trapezoidal (`min u = -0.1993`):** Even though heat
 #   diffusion satisfies a strict maximum/minimum principle ( $0 \le u(x, t) \le 1$ ), Trapezoidal
-#   carries $5$ to $9$ spatial extrema and dips down to $-0.205$ because $\lvert R_{\text{trap}}(-199.8) \rvert = 0.9802$.
+#   carries $5$ to $9$ spatial extrema and dips down to $-0.1993$ because $\lvert R_{\text{trap}}(-199.8) \rvert = 0.9802$.
 #   `BDF2` damps the high-frequency Fourier tail by $0.0498$ per step, relaxing immediately to a
 #   smooth, strictly non-negative bell curve with a single central maximum (`Extrema = 1`).
 #
@@ -245,15 +245,15 @@ show_figure(fig, "sol13_vanderpol_and_mol_ringing")
 #
 # Because $\mathbf{c}^{\mathsf{T}}\mathbf{f}(\mathbf{y}) = (-0.04 y_1 + 10^4 y_2 y_3) + (0.04 y_1 - 10^4 y_2 y_3 - 3 \times 10^7 y_2^2) + (3 \times 10^7 y_2^2) \equiv 0$
 # for $\mathbf{c} = [1, 1, 1]^{\mathsf{T}}$, taking the inner product of $\mathbf{c}$ with the BDF2
-# residual $\mathbf{y} _{n+1} - \frac{4}{3}\mathbf{y} _n + \frac{1}{3}\mathbf{y} _{n-1} - \frac{2}{3}h\mathbf{f}(\mathbf{y} _{n+1}) = \mathbf{0}$
+# residual $\mathbf{y} _ {n+1} - \frac{4}{3}\mathbf{y} _ n + \frac{1}{3}\mathbf{y} _ {n-1} - \frac{2}{3}h\mathbf{f}(\mathbf{y} _ {n+1}) = \mathbf{0}$
 # yields:
 #
 # $$
 # \mathbf{c}^{\mathsf{T}}\mathbf{y}_{n+1} = \frac{4}{3}\mathbf{c}^{\mathsf{T}}\mathbf{y}_n - \frac{1}{3}\mathbf{c}^{\mathsf{T}}\mathbf{y}_{n-1}
 # $$
 #
-# Since backward Euler on step 1 gives $\mathbf{c}^{\mathsf{T}}\mathbf{y} _1 = \mathbf{c}^{\mathsf{T}}\mathbf{y} _0 = 1$,
-# induction guarantees $\mathbf{c}^{\mathsf{T}}\mathbf{y}_n = \frac{4}{3}(1) - \frac{1}{3}(1) = 1$
+# Since backward Euler on step 1 gives $\mathbf{c}^{\mathsf{T}}\mathbf{y} _ 1 = \mathbf{c}^{\mathsf{T}}\mathbf{y} _ 0 = 1$,
+# induction guarantees $\mathbf{c}^{\mathsf{T}}\mathbf{y} _ n = \frac{4}{3}(1) - \frac{1}{3}(1) = 1$
 # identically at every converged Newton step.
 
 # %%
@@ -327,8 +327,8 @@ print(f"\nMax linear mass-balance error across all 4000 steps: {max_mass_err:.2e
 # %% [markdown]
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **Four-to-five-digit accuracy across a nine-decade rate-constant span:** Our 35-line pure-NumPy BDF2
+# - **Eight-digit accuracy across a nine-decade rate-constant span:** Our 35-line pure-NumPy BDF2
 #   Newton loop integrates smoothly right across the sub-millisecond $y_2$ boundary layer at $t = 0$
-#   and tracks the slow $40\text{ s}$ conversion within $3 \times 10^{-5}$ of SciPy's adaptive
-#   fifth-order `Radau` solver while holding $y_1 + y_2 + y_3 = 1$ to $4 \times 10^{-15}$ at every
+#   and tracks the slow $40\text{ s}$ conversion within $1.04 \times 10^{-8}$ of SciPy's adaptive
+#   fifth-order `Radau` solver while holding $y_1 + y_2 + y_3 = 1$ to $3.36 \times 10^{-13}$ at every
 #   single step.

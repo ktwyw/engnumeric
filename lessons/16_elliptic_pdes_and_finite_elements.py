@@ -124,11 +124,11 @@ from engnumeric import fem, pde
 #
 # In two dimensions, a linear triangle $T_e$ with vertices $(x_1, y_1), (x_2, y_2), (x_3, y_3)$
 # represents $u_h(x, y) = \alpha_0 + \alpha_1 x + \alpha_2 y = \sum_{a=1}^3 U_a N_a(x, y)$. Inverting
-# the $3 \times 3$ vertex geometry matrix $\mathbf{M} _e = [\mathbf{1}, \mathbf{x} _e, \mathbf{y} _e]$
-# yields the $2 \times 3$ constant-gradient matrix $\mathbf{B} _e = [\nabla N_1, \nabla N_2, \nabla N_3]$
-# from rows $1$ and $2$ of $\mathbf{M}_e^{-1}$, triangle area
-# $\lvert T_e \rvert = \frac{1}{2}\lvert \det \mathbf{M} _e \rvert$, and element stiffness
-# $\mathbf{K} _e = \kappa \lvert T_e \rvert \mathbf{B} _e^{\mathsf{T}}\mathbf{B} _e$.
+# the $3 \times 3$ vertex geometry matrix $\mathbf{M} _ e = [\mathbf{1}, \mathbf{x} _ e, \mathbf{y} _ e]$
+# yields the $2 \times 3$ constant-gradient matrix $\mathbf{B} _ e = [\nabla N_1, \nabla N_2, \nabla N_3]$
+# from rows $1$ and $2$ of $\mathbf{M} _ e^{-1}$, triangle area
+# $\lvert T_e \rvert = \frac{1}{2}\lvert \det \mathbf{M} _ e \rvert$, and element stiffness
+# $\mathbf{K} _ e = \kappa \lvert T_e \rvert \mathbf{B} _ e^{\mathsf{T}}\mathbf{B} _ e$.
 #
 # For **Saint-Venant torsion** of a prismatic shaft of shear modulus $G$ twisted by angle
 # $\vartheta$ per unit length, normalized Prandtl stress function $\phi(x, y)$ (scaled by
@@ -143,24 +143,24 @@ from engnumeric import fem, pde
 # | $u_h(x), \phi_j(x), p$ | Galerkin finite-element approximation, Lagrange basis, and polynomial degree | Solution units; $p \in \{1, 2\}$ |
 # | $\lVert e \rVert_{L_2}, \lvert e \rvert_{H^1}$ | Integrated $L_2$ displacement/temperature error and $H^1$ gradient energy seminorm | Solution units; units / $\text{m}$ |
 # | $EI, \rho A, w(x), \theta(x)$ | Beam flexural rigidity, mass per unit length, transverse deflection, and slope $w'$ | $\text{N m}^2$, $\text{kg/m}$, $\text{m}$, $\text{rad}$ |
-# | $\mathbf{B} _e, \lvert T_e \rvert$ | $2 \times 3$ linear-triangle shape-function gradient matrix and triangle area | $\text{m}^{-1}$, $\text{m}^2$ |
+# | $\mathbf{B} _ e, \lvert T_e \rvert$ | $2 \times 3$ linear-triangle shape-function gradient matrix and triangle area | $\text{m}^{-1}$, $\text{m}^2$ |
 # | $\phi(x, y), J, G, \vartheta$ | Unit-twist Prandtl stress function, torsional constant, shear modulus, twist rate | $\text{m}^2$, $\text{m}^4$, $\text{Pa}$, $\text{rad/m}$ |
 #
 # ### Worked Arithmetic Example
 #
-# Let us verify by hand the $3 \times 3$ element stiffness matrix $\mathbf{K}_e$ (with $\kappa = 1$ )
+# Verify by hand the $3 \times 3$ element stiffness matrix $\mathbf{K} _ e$ (with $\kappa = 1$ )
 # of the reference right triangle $T_e$ having vertices $(0, 0)$, $(1, 0)$, and $(0, 1)$:
 #
 # 1. **Area and barycentric shape functions:**
-#    $\det \mathbf{M}_e = 1 \cdot 1 - 0 = 1$, so $\lvert T_e \rvert = 1 / 2$. By inspection,
+#    $\det \mathbf{M} _ e = 1 \cdot 1 - 0 = 1$, so $\lvert T_e \rvert = 1 / 2$. By inspection,
 #    $N_1(x, y) = 1 - x - y$, $N_2(x, y) = x$, and $N_3(x, y) = y$.
 # 2. **Constant gradient matrix:**
 #    Collecting $\nabla N_a$ as columns gives
-#    $\mathbf{B}_e = \begin{bmatrix} -1 & 1 & 0 \\ -1 & 0 & 1 \end{bmatrix}$.
+#    $\mathbf{B} _ e = [-1,\ 1,\ 0;\ -1,\ 0,\ 1]$.
 # 3. **Element stiffness matrix:**
-#    Multiplying $\mathbf{K} _e = \lvert T_e \rvert \mathbf{B} _e^{\mathsf{T}}\mathbf{B} _e$ gives
-#    $\mathbf{K}_e = \frac{1}{2}\begin{bmatrix} 2 & -1 & -1 \\ -1 & 1 & 0 \\ -1 & 0 & 1 \end{bmatrix}$.
-#    Notice that $\mathbf{K}_e$ is symmetric positive semi-definite and every row sums to
+#    Multiplying $\mathbf{K} _ e = \lvert T_e \rvert \mathbf{B} _ e^{\mathsf{T}}\mathbf{B} _ e$ gives
+#    $\mathbf{K} _ e = \frac{1}{2}[2,\ -1,\ -1;\ -1,\ 1,\ 0;\ -1,\ 0,\ 1]$.
+#    Notice that $\mathbf{K} _ e$ is symmetric positive semi-definite and every row sums to
 #    $2 - 1 - 1 = 0$, confirming that a constant temperature field has zero thermal gradient energy.
 
 # %% [markdown]
@@ -318,8 +318,8 @@ print(
 #   $2$ in `H1`, and divides `P2` errors by $8$ in `L2` and $4$ in `H1`, confirming equation (16.4)
 #   to three significant digits.
 # - **1D nodal superconvergence** (`Max nodal error` $\ll$ `L2 error`): For $P_1$ elements at
-#   `ne = 32`, the integrated `L2 error` is `5.57e-4` (limited by straight-line chord sag between
-#   nodes), yet `Max nodal error` is `4.31e-10` (three-point Gauss load-quadrature precision).
+#   `ne = 32`, the integrated `L2 error` is `6.220e-04` (limited by straight-line chord sag between
+#   nodes), yet `Max nodal error` is `2.224e-12` (three-point Gauss load-quadrature precision).
 #   Because the exact 1D Green's function of $-u''$ is piecewise linear with its kink at node $x_i$,
 #   it belongs to the $P_1$ test space identically, making nodal values exact whenever $\int f \phi_i dx$
 #   is integrated exactly.
@@ -344,7 +344,7 @@ axes[1].loglog(hs_1d, err_1d_store[1]["L2"], "o-", color=COLORS["cobalt"], label
 axes[1].loglog(hs_1d, err_1d_store[2]["H1"], "^--", color=COLORS["coral"], label="$P_2$ energy $|e|_{H^1}$")
 axes[1].loglog(hs_1d, err_1d_store[2]["L2"], "D-", color=COLORS["crimson"], label="$P_2$ value $\\|e\\|_{L_2}$")
 slope_triangle(axes[1], 0.055, 0.17, 1.0, width_decades=0.33, label="$O(h)$", above=True, color=COLORS["cerulean"])
-slope_triangle(axes[1], 0.055, 2.0e-3, 2.0, width_decades=0.33, label="$O(h^2)$", above=True, color=COLORS["cobalt"])
+slope_triangle(axes[1], 0.055, 3.2e-3, 2.0, width_decades=0.33, label="$O(h^2)$", above=True, color=COLORS["cobalt"])
 slope_triangle(axes[1], 0.055, 1.5e-5, 3.0, width_decades=0.33, label="$O(h^3)$", above=False, color=COLORS["crimson"])
 axes[1].xaxis.set_minor_formatter(plt.NullFormatter())
 axes[1].set_xlabel("Element size $h = 1 / n_e$ (-)")
@@ -362,8 +362,8 @@ show_figure(fig, "ch16_laplace_multigrid_and_1d_fem")
 # ### 2D Linear-Triangle Convergence and Saint-Venant Torsion of a Square Steel Shaft
 #
 # Finally, we verify $O(h^2)$ nodal convergence of `fem.poisson_p1` on
-# $-\nabla^2 u = 2\pi^2\sin(\pi x)\sin(\pi y)$ over the unit square across $n \in \{4, 8, 16, 32\}$
-# (from $32$ up to $2{,}048$ triangles), and apply `fem.poisson_p1` to compute the Prandtl stress
+# $-\nabla^2 u = 2\pi^2\sin(\pi x)\sin(\pi y)$ over the unit square across $n \in \{8, 16, 32\}$
+# (from $128$ up to $2{,}048$ triangles), and apply `fem.poisson_p1` to compute the Prandtl stress
 # function $\phi(x, y)$ and torsional constant $J$ of a $a = 40\text{ mm}$ square steel drive shaft
 # ( $G = 80\text{ GPa}$, twist rate $\vartheta = 0.01\text{ rad/m}$ ), comparing against
 # Saint-Venant's exact Fourier-series value $J_{\text{exact}} / a^4 = 0.140577$.
@@ -473,25 +473,25 @@ panel_label(axes[1], "(b)", "Hermite cantilever bending modes")
 show_figure(fig, "ch16_p1_poisson_and_shaft_torsion")
 
 # %% [markdown]
-# **Figure 16.2.** (a) Prandtl stress-function contours for Saint-Venant torsion of a square steel shaft computed on a 2D $P_1$ triangular Galerkin mesh against the exact Fourier series. (b) First three transverse bending vibration modes of a cantilevered Euler–Bernoulli beam from Hermite cubic elements.
+# **Figure 16.2.** (a) Prandtl stress-function contours for Saint-Venant torsion of a square steel shaft computed on a 2D $P_1$ triangular Galerkin mesh. (b) First three transverse bending vibration modes of a cantilevered Euler–Bernoulli beam from Hermite cubic elements.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 16.1 and 16.2
 #
-# - **Figure 1(a) — Algorithmic scaling of elliptic solvers:**
-#   Refining the 2D Laplace grid from $n = 7$ to $n = 63$ ( $64$ to $3{,}969$ unknowns) causes even
-#   optimally tuned SOR sweeps (crimson squares) to climb linearly from $27$ to $238$, whereas
-#   geometric multigrid (cobalt circles) plateaus flat at $11$ to $12$ V-cycles.
-# - **Figure 1(b) — 1D Galerkin norm convergence:**
+# - **Figure 16.1(a) — Algorithmic scaling of elliptic solvers:**
+#   Refining the 2D Laplace grid from $n = 7$ to $n = 63$ ( $49$ to $3{,}969$ unknowns) causes even
+#   optimally tuned SOR sweeps (crimson squares) to climb linearly from $35$ to $259$, whereas
+#   geometric multigrid (cobalt circles) plateaus flat at $11$ to $13$ V-cycles.
+# - **Figure 16.1(b) — 1D Galerkin norm convergence:**
 #   Every finite-element curve aligns with its theoretical power-law triangle: $P_1$ achieves slope
 #   $1$ in the $H^1$ energy seminorm and slope $2$ in $L_2$; upgrading to $P_2$ quadratics tilts the
-#   slopes to $2$ in $H^1$ and $3$ in $L_2$, reaching $10^{-5}$ at $n_e = 32$.
-# - **Figure 2(a) — Computed 2D $P_1$ Prandtl torsion field ( $2{,}048$ triangles, $8 \times 8$ mesh
-#   overlay shown for clarity):**
-#   $\phi(x, y) / a^2$ rises to a smooth dome of $0.0736$ at the shaft centre $(20, 20)\text{ mm}$
+#   slopes to $2$ in $H^1$ and $3$ in $L_2$, reaching $3.85 \times 10^{-6}$ at $n_e = 32$.
+# - **Figure 16.2(a) — Computed 2D** $P_1$ **Prandtl torsion field** ( $2{,}048$ triangles, $8 \times 8$ mesh
+#   overlay shown for clarity):
+#   $\phi(x, y) / a^2$ rises to a smooth dome of $0.1472$ at the shaft centre $(20, 20)\text{ mm}$
 #   and vanishes along the perimeter. Because shear stress magnitude equals $\lvert\nabla\phi\rvert$
 #   (contour crowding), maximum shear occurs at the **midpoints of the flat sides** $(20, 0)$ and
 #   $(20, 40)\text{ mm}$, while the four outer corners remain stress-free.
-# - **Figure 2(b) —** $C^1$ Hermite beam eigenmodes:
+# - **Figure 16.2(b) —** $C^1$ Hermite beam eigenmodes:
 #   All three cantilever modes satisfy both zero deflection $w(0) = 0$ and zero slope $w'(0) = 0$ at
 #   the clamped left support while matching analytical natural frequencies within $0.01\text{ \%}$.
 #
@@ -503,7 +503,7 @@ show_figure(fig, "ch16_p1_poisson_and_shaft_torsion")
 # | :--- | :--- | :--- | :--- |
 # | **Using** $C^0$ linear elements directly on $w^{(4)}$ beams | $\int EI w'' v'' dx$ exhibits Dirac-delta jumps at $C^0$ kinks | Singular or inconsistent bending stiffness matrix | Use $C^1$ Hermite cubics (`fem.beam`) or mixed Timoshenko shear-rotation formulations |
 # | **Under-integrated element quadrature** | Using 1-point quadrature on $P_2$ stiffness $\int k (\phi')^2 dx$ | Spurious zero-energy hourglass modes make $\mathbf{K}$ rank-deficient | Use Gauss rules exact for degree $2(p - 1)$ on stiffness and $2p$ on mass (`_G3` in `fem.solve_1d`) |
-# | **Sliver triangles with** $\theta_{\max} \to 180^\circ$ | $\det \mathbf{M}_e \to 0$ inflates gradient norm $\lVert \mathbf{B}_e \rVert$ | Ill-conditioned $\mathbf{K}$ and degraded $H^1$ gradient accuracy | Maintain bounded triangle aspect ratios and avoid obtuse angles approaching $180^\circ$ |
+# | **Sliver triangles with** $\theta_{\max} \to 180^\circ$ | $\det \mathbf{M} _ e \to 0$ inflates gradient norm $\lVert \mathbf{B} _ e \rVert$ | Ill-conditioned $\mathbf{K}$ and degraded $H^1$ gradient accuracy | Maintain bounded triangle aspect ratios and avoid obtuse angles approaching $180^\circ$ |
 # | **Re-entrant keyway corner stress underestimated on coarse mesh** | Exact shear stress $\lvert\nabla\phi\rvert$ is singular at sharp inward $270^\circ$ corners | Peak element shear keeps climbing as mesh is refined while $J$ already converged | Fillet re-entrant keyway roots physically and refine elements locally around the fillet |
 #
 # ### Key Takeaways
@@ -570,7 +570,7 @@ show_figure(fig, "ch16_p1_poisson_and_shaft_torsion")
 #    Assemble the Hermite cubic cantilever beam ( $L = 1$, $EI = 1$, $\rho A = 1$ ) across
 #    $n_e \in \{2, 4, 8\}$ elements using (i) the consistent mass matrix (16.5) and (ii) the
 #    Hinton-Rock-Zienkiewicz (HRZ) diagonal lumped mass matrix (scaling the diagonal entries of
-#    $\mathbf{m}_e$ proportionally so translational entries sum to the element mass $\rho A L_e$ ).
+#    $\mathbf{m} _ e$ proportionally so translational entries sum to the element mass $\rho A L_e$ ).
 #    Compare the first two natural frequencies against the exact roots
 #    $\beta_1 L = 1.87510407$ and $\beta_2 L = 4.69409113$, verifying that consistent mass converges
 #    from above at $O(h^4)$ while HRZ lumped mass converges from below, bracketing the true

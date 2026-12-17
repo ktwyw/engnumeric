@@ -153,7 +153,7 @@ from engnumeric import pde
 #
 # ### Worked Arithmetic Example
 #
-# Let us verify two critical numbers by hand before running simulations:
+# Verify two reference quantities by hand before running simulations:
 #
 # 1. **Nyquist sawtooth amplification in the heat equation** ( $\xi = \pi$, $\sin^2(\pi/2) = 1$ ):
 #    - Explicit FTCS ( $\theta = 0$ ) at $r = 0.40$: $g_0(\pi) = 1 - 4(0.40) = -0.60$ (damped).
@@ -284,15 +284,15 @@ table(
 # %% [markdown]
 # #### How to Read the Advection Scheme Comparison Table
 #
-# - **Linear dilemma (`upwind` vs `lax-wendroff`):** Initial total variation equals `4.0000` (`2.0`
-#   from the unit square pulse plus `2.0` from the unit Gaussian). `upwind` stays strictly positive
-#   (`Min u = 0.0000`) yet diffusive damping collapses `Final TV` to `2.2016` (`L1 error = 0.1301`).
-#   `lax-wendroff` cuts `L1 error` in half (`0.0609`) but violates monotonicity (`Min u = -0.1763`,
-#   `Final TV = 4.9700`).
+# - **Linear dilemma (`upwind` vs `lax-wendroff`):** Initial total variation equals `3.9950` (`2.0`
+#   from the unit square pulse plus `1.9950` from the discrete Gaussian). `upwind` stays strictly positive
+#   (`Min u = 0.0001`) yet diffusive damping collapses `Final TV` to `3.0539` (`L1 error = 0.1258`).
+#   `lax-wendroff` cuts `L1 error` in half (`0.0608`) but violates monotonicity (`Min u = -0.2313`,
+#   `Final TV = 5.8307`).
 # - **Nonlinear TVD hierarchy** (`minmod` $\to$ `van-leer` $\to$ `mc` $\to$ `superbee`): Every TVD
-#   limiter obeys `Final TV <= 4.0000` and `Min u = 0.0000` while progressively sharpening fronts:
-#   `superbee` achieves the lowest `L1 error = 0.0250` (`5.2` times sharper than `upwind`), while
-#   `van-leer` (`0.0369`) and `mc` (`0.0285`) avoid over-steepening smooth Gaussian peaks.
+#   limiter obeys `Final TV <= 3.9950` and `Min u >= 0.0000` while progressively sharpening fronts:
+#   `superbee` achieves the lowest `L1 error = 0.0132` (`9.5` times sharper than `upwind`), while
+#   `van-leer` (`0.0234`) and `mc` (`0.0187`, versus `minmod` `0.0399`) avoid over-steepening smooth Gaussian peaks.
 
 # %%
 fig, axes = figure(1, 2)
@@ -317,14 +317,14 @@ axes[1].plot(x_test, adv_results["van-leer"], "-", color=COLORS["cobalt"], lw=1.
 axes[1].set_xlabel("Periodic coordinate $x$ (-)")
 axes[1].set_ylabel("Advected scalar $u(x, 1)$ (-)")
 axes[1].set_xlim(0.0, 1.0)
-axes[1].set_ylim(-0.26, 1.58)
-axes[1].legend(loc="upper right", fontsize=7.2, ncol=2)
+axes[1].set_ylim(-0.28, 1.82)
+axes[1].legend(loc="upper center", fontsize=6.6, ncol=2, handlelength=1.45, columnspacing=0.85)
 panel_label(axes[1], "(b)", "Advection: dissipation vs TVD")
 
 show_figure(fig, "ch15_heat_stability_and_advection_tvd")
 
 # %% [markdown]
-# **Figure 15.1.** (a) One-dimensional heat-equation profiles contrasting unstable explicit FTCS above $r = \frac{1}{2}$, oscillatory Crank–Nicolson on rough data, and smooth L-stable Rannacher damping. (b) Square-wave periodic advection showing upwind smearing, Lax–Wendroff Gibbs oscillations, and monotone Sweby TVD flux limiters.
+# **Figure 15.1.** (a) One-dimensional heat-equation profiles at $T = 0.02$ comparing fine-step explicit FTCS ( $r = 0.40$ ), L-stable Implicit Euler ( $r = 32$ ), and oscillatory Crank–Nicolson ( $r = 32$ ) on step initial data. (b) Periodic advection of a composite square-pulse and Gaussian profile showing upwind smearing, Lax–Wendroff dispersion, and monotone van Leer TVD limiting.
 #
 # ### Wave CFL Limit, Burgers Shock Formation, and a 10 km River Pollutant Spill
 #
@@ -341,11 +341,11 @@ show_figure(fig, "ch15_heat_stability_and_advection_tvd")
 # 3. **Operator-split 10 km river contaminant spill:** A spill $c_0(x) = \exp(-((x - x_0)/w_0)^2)$
 #    at $x_0 = 1{,}000\text{ m}$ ( $w_0 = 100\text{ m}$ ) is carried at $U = 0.5\text{ m/s}$ and
 #    spread by longitudinal dispersion $D_m = 20\text{ m}^2\text{/s}$ over $3\text{ h}$
-#    ( $10{,}800\text{ s}$ ). Its exact unbounded solution is the translating, spreading Gaussian
+#    ( $10{,}800\text{ s}$ ). Its exact unbounded solution is the translating, spreading Gaussian:
 #
-#    $$
-#    c_{\text{exact}}(x, t) = \frac{w_0}{\sqrt{w_0^2 + 4 D_m t}} \exp\left(-\frac{(x - x_0 - U t)^2}{w_0^2 + 4 D_m t}\right)
-#    $$
+# $$
+# c_{\text{exact}}(x, t) = \frac{w_0}{\sqrt{w_0^2 + 4 D_m t}} \exp\left(-\frac{(x - x_0 - U t)^2}{w_0^2 + 4 D_m t}\right)
+# $$
 
 # %%
 # 1. Wave equation CFL check over one full reflection period T = 2.0
@@ -422,13 +422,13 @@ table(
 #
 # - **Sharpness of the CFL barrier:** Crossing $\nu_w = 1.00$ by just $5\text{ \%}$ to
 #   $\nu_w = 1.05$ causes the wave amplitude after $95$ steps to blow up from $1.0000$ to
-#   $3.82\times 10^5$. At $\nu_w = 1.00$ exactly, the discrete leapfrog characteristics coincide
+#   $8.00\times 10^{15}$. At $\nu_w = 1.00$ exactly, the discrete leapfrog characteristics coincide
 #   with d'Alembert's continuum characteristics $x \pm c t$, reproducing the initial Gaussian to
 #   $10^{-15}$.
 # - **Conservative shock and plume fidelity:** Godunov's Burgers solver holds the spatial mean at
 #   `0.50000` before and long after wave breaking at $t_b = 0.159$, while the operator-split river
-#   model predicts the $3\text{ h}$ diluted peak within $0.2\text{ \%}$ (`0.1070` versus analytic
-#   `0.1072`) and conserves solute mass `177.25` across $6{,}000$ steps.
+#   model predicts the $3\text{ h}$ diluted peak within $0.01\text{ \%}$ (`0.10695` versus analytic
+#   `0.10696`) and conserves solute mass `177.25` across $6{,}000$ steps.
 
 # %%
 fig, axes = figure(1, 2)
@@ -462,27 +462,27 @@ panel_label(axes[1], "(b)", "River pollutant plume over 3 hours")
 show_figure(fig, "ch15_burgers_shocks_and_river_spill")
 
 # %% [markdown]
-# **Figure 15.2.** (a) Steepening and shock formation at $t_b = (2\pi)^{-1} \approx 0.159$ in the inviscid Burgers equation solved with conservative Godunov Riemann fluxes. (b) Three-hour downstream transport of a 10 km river pollutant spill comparing first-order upwind against van Leer TVD finite volumes.
+# **Figure 15.2.** (a) Steepening and shock formation at $t_b = (2\pi)^{-1} \approx 0.159$ in the inviscid Burgers equation solved with conservative Godunov Riemann fluxes. (b) Three-hour downstream transport and longitudinal dispersion of a 10 km river pollutant spill comparing operator-split van Leer TVD + explicit diffusion against the exact moving Gaussian solution.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 15.1 and 15.2
 #
-# - **Figure 1(a) — Parabolic high-mode damping comparison:**
+# - **Figure 15.1(a) — Parabolic high-mode damping comparison:**
 #   Starting from the dotted square hot band, explicit FTCS at $r = 0.40$ (solid cobalt) and
 #   $L$ stable implicit Euler at $r = 32$ (dashed plum) produce smooth, non-negative Gaussian-like
 #   thermal bells. Crank-Nicolson at $r = 32$ (crimson circles) is stable in $L_2$ energy yet rings
 #   with sharp double horns and unphysical negative undershoots down to $u = -0.072$ at the
 #   original jump locations $x = 0.4$ and $0.6$.
-# - **Figure 1(b) — Linear versus nonlinear TVD advection:**
+# - **Figure 15.1(b) — Linear versus nonlinear TVD advection:**
 #   After $400$ steps around $[0, 1]$, first-order upwind (cerulean) severely clips the Gaussian
 #   crest and rounds the square edges, whereas Lax-Wendroff (coral) preserves height at the expense
 #   of trailing dispersive wave packets. The nonlinear `van-leer` limiter (cobalt) tracks both the
 #   sharp box and smooth Gaussian without a single undershoot.
-# - **Figure 2(a) — Nonlinear Burgers shock capture:**
+# - **Figure 15.2(a) — Nonlinear Burgers shock capture:**
 #   The smooth sine crest moves faster ( $u = 1.5$ ) than the trough ( $u = -0.5$ ), tilting forward at
 #   $t = 0.10$ and breaking into a sharp shock by $t = 0.20$. Because $\bar{u} = 0.5 > 0$, Godunov's
 #   conservative flux translates the vertical shock rightward at $s = 0.50$ while the shock height
 #   gradually decays via N-wave dissipation.
-# - **Figure 2(b) — River spill advection-dispersion benchmark:**
+# - **Figure 15.2(b) — River spill advection-dispersion benchmark:**
 #   Solid curves show the exact moving Gaussian analytical solution at $1.5\text{ h}$ ( $x = 3.7\text{ km}$ )
 #   and $3.0\text{ h}$ ( $x = 6.4\text{ km}$ ); discrete markers show the operator-split finite-volume
 #   simulation, confirming accurate arrival timing and nine-fold diffusive peak attenuation.
@@ -496,7 +496,7 @@ show_figure(fig, "ch15_burgers_shocks_and_river_spill")
 # | **Explicit parabolic blow-up on mesh refinement** | Halving $\Delta x$ quadruples $r = \kappa\Delta t/\Delta x^2$ past $1/2$ | Checkerboard $(-1)^j$ sawtooth explodes to $\pm\infty$ in dozens of steps | Switch to implicit $\theta \in [1/2, 1]$ or scale $\Delta t \propto \Delta x^2$ |
 # | **Crank-Nicolson negative concentrations/temperatures** | $g_{1/2}(\pi) \to -1$ leaves initial discontinuities undamped for $r \gg 1$ | Alternating nodal spikes and negative values near initial step edges | Take two initial backward-Euler half-steps (Rannacher startup) before switching to $\theta = 1/2$ |
 # | **False physical dispersion from coarse upwind grids** | Modified-equation term $D_{\text{num}} = \frac{1}{2}U\Delta x(1 - \nu)$ rivals $D_m$ | Plume peaks read artificially low; fitted $D_m$ changes when $\Delta x$ is refined | Use a TVD flux limiter (`van-leer`, `mc`) and check $D_{\text{num}} \ll D_m$ |
-# | **Wrong shock speed in nonlinear gas/hydraulic flow** | Discretising convective form $u u_x$ instead of flux divergence $(u^2/2)_x$ | Shock lags behind Rankine-Hugoniot speed; total momentum drifts | Formulate update strictly as $(F_{j+1/2} - F_{j-1/2}) / \Delta x$ with conservative Riemann fluxes |
+# | **Wrong shock speed in nonlinear gas/hydraulic flow** | Discretising convective form $u u_x$ instead of flux divergence $(u^2/2) _ x$ | Shock lags behind Rankine-Hugoniot speed; total momentum drifts | Formulate update strictly as $(F_{j+1/2} - F_{j-1/2}) / \Delta x$ with conservative Riemann fluxes |
 #
 # ### Key Takeaways
 #

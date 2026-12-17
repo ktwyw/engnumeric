@@ -33,7 +33,7 @@ from engnumeric import approx, quadrature as q, linalg as la, datasets
 # \bar{P} = \sum_{a=0}^{25} \int_{a}^{a+1} P(u) w(u)\mathrm{d}u, \qquad E_{\text{yr}} = 8760\text{ h} \times \bar{P}\text{ kW} \times 10^{-3}\frac{\text{MWh}}{\text{kWh}} = 8.76 \bar{P}\text{ MWh}
 # $$
 #
-# Decomposing $\Delta\bar{P} = \bar{P} _{\text{spline}} - \bar{P} _{\text{PCHIP}}$ into positive
+# Decomposing $\Delta\bar{P} = \bar{P} _ {\text{spline}} - \bar{P} _ {\text{PCHIP}}$ into positive
 # excursions ( $P_{\text{spline}} > P_{\text{PCHIP}}$, primarily on $[12, 13]$ and $[24, 25]\text{ m/s}$
 # where the spline overshoots $2000\text{ kW}$ ) and negative excursions ( $P_{\text{spline}} < P_{\text{PCHIP}}$,
 # on $[2, 3]$, $[13, 14]$, and $[25, 26]\text{ m/s}$ ) reveals how opposite-sign ringing weighted by
@@ -80,9 +80,9 @@ print(
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
 # - **Cancellation of opposite-signed errors in the integral:** Positive overshoot intervals add
-#   `+0.440 kW` to mean power while negative undershoot intervals subtract `-0.659 kW` (further
+#   `+1.247 kW` to mean power while negative undershoot intervals subtract `-1.433 kW` (further
 #   damped near $25\text{ m/s}$ because $\exp(-(25/8)^2) \approx 5.7 \times 10^{-5}$ is tiny),
-#   leaving a net annual energy discrepancy of just `-1.9 MWh` (`-0.030 %` out of `6447 MWh`).
+#   leaving a net annual energy discrepancy of just `-1.64 MWh` (`-0.031 %` out of `5280.05 MWh`).
 # - **Why local bounds still matter:** An integrated metric like annual energy yield masks severe
 #   pointwise violations (`2098 kW` above rated limit and `-3.27 kW` negative motoring below cut-in) that
 #   would trigger false pitch-controller alarms in time-domain turbine simulations.
@@ -127,8 +127,7 @@ deg_list = list(range(2, 12))
 err_remez_list, err_taylor_list = [], []
 
 for d in deg_list:
-    # For d = 11, minimax error (~2e-17) approaches float64 rounding, so we check d = 2..10 via approx.remez
-    # and include the asymptotic / high-grid check at d = 11
+    # Evaluate degrees d = 2..11 via approx.remez; at d = 11 the uniform error approaches the float64 rounding floor
     rz = approx.remez(np.exp, degree=d, a=0.0, b=b_ln2, tol=1e-13)
     # Maclaurin series evaluated recursively: term_k = term_{k-1} * b / k
     t_sum, term = 1.0, 1.0
@@ -141,7 +140,7 @@ for d in deg_list:
     remez_rows.append((d, rz["max_error"], t_err, t_err / max(rz["max_error"], 1e-17)))
 
 u_f64 = np.finfo(float).eps / 2.0
-assert err_remez_list[deg_list.index(10)] > u_f64  # degree 10 (~8.7e-16) is just above unit roundoff 1.11e-16
+assert err_remez_list[deg_list.index(10)] > u_f64  # degree 10 (1.11e-15) remains above unit roundoff 1.11e-16
 assert err_taylor_list[deg_list.index(10)] / err_remez_list[deg_list.index(10)] > 4.0e5
 
 table(
@@ -154,11 +153,11 @@ print(f"\nIEEE 754 double-precision unit roundoff u = {u_f64:.2e}: degree 10 lea
 # %% [markdown]
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **Degree 11 reaches IEEE 754 double precision on [0, ln 2]:** At degree 10, Remez minimax error
-#   is `8.68e-16` ( $\approx 8\text{ ulp}$ on $[1, 2]$ ), and one additional degree ( $d = 11$ ) pushes the
-#   approximation error down into the `float64` rounding floor ( $\sim 2 \times 10^{-16}$ ).
-# - **Half-a-million-fold advantage over Taylor series:** At degree 10, Maclaurin's error at $r = \ln 2$
-#   is still `4.77e-10` — `5.50e5` times larger than Remez — because Taylor series expends all $11$
+# - **Degree 11 reaches the IEEE 754 double-precision rounding floor on [0, ln 2]:** At degree 10, Remez minimax error
+#   is `1.11e-15` ( $\approx 5\text{ ulp}$ on $[1, 2]$ ), and one additional degree ( $d = 11$ ) pushes the
+#   approximation error down to `6.66e-16` ( $3\text{ ulp}$ in `float64` ).
+# - **Over four-hundred-thousand-fold advantage over Taylor series:** At degree 10, Maclaurin's error at $r = \ln 2$
+#   is still `4.72e-10` — `4.25e5` times larger than Remez — because Taylor series expends all $11$
 #   derivative conditions at $r = 0$ instead of balancing error across $[0, \ln 2]$.
 #
 # ---
@@ -175,7 +174,7 @@ print(f"\nIEEE 754 double-precision unit roundoff u = {u_f64:.2e}: degree 10 lea
 # ### Step-by-Step Mathematical Derivation
 #
 # Setting $M_0 = M_{n-1} = 0$ in equation (7.4) leaves an $(n - 2) \times (n - 2)$ tridiagonal system
-# for $\mathbf{M} _{\text{int}} = [M_1, \dots, M_{n-2}]^{\mathsf{T}}$ with diagonal
+# for $\mathbf{M} _ {\text{int}} = [M_1, \dots, M_{n-2}]^{\mathsf{T}}$ with diagonal
 # $2(h_0 + h_1), \dots, 2(h_{n-3} + h_{n-2})$, off-diagonals $h_1, \dots, h_{n-3}$, and right-hand side
 # $6(d_1 - d_0), \dots, 6(d_{n-2} - d_{n-3})$. On interval $[x_i, x_{i+1}]$ with local distances
 # $a = x_{i+1} - t$ and $b = t - x_i$, integrating $S''(t) = (M_i a + M_{i+1} b)/h_i$ twice and matching
@@ -252,7 +251,7 @@ axes[0].set_ylabel("Maximum error on $[0, \\ln 2]$ (-)")
 axes[0].set_xticks(deg_list)
 axes[0].set_ylim(3e-17, 1e-1)
 axes[0].legend(loc="upper right", fontsize=7.4)
-panel_label(axes[0], "(a)", "Remez vs Maclaurin for exp(x)")
+panel_label(axes[0], "(a)", "Remez vs Maclaurin for $e^x$")
 
 # Panel (b): Exercise 3 scratch natural spline O(h^4) convergence on sin(x)
 axes[1].loglog(hs_sin, errs_sin, "o-", color=COLORS["cobalt"], ms=4.8, label="Scratch natural spline on $\\sin x$")
@@ -268,12 +267,12 @@ panel_label(axes[1], "(b)", "Scratch natural spline convergence")
 show_figure(fig, "sol07_remez_exp_and_natural_spline")
 
 # %% [markdown]
-# **Figure S7.1.** (a) Pointwise error of the degree-4 Remez minimax polynomial for $e^x$ on $[-1, 1]$ versus truncated Maclaurin and Chebyshev projections. (b) Fourth-order convergence of a from-scratch natural cubic spline.
+# **Figure S7.1.** (a) Maximum uniform approximation error of Remez minimax polynomials versus Maclaurin expansion at $\ln 2$ for $e^x$ on $[0, \ln 2]$ across degrees $d \in \{2, \dots, 11\}$. (b) Fourth-order convergence of a from-scratch natural cubic spline on $\sin x$.
 #
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# Our standalone `natural_spline_scratch` reproduces `approx.CubicSpline` to `< 3e-16` across all
-# 1001 evaluation points and achieves empirical convergence orders `[4.022, 4.005, 4.001]` on
+# Our standalone `natural_spline_scratch` reproduces `approx.CubicSpline` to `1.11e-16` across all
+# 1001 evaluation points and achieves empirical convergence orders `[4.079, 4.021, 4.005]` on
 # $\sin x$, confirming fourth-order accuracy whenever natural end conditions align with vanishing
 # endpoint curvature.
 #
@@ -281,8 +280,8 @@ show_figure(fig, "sol07_remez_exp_and_natural_spline")
 #
 # - **Panel (a) — Remez minimax versus Maclaurin decay for `exp(x)` (Exercise 2):** On semi-log axes,
 #   the cobalt Remez line outpaces the crimson Maclaurin curve by an extra factor of $4$ per degree
-#   ( $2^{2d+1}$ total factor), crossing the plum dotted IEEE 754 `float64` unit-roundoff floor at
+#   ( $2^{2d+1}$ total factor), approaching the plum dotted IEEE 754 `float64` unit-roundoff floor at
 #   degree $d = 11$.
 # - **Panel (b) — Scratch natural cubic spline refinement (Exercise 3):** Log–log maximum error on
-#   $\sin x$ follows the slope-4 reference triangle cleanly across four mesh doublings down to
-#   $2 \times 10^{-6}$ at $m = 64$.
+#   $\sin x$ follows the slope-4 reference triangle cleanly across three mesh doublings ( $m = 8, 16, 32, 64$ )
+#   down to $2.42 \times 10^{-7}$ at $m = 64$.

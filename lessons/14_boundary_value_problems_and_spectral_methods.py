@@ -108,21 +108,22 @@ from engnumeric import bvp, ode, roots
 # For a nonlinear two-point BVP $y'' = f(x, y, y')$ with $y(a) = y_a$ and $y(b) = y_b$, two
 # distinct strategies apply:
 #
-# 1. **Finite-difference Newton iteration:** Discretising at interior nodes $i = 1, \dots, n - 1$
-#    produces $n - 1$ coupled nonlinear residual equations:
+# **1. Finite-difference Newton iteration.** Discretising at interior nodes $i = 1, \dots, n - 1$
+# produces $n - 1$ coupled nonlinear residual equations:
 #
-#    $$
-#    F_i(\mathbf{y}) = \frac{y_{i+1} - 2y_i + y_{i-1}}{h^2} - f\left(x_i, y_i, \frac{y_{i+1} - y_{i-1}}{2h}\right) = 0 \tag{14.5}
-#    $$
+# $$
+# F_i(\mathbf{y}) = \frac{y_{i+1} - 2y_i + y_{i-1}}{h^2} - f\left(x_i, y_i, \frac{y_{i+1} - y_{i-1}}{2h}\right) = 0 \tag{14.5}
+# $$
 #
-#    Because $F_i$ depends only on $(y_{i-1}, y_i, y_{i+1})$, the Newton Jacobian
-#    $J_{ij} = \partial F_i / \partial y_j$ is strictly tridiagonal with diagonal
-#    $-2/h^2 - \partial_y f$ and off-diagonals $1/h^2 \pm (\partial_{y'} f)/(2h)$. Each Newton
-#    correction $\mathbf{J}\Delta\mathbf{y} = -\mathbf{F}$ costs a single $O(n)$ Thomas solve and
-#    converges quadratically near an isolated solution branch.
-# 2. **Shooting method:** Convert the second-order ODE into the first-order IVP system
-#    $u_1' = u_2$, $u_2' = f(x, u_1, u_2)$ with known initial value $u_1(a) = y_a$ and guessed
-#    initial slope $u_2(a) = s$. Integrating across $[a, b]$ with adaptive Dormand-Prince 5(4)
+# Because $F_i$ depends only on $(y_{i-1}, y_i, y_{i+1})$, the Newton Jacobian
+# $J_{ij} = \partial F_i / \partial y_j$ is strictly tridiagonal with diagonal
+# $-2/h^2 - \partial_y f$ and off-diagonals $1/h^2 \pm (\partial_{y'} f)/(2h)$. Each Newton
+# correction $\mathbf{J}\Delta\mathbf{y} = -\mathbf{F}$ costs a single $O(n)$ Thomas solve and
+# converges quadratically near an isolated solution branch.
+#
+# **2. Shooting method.** Convert the second-order ODE into the first-order IVP system
+# $u_1' = u_2$, $u_2' = f(x, u_1, u_2)$ with known initial value $u_1(a) = y_a$ and guessed
+# initial slope $u_2(a) = s$. Integrating across $[a, b]$ with adaptive Dormand-Prince 5(4)
 #    defines the scalar terminal mismatch $\Phi(s) = u_1(b; s) - y_b$, whose root $\Phi(s^{\ast}) = 0$
 #    is found by secant iteration.
 #
@@ -167,7 +168,7 @@ from engnumeric import bvp, ode, roots
 #
 # ### Worked Arithmetic Example
 #
-# Let us solve the convective aluminium pin fin $\theta'' = m^2 \theta$ by hand on a coarse
+# Solve the convective aluminium pin fin $\theta'' = m^2 \theta$ by hand on a coarse
 # two-interval grid ( $n = 2$, $h = 0.05\text{ m}$ ) with $L = 0.10\text{ m}$, $D = 0.006\text{ m}$,
 # $k = 200\text{ W/(m K)}$, $h_c = 25\text{ W/(m}^2\text{ K)}$, and base excess temperature
 # $\theta_0 = 60\text{ K}$.
@@ -184,9 +185,9 @@ from engnumeric import bvp, ode, roots
 #    Substituting $\theta_3$ into $\theta_1 - \frac{53}{24}\theta_2 + \theta_3 = 0$ yields
 #    $2\theta_1 - \left(\frac{53}{24} + \frac{1}{80}\right)\theta_2 = 2\theta_1 - \frac{533}{240}\theta_2 = 0 \implies \theta_1 = \frac{533}{480}\theta_2 \approx 1.110417\theta_2$.
 # 4. **Back-substitution check:**
-#    $\left(\frac{53}{24}\cdot\frac{533}{480} - 1\right)\theta_2 = 1.452188\theta_2 = 60 \implies \theta_2 = 41.3170\text{ K}$
-#    and $\theta_1 = 45.8791\text{ K}$. Even with just $n = 2$ intervals, $\theta_2 = 41.32\text{ K}$
-#    lies within $0.17\text{ K}$ of the exact analytic tip excess temperature $41.1476\text{ K}$.
+#    $\left(\frac{53}{24}\cdot\frac{533}{480} - 1\right)\theta_2 = 1.452170\theta_2 = 60 \implies \theta_2 = 41.3175\text{ K}$
+#    and $\theta_1 = 45.8796\text{ K}$. Even with just $n = 2$ intervals, $\theta_2 = 41.32\text{ K}$
+#    lies within $0.24\text{ K}$ of the exact analytic convective-tip excess temperature $41.0754\text{ K}$.
 
 # %% [markdown]
 # ## 3. Inside the Algorithm: From-Scratch Derivation and Numerical Watch-Outs
@@ -377,8 +378,8 @@ print(
 #   maximum error occurs right at the convective tip (`Full-domain L_inf` slightly exceeds
 #   `Interior L_inf`), yet *both* columns divide by $4.00$ every time `n` doubles.
 # - **Flux post-processing contrast:** At $n = 80$ (`dx = 1.25 mm`), the two-point base flux misses
-#   $Q_{\text{exact}} = 2.2623\text{ W}$ by $1.10\times 10^{-2}\text{ W}$, whereas the three-point
-#   stencil reduces the flux error nearly $120$ fold to $9.35\times 10^{-5}\text{ W}$ with zero
+#   $Q_{\text{exact}} = 2.2579\text{ W}$ by $1.76\times 10^{-2}\text{ W}$, whereas the three-point
+#   stencil reduces the flux error $151$ fold to $1.17\times 10^{-4}\text{ W}$ with zero
 #   extra linear-solver work.
 
 # %%
@@ -422,7 +423,7 @@ show_figure(fig, "ch14_fin_convergence_and_radiating")
 #
 # 1. **Dual-branch thermal ignition** (Bratu BVP $y'' + \lambda e^y = 0$, $y(0) = y(1) = 0$ ):
 #    Starting `bvp.nonlinear_fd` from $y^{(0)} = 0$ converges to the cool stable branch, whereas
-#    seeding $y^{(0)}(x) = 6\sin(\pi x)$ selects the hot unstable branch; at $\lambda = 1.0$, we
+#    seeding $y^{(0)}(x) = A\sin(\pi x)$ (with $A \in \{4.5, 2.5, 1.4\}$ ) selects the hot unstable branch; at $\lambda = 1.0$, we
 #    cross-verify `bvp.shooting` against the tridiagonal Newton slope.
 # 2. **Sturm-Liouville vibration and variable-rigidity column buckling:**
 #    We verify `bvp.sturm_liouville` against exact string eigenvalues $(m\pi)^2$ and compute the
@@ -495,7 +496,7 @@ print(
 #   thermal-runaway extinction.
 # - **Structural efficiency of mid-span stiffening:** Adding $+31.8\text{ \%}$ average bending
 #   stiffness concentrated as $\sin(\pi x / L_c)$ raises $P_{\text{cr},1}$ by $+41.8\text{ \%}$
-#   (from $1.0966$ to $1.5546$ ) because curvature $y''(x)$ in the fundamental pinned buckling mode
+#   (from $1.0966$ to $1.5545$ ) because curvature $y''(x)$ in the fundamental pinned buckling mode
 #   peaks at mid-span and vanishes at the pinned supports.
 
 # %%
@@ -529,30 +530,30 @@ panel_label(axes[1], "(b)", "Exponential spectral vs algebraic FD")
 show_figure(fig, "ch14_bratu_eigen_spectral")
 
 # %% [markdown]
-# **Figure 14.2.** (a) Lower stable and upper unstable thermal-ignition branches of the nonlinear Bratu BVP up to the critical turning point $\lambda_c \approx 3.5138$. (b) Exponential Chebyshev spectral collocation convergence to machine precision at $N = 16$ versus algebraic finite differences.
+# **Figure 14.2.** (a) Lower stable and upper unstable thermal-ignition branches of the nonlinear Bratu BVP up to the critical turning point $\lambda_c \approx 3.5138$. (b) Exponential Chebyshev spectral collocation convergence to $1.93 \times 10^{-11}$ at $N = 16$ and machine precision at $N = 20$ versus algebraic finite differences.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 14.1 and 14.2
 #
-# - **Figure 1(a) — Independent Tier-1 grid-refinement benchmark:**
+# - **Figure 14.1(a) — Independent Tier-1 grid-refinement benchmark:**
 #   On log-log axes against $h = L / n$, both the full-domain and interior temperature error curves
 #   (cobalt circles and cerulean squares) parallel the $O(h^2)$ reference triangle. For the derived
 #   base heat flow $Q_b$, the two-point difference (crimson upward triangles) decays slowly along
 #   the $O(h)$ slope, whereas the three-point one-sided stencil (plum diamonds) restores full
 #   $O(h^2)$ convergence.
-# - **Figure 1(b) — Nonlinear radiative vs linear convective cooling fin:**
+# - **Figure 14.1(b) — Nonlinear radiative vs linear convective cooling fin:**
 #   With the base held at $600\text{ K}$ ( $326.85~^\circ\text{C}$ ), Stefan-Boltzmann $T^4$ radiation
 #   steepens the base temperature gradient sharply and cools the mid-span by nearly $7\text{ K}$
 #   relative to the dashed convection-only curve even when both profiles are pinned to the same tip
 #   temperature.
-# - **Figure 2(a) — Coexisting Bratu steady states:**
+# - **Figure 14.2(a) — Coexisting Bratu steady states:**
 #   Solid lines show the stable low-temperature conduction-dominated branch and dashed lines show
 #   the unstable high-temperature branch for $\lambda \in \{1.0, 2.5, 3.5\}$. Black circular markers
 #   from Dormand-Prince secant shooting at $\lambda = 1.0$ fall directly on the lower finite-difference
 #   Newton curve.
-# - **Figure 2(b) — Exponential versus algebraic BVP convergence:**
+# - **Figure 14.2(b) — Exponential versus algebraic BVP convergence:**
 #   On semilog axes (linear $N$, logarithmic error), Chebyshev spectral collocation drops along a
-#   straight downward line—characteristic of geometric $O(\rho^{-N})$ decay—reaching $10^{-11}$ at
-#   $N = 16$ and rounding-limited $10^{-14}$ by $N = 20$, whereas second-order finite differences
+#   straight downward line—characteristic of geometric $O(\rho^{-N})$ decay—reaching $1.93 \times 10^{-11}$ at
+#   $N = 16$ and rounding-limited $4.0 \times 10^{-15}$ by $N = 20$, whereas second-order finite differences
 #   curve almost flat at $O(N^{-2}) \approx 10^{-2}$.
 #
 # ## 5. Engineering Interpretation, Failure Modes, Summary, and Self-Check
@@ -593,7 +594,7 @@ show_figure(fig, "ch14_bratu_eigen_spectral")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: In Bratu's slab problem y″ + λ exp(y) = 0, why does starting Newton from y = 0 find one physical solution while starting from 6 sin(π x) finds a second solution?</strong></summary>
+# <summary><strong>Self-Check Question 2: In Bratu's slab problem y″ + λ exp(y) = 0, why does starting Newton from y = 0 find one physical solution while starting from A sin(π x) (A ≈ 1.4–4.5) finds a second solution?</strong></summary>
 #
 # Below the critical ignition threshold $\lambda_c \approx 3.5138$, the nonlinear reaction-diffusion
 # operator possesses two distinct fixed points separated by a basin boundary: a low-temperature

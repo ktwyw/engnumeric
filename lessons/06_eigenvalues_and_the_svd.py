@@ -37,7 +37,7 @@ from engnumeric import eigen, linalg as la
 #    to extract natural frequencies and mass-orthogonal sway modes of a multi-storey building.
 # 4. **Use the SVD for conditioning, optimal low-rank compression, and PCA:** Compute the thin SVD via
 #    one-sided Hestenes–Jacobi column orthogonalisation, verify the Eckart–Young theorem
-#    $\lVert \mathbf{A} - \mathbf{A} _k \rVert_2 = \sigma_{k+1}$, and separate latent physical signals
+#    $\lVert \mathbf{A} - \mathbf{A} _ k \rVert_2 = \sigma _ {k+1}$, and separate latent physical signals
 #    from sensor noise via PCA.
 #
 # ### Engineering Context
@@ -50,7 +50,7 @@ from engnumeric import eigen, linalg as la
 #   $\mathbf{u}(t) = \mathbf{v}\cos(\omega t)$ satisfy $\mathbf{K}\mathbf{v} = \omega^2\mathbf{M}\mathbf{v}$:
 #   the eigenvalues $\lambda_j = \omega_j^2$ determine whether fundamental sway frequencies
 #   $f_j = \omega_j / (2\pi)$ overlap energetic earthquake bands ( $0.5\text{ to }3\text{ Hz}$ ), while
-#   mode shapes $\mathbf{v}_j$ dictate inter-storey drift demands.
+#   mode shapes $\mathbf{v} _ j$ dictate inter-storey drift demands.
 # - **Field compression and multi-sensor monitoring:** Spatial simulation snapshots and sensor arrays
 #   generate rectangular matrices $\mathbf{X} \in \mathbb{R}^{m \times n}$ whose singular values rank
 #   coherent physical modes directly above incoherent measurement noise.
@@ -81,19 +81,19 @@ from engnumeric import eigen, linalg as la
 #
 # ### Hessenberg Reduction, Wilkinson-Shifted QR, and Cyclic Jacobi
 #
-# Computing all eigenvalues via the plain recurrence $\mathbf{A} _k = \mathbf{Q} _k\mathbf{R} _k$,
-# $\mathbf{A} _{k+1} = \mathbf{R} _k\mathbf{Q} _k = \mathbf{Q} _k^{\ast}\mathbf{A} _k\mathbf{Q} _k$
+# Computing all eigenvalues via the plain recurrence $\mathbf{A} _ k = \mathbf{Q} _ k\mathbf{R} _ k$,
+# $\mathbf{A} _ {k+1} = \mathbf{R} _ k\mathbf{Q} _ k = \mathbf{Q} _ k^{\ast}\mathbf{A} _ k\mathbf{Q} _ k$
 # preserves spectra by unitary similarity but would cost $\mathcal{O}(n^3)$ per step and converge
 # slowly when $\lvert \lambda_{i+1} / \lambda_i \rvert \approx 1$. Practical QR eigensolvers combine
 # three enhancements:
 #
 # 1. **Pre-reduction to upper Hessenberg form:** $n - 2$ Householder reflections compute
-#    $\mathbf{H} = \mathbf{Q} _0^{\ast}\mathbf{A}\mathbf{Q} _0$ with $h_{ij} = 0$ for $i > j + 1$ in
+#    $\mathbf{H} = \mathbf{Q} _ 0^{\ast}\mathbf{A}\mathbf{Q} _ 0$ with $h _ {ij} = 0$ for $i > j + 1$ in
 #    $\frac{10}{3}n^3$ flops once; each subsequent Givens QR sweep on $\mathbf{H}$ preserves
 #    Hessenberg structure in $\mathcal{O}(n^2)$ flops.
 # 2. **Wilkinson shift:** Shifting by $\mu_k$, the eigenvalue of the trailing $2 \times 2$ block
-#    $\begin{bmatrix} h_{m-1,m-1} & h_{m-1,m} \\ h_{m,m-1} & h_{m,m} \end{bmatrix}$ closer to $h_{m,m}$,
-#    drives the subdiagonal entry $h_{m,m-1} \to 0$ quadratically (cubically for symmetric tridiagonal
+#    $[h _ {m-1,m-1},\ h _ {m-1,m};\ h _ {m,m-1},\ h _ {m,m}]$ closer to $h _ {m,m}$,
+#    drives the subdiagonal entry $h _ {m,m-1} \to 0$ quadratically (cubically for symmetric tridiagonal
 #    matrices):
 #
 # $$
@@ -104,8 +104,8 @@ from engnumeric import eigen, linalg as la
 #    $h_{m,m}$ is accepted as an eigenvalue and active size drops from $m$ to $m - 1$.
 #
 # For real symmetric $\mathbf{S} = \mathbf{S}^{\mathsf{T}}$, **cyclic Jacobi** applies plane rotations
-# $\mathbf{J}(p, q, \theta)$ chosen so $(\mathbf{J}^{\mathsf{T}}\mathbf{S}\mathbf{J}) _{pq} = 0$,
-# reducing $\operatorname{off}(\mathbf{S}) ^2 = \sum_{i \neq j} s_{ij}^2$ strictly at every rotation
+# $\mathbf{J}(p, q, \theta)$ chosen so $(\mathbf{J}^{\mathsf{T}}\mathbf{S}\mathbf{J}) _ {pq} = 0$,
+# reducing $\operatorname{off}(\mathbf{S}) ^2 = \sum _ {i \neq j} s _ {ij}^2$ strictly at every rotation
 # and quadratically per full sweep while accumulating orthonormal eigenvectors directly.
 #
 # ### The Singular Value Decomposition, Eckart–Young Theorem, and PCA
@@ -121,7 +121,7 @@ from engnumeric import eigen, linalg as la
 # where $\mathbf{U}^{\mathsf{T}}\mathbf{U} = \mathbf{I}$ and $\mathbf{V}^{\mathsf{T}}\mathbf{V} = \mathbf{I}$.
 # Equation (6.3) yields the $2$ norm condition number $\kappa_2(\mathbf{A}) = \sigma_1 / \sigma_{\min}$
 # and the **Eckart–Young–Mirsky theorem**: the truncated sum
-# $\mathbf{A} _k = \sum_{j=1}^{k} \sigma_j \mathbf{u} _j \mathbf{v} _j^{\mathsf{T}}$ is the best rank $k$
+# $\mathbf{A} _ k = \sum _ {j=1}^{k} \sigma_j \mathbf{u} _ j \mathbf{v} _ j^{\mathsf{T}}$ is the best rank $k$
 # approximation to $\mathbf{A}$ in both $2$ and Frobenius norms:
 #
 # $$
@@ -136,16 +136,16 @@ from engnumeric import eigen, linalg as la
 #
 # | Symbol | Meaning | Units / Domain |
 # | :--- | :--- | :--- |
-# | $\lambda_j, \mathbf{v} _j$ | Eigenvalue and associated eigenvector of $\mathbf{A}$ or $(\mathbf{K}, \mathbf{M})$ | Matrix units; $\omega_j^2$ in $\text{rad}^2/\text{s}^2$ for vibration |
+# | $\lambda_j, \mathbf{v} _ j$ | Eigenvalue and associated eigenvector of $\mathbf{A}$ or $(\mathbf{K}, \mathbf{M})$ | Matrix units; $\omega_j^2$ in $\text{rad}^2/\text{s}^2$ for vibration |
 # | $\mu_k, \sigma$ | Rayleigh quotient estimate and spectral shift | Same units as $\lambda$ |
 # | $\mathbf{H}$ | Upper Hessenberg matrix ( $h_{ij} = 0$ for $i > j + 1$ ) | Unitarily similar to $\mathbf{A}$ |
-# | $\sigma_j, \mathbf{u} _j, \mathbf{v} _j$ | Singular values and left/right singular vectors of $\mathbf{A}$ | $\sigma_1 \ge \dots \ge 0$; orthonormal columns |
+# | $\sigma_j, \mathbf{u} _ j, \mathbf{v} _ j$ | Singular values and left/right singular vectors of $\mathbf{A}$ | $\sigma_1 \ge \dots \ge 0$; orthonormal columns |
 # | $\mathbf{M}, \mathbf{K}, f_j$ | Floor mass matrix, storey stiffness matrix, and natural frequency $\omega_j / (2\pi)$ | $\text{kg}, \text{ N/m}, \text{ Hz}$ |
 #
 # ### Worked Arithmetic Example
 #
 # Compute by hand the Wilkinson shift and one Rayleigh-quotient error contraction on the symmetric
-# $2 \times 2$ trailing block $\mathbf{B} = \begin{bmatrix} 3 & 0.1 \\ 0.1 & 2 \end{bmatrix}$:
+# $2 \times 2$ trailing block $\mathbf{B} = [3,\ 0.1;\ 0.1,\ 2]$:
 #
 # 1. **Exact eigenvalues and Wilkinson shift:**
 #    Trace $\operatorname{tr}(\mathbf{B}) = 5$, determinant $\det(\mathbf{B}) = 6 - 0.01 = 5.99$,
@@ -164,8 +164,9 @@ from engnumeric import eigen, linalg as la
 # %% [markdown]
 # ## 3. Inside the Algorithm: From-Scratch Derivation and Numerical Watch-Outs
 #
-# Below we implement one Wilkinson-shifted Givens QR sweep on an upper Hessenberg matrix alongside
-# symmetric Rayleigh-quotient iteration in pure NumPy, verifying both against `eigen`.
+# Below we implement Wilkinson's $2 \times 2$ shift selection and one $\mathcal{O}(n^2)$ Givens QR
+# similarity sweep on an upper Hessenberg matrix in pure NumPy, verifying step-for-step agreement
+# with `eigen`.
 
 # %%
 def scratch_wilkinson_shift(B2: np.ndarray) -> float:
@@ -234,7 +235,7 @@ print(
 # > - **Near-singular shifted matrices at RQI convergence:** As $\mu_k \to \lambda_J$,
 # >   $\mathbf{A} - \mu_k\mathbf{I}$ becomes conditioned like $\lvert \mu_k - \lambda_J \rvert^{-1}$;
 # >   backward-stable Gaussian elimination ensures the rounding error points almost purely along the
-# >   desired eigenvector $\mathbf{v}_J$, so normalising $\mathbf{y}^{(k+1)}$ remains completely accurate.
+# >   desired eigenvector $\mathbf{v} _ J$, so normalising $\mathbf{y}^{(k+1)}$ remains completely accurate.
 #
 # ## 4. Library Workflow and Publication Visuals
 #
@@ -306,11 +307,11 @@ print(
 # %% [markdown]
 # #### How to Read the Four-Storey Shear Building Modal Table
 #
-# - **`Freq f_j (Hz)` and `Period T_j (s)`:** Fundamental sway occurs at `2.502 Hz` (period `0.400 s`),
+# - **`Freq f_j (Hz)` and `Period T_j (s)`:** Fundamental sway occurs at `2.496 Hz` (period `0.401 s`),
 #   sitting directly inside the `1–3 Hz` acceleration amplification plateau of stiff-soil earthquake
-#   response spectra; higher modes rise to `6.273 Hz`, `9.338 Hz`, and `12.423 Hz`.
-# - **Sign changes across `Floor 1 .. Roof`:** Mode 1 displaces every floor in phase (`+0.335` to
-#   `+1.000` at the lighter roof); Mode 2 exhibits one nodal zero-crossing between Floor 2 and Floor 3;
+#   response spectra; higher modes rise to `6.266 Hz`, `9.342 Hz`, and `12.422 Hz`.
+# - **Sign changes across `Floor 1 .. Roof`:** Mode 1 displaces every floor in phase (`+0.298` to
+#   `+1.000` at the lighter roof); Mode 2 exhibits one nodal zero-crossing between Floor 3 and Floor 4 (Roof);
 #   Mode 3 exhibits two sign reversals; and Mode 4 alternates sign at every storey — the classical
 #   Sturm oscillation property of symmetric tridiagonal spring–mass chains.
 
@@ -328,7 +329,7 @@ axes[0].semilogy(range(len(err_rqi)), err_rqi, "o-", color=COLORS["crimson"], ms
 axes[0].set_xlabel("Iteration index $k$ (-)")
 axes[0].set_ylabel("Eigenvalue error $|\\mu_k - \\lambda|$ (-)")
 axes[0].set_xlim(0, 32)
-axes[0].set_ylim(3e-17, 150.0)
+axes[0].set_ylim(3e-17, 300.0)
 axes[0].legend(loc="upper right", fontsize=7.4)
 panel_label(axes[0], "(a)", "Linear vs cubic vector iteration")
 
@@ -360,7 +361,7 @@ show_figure(fig, "ch06_eigen_convergence_and_building_modes")
 # Finally we apply `eigen.svd` to two rectangular benchmarks: (1) a smooth but non-separable
 # $60 \times 80$ two-dimensional physical field
 # $F(x, y) = \bigl[1 + 10((x - 0.5)^2 + (y - 0.4)^2)\bigr]^{-1} + \exp\bigl[-((x - 0.3)^2 + (y - 0.7)^2 + 1.4(x - 0.3)(y - 0.7))/0.02\bigr]$,
-# verifying Eckart–Young equality $\lVert \mathbf{F} - \mathbf{F} _k \rVert_2 = \sigma_{k+1}$ across
+# verifying Eckart–Young equality $\lVert \mathbf{F} - \mathbf{F} _ k \rVert_2 = \sigma_{k+1}$ across
 # truncation ranks $k$; and (2) a 500-sample, 6-channel sensor array driven by two underlying harmonic
 # oscillations ( $\sin t$ and $0.4\cos 3t$ ) corrupted by Gaussian noise ( $\sigma = 0.05$ ), extracting
 # variance ratios via `eigen.pca`.
@@ -448,27 +449,27 @@ panel_label(axes[1], "(b)", "Six-sensor PCA variance separation")
 show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 
 # %% [markdown]
-# **Figure 6.2.** (a) Singular-value spectrum and exact Eckart–Young Frobenius tail error for low-rank field reconstructions. (b) Principal-component variance separation across a correlated six-sensor structural array.
+# **Figure 6.2.** (a) Singular-value spectrum and exact Eckart–Young spectral 2-norm truncation error $\lVert \mathbf{F} - \mathbf{F} _ k \rVert_2 = \sigma _ {k+1}$ for low-rank field reconstructions. (b) Principal-component variance separation across a correlated six-sensor structural array.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 6.1 and 6.2
 #
-# - **Figure 1(a) — Single-vector eigenvalue iteration rates:** Symmetric power iteration (grey solid)
+# - **Figure 6.1(a) — Single-vector eigenvalue iteration rates:** Symmetric power iteration (grey solid)
 #   descends linearly on semi-log axes at $(9/10)^2 = 0.81$ per step. Fixing a shift $\sigma = 2.9$
 #   near $\lambda = 3$ (cobalt squares) accelerates linear decay to $(0.1/0.9)^2 \approx 0.0123$ per
-#   step (7 steps to $10^{-14}$ ), while updating $\sigma_k = \mu_k$ in Rayleigh-quotient iteration
-#   (crimson circles) curves downward cubically (`10^-2 -> 10^-6 -> 10^-16` in 4 steps).
-# - **Figure 1(b) — Four-storey shear building sway modes:** Each curve connects the fixed ground node
+#   step (9 steps to $10^{-14}$ ), while updating $\sigma_k = \mu_k$ in Rayleigh-quotient iteration
+#   (crimson circles) curves downward cubically (`5.9e-2 -> 2.4e-4 -> 1.5e-11 -> 1.3e-15` in 4 steps).
+# - **Figure 6.1(b) — Four-storey shear building sway modes:** Each curve connects the fixed ground node
 #   ( $u_0 = 0$ ) to the four mass-orthogonal floor displacements normalised to unit peak amplitude,
 #   showing fundamental in-phase drift at $2.50\text{ Hz}$ and higher-mode nodal reversals up to
 #   $12.42\text{ Hz}$.
-# - **Figure 2(a) — Eckart–Young low-rank compression:** The solid cobalt curve plots the decaying
-#   singular values $\sigma_1, \dots, \sigma_{25}$ of the $60 \times 80$ field $\mathbf{F}$; every
-#   measured $2$ norm truncation error $\lVert \mathbf{F} - \mathbf{F} _k \rVert_2$ (crimson circles
-#   plotted at index $j = k + 1$ ) lands directly on $\sigma_{k+1}$, delivering $1.6 \times 10^{-6}$
+# - **Figure 6.2(a) — Eckart–Young low-rank compression:** The solid cobalt curve plots the decaying
+#   singular values $\sigma_1, \dots, \sigma _ {25}$ of the $60 \times 80$ field $\mathbf{F}$; every
+#   measured $2$ norm truncation error $\lVert \mathbf{F} - \mathbf{F} _ k \rVert_2$ (crimson circles
+#   plotted at index $j = k + 1$ ) lands directly on $\sigma _ {k+1}$, delivering $1.6 \times 10^{-6}$
 #   accuracy at rank $16$ using $47\text{ \%}$ of the original array floats.
-# - **Figure 2(b) — Six-sensor PCA scree and cumulative variance:** PCs 1 and 2 (cobalt bars) capture
-#   $93.8\text{ \%}$ and $5.9\text{ \%}$ ( $99.7\text{ \%}$ cumulative, crimson dashed curve), cleanly
-#   isolating the two physical harmonic drivers from the four $\approx 0.08\text{ \%}$ noise-floor
+# - **Figure 6.2(b) — Six-sensor PCA scree and cumulative variance:** PCs 1 and 2 (cobalt bars) capture
+#   $93.8\text{ \%}$ and $6.0\text{ \%}$ ( $99.8\text{ \%}$ cumulative, crimson dashed curve), cleanly
+#   isolating the two physical harmonic drivers from the four $\approx 0.05\text{--}0.06\text{ \%}$ noise-floor
 #   components (grey bars).
 #
 # ## 5. Engineering Interpretation, Failure Modes, Summary, and Self-Check
@@ -478,9 +479,9 @@ show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 # | Failure Mode | Physical / Algorithmic Cause | Numerical Consequence | Preventive Action / Diagnostic Check |
 # | :--- | :--- | :--- | :--- |
 # | **Unshifted QR stagnation on equal-modulus pairs** | Real matrix has complex-conjugate pair $\lambda = r e^{\pm i\theta}$ or $\pm\lambda$ | Unshifted real QR never splits equal-modulus eigenvalues into $1 \times 1$ blocks | Use Wilkinson shifts in complex arithmetic (`eigen.qr_algorithm`) or Francis double-shift real Schur form |
-# | **RQI jumping to the wrong mode** | Starting vector $\mathbf{x}_0$ is far from target mode, so initial $\mu_0$ lands near a different $\lambda_m$ | Cubic attraction locks rapidly onto $\lambda_m$ instead of desired $\lambda_J$ | Run 2–3 fixed-shift inverse iterations at target $\sigma$ before switching on dynamic Rayleigh shifts |
+# | **RQI jumping to the wrong mode** | Starting vector $\mathbf{x} _ 0$ is far from target mode, so initial $\mu_0$ lands near a different $\lambda_m$ | Cubic attraction locks rapidly onto $\lambda_m$ instead of desired $\lambda_J$ | Run 2–3 fixed-shift inverse iterations at target $\sigma$ before switching on dynamic Rayleigh shifts |
 # | **Normal-matrix PCA (`X.T @ X`) loss of small singular modes** | Computing `eig(X.T @ X)` instead of `svd(X - mu)` | Condition number squares ( $\kappa^2$ ), corrupting minor variance components below $\sqrt{u}\sigma_1$ | Always compute PCA directly from the thin SVD of the mean-centred data matrix (`eigen.pca`) |
-# | **Forgetting mass-matrix rescaling on mode shapes** | Plotting eigenvectors $\mathbf{w}$ of $\mathbf{M}^{-1/2}\mathbf{K}\mathbf{M}^{-1/2}$ directly as physical displacements | Mode amplitudes at light roof floors are underestimated by $\sqrt{m_i}$ | Transform back via $\mathbf{v} = \mathbf{M}^{-1/2}\mathbf{w}$ (or $\mathbf{L}_M^{-\mathsf{T}}\mathbf{w}$ for general Cholesky $\mathbf{M} = \mathbf{L} _M\mathbf{L} _M^{\mathsf{T}}$ ) |
+# | **Forgetting mass-matrix rescaling on mode shapes** | Plotting eigenvectors $\mathbf{w}$ of $\mathbf{M}^{-1/2}\mathbf{K}\mathbf{M}^{-1/2}$ directly as physical displacements | Mode amplitudes at light roof floors are underestimated by $\sqrt{m_i}$ | Transform back via $\mathbf{v} = \mathbf{M}^{-1/2}\mathbf{w}$ (or $\mathbf{L} _ M^{-\mathsf{T}}\mathbf{w}$ for general Cholesky $\mathbf{M} = \mathbf{L} _ M\mathbf{L} _ M^{\mathsf{T}}$ ) |
 #
 # ### Key Takeaways
 #
@@ -509,12 +510,12 @@ show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 
 # %% [markdown]
 # <details>
-# <summary><strong>Self-Check Question 2: Suppose a 100 × 100 matrix A has singular values σₖ = 2⁻ᵏ for k = 0, 1, …, 99. What is its 2-norm condition number, and what rank k is required for a 2-norm low-rank approximation error below 10⁻⁶?</strong></summary>
+# <summary><strong>Self-Check Question 2: Suppose a 100 × 100 matrix A has singular values σⱼ = 2⁻⁽ʲ⁻¹⁾ for j = 1, 2, …, 100. What is its 2-norm condition number, and what rank k is required for a 2-norm low-rank approximation error below 10⁻⁶?</strong></summary>
 #
 # Here $\sigma_1 = 2^0 = 1$ and $\sigma_{100} = 2^{-99} \approx 1.58 \times 10^{-30}$, so
 # $\kappa_2(\mathbf{A}) = \sigma_1 / \sigma_{100} = 2^{99} \approx 6.34 \times 10^{29}$ (numerically
 # rank-deficient in double precision). By the Eckart–Young theorem, the rank $k$ approximation error
-# in the $2$ norm equals the $(k + 1)$th singular value, which here is $2^{-k}$. Solving
+# in the $2$ norm equals the $(k + 1)\text{-th}$ singular value $\sigma _ {k+1} = 2^{-k}$. Solving
 # $2^{-k} < 10^{-6}$ gives $k > 6 / \log_{10} 2 \approx 19.93$, so rank $k = 20$ suffices
 # ( $2^{-20} \approx 9.54 \times 10^{-7}$ ).
 # </details>
@@ -523,13 +524,13 @@ show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 # <details>
 # <summary><strong>Self-Check Question 3: When solving the structural vibration problem K v = ω² M v with non-uniform floor masses M = diag(m₁, …, mₙ), are the physical mode shapes vᵢ orthogonal in the standard Euclidean dot product vᵢᵀ vⱼ?</strong></summary>
 #
-# No. The eigenvectors $\mathbf{w}_i$ of the symmetrised matrix $\mathbf{M}^{-1/2}\mathbf{K}\mathbf{M}^{-1/2}$
-# satisfy standard Euclidean orthonormality $\mathbf{w} _i^{\mathsf{T}}\mathbf{w} _j = \delta_{ij}$.
-# Since physical displacements are $\mathbf{v} _i = \mathbf{M}^{-1/2}\mathbf{w} _i$, substituting
-# $\mathbf{w} _i = \mathbf{M}^{1/2}\mathbf{v} _i$ yields **mass orthonormality**
-# $\mathbf{v} _i^{\mathsf{T}}\mathbf{M}\mathbf{v} _j = \delta_{ij}$ and stiffness orthogonality
-# $\mathbf{v} _i^{\mathsf{T}}\mathbf{K}\mathbf{v} _j = \omega_i^2 \delta_{ij}$, whereas
-# $\mathbf{v} _i^{\mathsf{T}}\mathbf{v} _j \neq 0$ whenever floor masses differ.
+# No. The eigenvectors $\mathbf{w} _ i$ of the symmetrised matrix $\mathbf{M}^{-1/2}\mathbf{K}\mathbf{M}^{-1/2}$
+# satisfy standard Euclidean orthonormality $\mathbf{w} _ i^{\mathsf{T}}\mathbf{w} _ j = \delta_{ij}$.
+# Since physical displacements are $\mathbf{v} _ i = \mathbf{M}^{-1/2}\mathbf{w} _ i$, substituting
+# $\mathbf{w} _ i = \mathbf{M}^{1/2}\mathbf{v} _ i$ yields **mass orthonormality**
+# $\mathbf{v} _ i^{\mathsf{T}}\mathbf{M}\mathbf{v} _ j = \delta_{ij}$ and stiffness orthogonality
+# $\mathbf{v} _ i^{\mathsf{T}}\mathbf{K}\mathbf{v} _ j = \omega_i^2 \delta_{ij}$, whereas
+# $\mathbf{v} _ i^{\mathsf{T}}\mathbf{v} _ j \neq 0$ whenever floor masses differ.
 # </details>
 #
 # ## 6. Exercises and References
@@ -540,7 +541,7 @@ show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 # 1. **[Verify] Tuned mass damper frequency splitting on the four-storey shear building:**
 #    Attach a rooftop tuned mass damper (5th degree of freedom connected to Floor 4) with mass
 #    $m_d = 0.05 m_4 = 7.5 \times 10^3\text{ kg}$ and spring stiffness $k_d = m_d (2\pi f_1)^2$ tuned
-#    to the bare building's first natural frequency $f_1 \approx 2.502\text{ Hz}$. Assemble the
+#    to the bare building's first natural frequency $f_1 \approx 2.496\text{ Hz}$. Assemble the
 #    $5 \times 5$ mass and stiffness matrices, compute all five natural frequencies and mode shapes via
 #    `eigen.jacobi_eigen`, verify quantitatively that $f_1$ splits into a pair of frequencies
 #    straddling $f_1$ ( $f_{\text{low}} < f_1 < f_{\text{high}}$ ) while higher modes shift by less than
@@ -548,7 +549,7 @@ show_figure(fig, "ch06_svd_eckart_young_and_sensor_pca")
 # 2. **[Diagnose] SVD signal-versus-noise threshold and optimal rank truncation on a noisy 2D field:**
 #    Add zero-mean Gaussian noise of standard deviation $\sigma_{\text{noise}} = 0.01$ (`R(1).normal`)
 #    to the chapter's $60 \times 80$ smooth field $\mathbf{F}$. Compute the singular values of
-#    $\mathbf{F}_{\text{noisy}}$ via `eigen.svd`, use the random-matrix spectral-norm threshold
+#    $\mathbf{F} _ {\text{noisy}}$ via `eigen.svd`, use the random-matrix spectral-norm threshold
 #    $\tau = \sigma_{\text{noise}}(\sqrt{60} + \sqrt{80})$ to select the signal rank $k^{\ast}$, and
 #    verify that `eigen.low_rank(F_noisy, k_star)` reduces the root-mean-square error against the
 #    noiseless field $\mathbf{F}$ by more than $50\text{ \%}$ compared with the raw noisy data.

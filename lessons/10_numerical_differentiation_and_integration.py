@@ -89,7 +89,7 @@ from engnumeric import differentiation as dif, quadrature as q
 # equation (10.2) gives $h_{\text{opt}} \approx 1.5 \times 10^{-8}$ for a forward difference
 # ( $p = 1$, losing half the significand ), $h_{\text{opt}} \approx 6.1 \times 10^{-6}$ for a
 # 3-point central difference ( $p = 2$, $\sim 11$ accurate digits ), and
-# $h_{\text{opt}} \approx 1.2 \times 10^{-3}$ for a 5-point central difference ( $p = 4$, $\sim 13$
+# $h_{\text{opt}} \approx 7.4 \times 10^{-4}$ for a 5-point central difference ( $p = 4$, $\sim 13$
 # digits ).
 #
 # ### Complex-Step and Forward / Reverse Automatic Differentiation
@@ -113,7 +113,7 @@ from engnumeric import differentiation as dif, quadrature as q
 # forward mode computes one column of the Jacobian per pass ( $d$ passes for a gradient when $k = 1$ ).
 # In **reverse mode**, a forward pass records a directed acyclic computational graph of elementary
 # operations and local partials $\partial v_\ell / \partial v_j$, after which a single backward
-# topological sweep accumulates adjoints $\bar{v} _j = \partial y / \partial v_j$:
+# topological sweep accumulates adjoints $\bar{v} _ j = \partial y / \partial v_j$:
 #
 # $$
 # \bar{v}_y = 1, \qquad \bar{v}_j = \sum_{\ell \in \operatorname{children}(j)} \bar{v}_\ell \frac{\partial v_\ell}{\partial v_j} \tag{10.4}
@@ -166,23 +166,23 @@ from engnumeric import differentiation as dif, quadrature as q
 # | Symbol | Meaning | Units / Domain |
 # | :--- | :--- | :--- |
 # | $h, p, m$ | Finite-difference step size, truncation accuracy order, and derivative order | Step units; integers $p, m \ge 1$ |
-# | $\varepsilon_{\text{mach}}, h_{\text{opt}}$ | IEEE 754 unit roundoff ( $\approx 2.22 \times 10^{-16}$ ) and error-minimising step | Dimensionless; step units |
-# | $a + b\epsilon, \bar{v}_j$ | Forward-mode dual number ( $\epsilon^2 = 0$ ) and reverse-mode adjoint sensitivity | Primal / derivative units |
+# | $\varepsilon_{\text{mach}}, h_{\text{opt}}$ | IEEE 754 machine epsilon ( $\approx 2.22 \times 10^{-16}$ ) and error-minimising step | Dimensionless; step units |
+# | $a + b\epsilon, \bar{v} _ j$ | Forward-mode dual number ( $\epsilon^2 = 0$ ) and reverse-mode adjoint sensitivity | Primal / derivative units |
 # | $\mathbf{J}, \mu_0$ | Golub-Welsch symmetric tridiagonal Jacobi matrix and zeroth weight moment | $\mathbb{R}^{n \times n}$; $\int \omega(x) dx$ |
 # | $\psi(t), \psi'(t)$ | Double-exponential `tanh-sinh` coordinate map and Jacobian weight | $t \in \mathbb{R} \to (-1, 1)$ |
 # | $R, U_{\max}, Q$ | Pipe inner radius, centreline velocity, and volumetric flow rate | $\text{m}$; $\text{m s}^{-1}$; $\text{m}^3\text{ s}^{-1}$ |
 #
 # ### Worked Arithmetic Example
 #
-# Let us verify two analytical benchmarks by hand before calling code:
+# Verify two analytical benchmarks by hand before calling code:
 #
 # 1. **Two-point Golub-Welsch Gauss-Legendre rule** ( $n = 2$ on $[-1, 1]$ ):
 #    For Legendre polynomials ( $\omega(x) = 1$, $\mu_0 = \int_{-1}^{1} 1 dx = 2$ ), the monic
 #    recurrence coefficients are $\alpha_k = 0$ and $\beta_k = k^2 / (4k^2 - 1)$, giving
 #    $\beta_1 = 1 / 3$. Equation (10.5) forms the $2 \times 2$ Jacobi matrix
-#    $\mathbf{J} = \begin{bmatrix} 0 & 1/\sqrt{3} \\ 1/\sqrt{3} & 0 \end{bmatrix}$, whose
-#    eigenvalues are $x_{1,2} = \mp 1 / \sqrt{3} \approx \mp 0.5773502692$ with unit eigenvectors
-#    $\mathbf{v}_{1,2} = \frac{1}{\sqrt{2}}[1, \mp 1]^{\mathsf{T}}$. The weights are
+#    $\mathbf{J} = [0,\ 1/\sqrt{3};\ 1/\sqrt{3},\ 0]$, whose
+#    eigenvalues are $x _ {1,2} = \mp 1 / \sqrt{3} \approx \mp 0.5773502692$ with unit eigenvectors
+#    $\mathbf{v} _ {1,2} = \frac{1}{\sqrt{2}}[1, \mp 1]^{\mathsf{T}}$. The weights are
 #    $w_{1,2} = \mu_0 v_{0, j}^2 = 2 \cdot (1 / 2) = 1$. Testing degree $2n - 1 = 3$ monomials gives
 #    $w_1 x_1^2 + w_2 x_2^2 = (-1/\sqrt{3})^2 + (1/\sqrt{3})^2 = 2 / 3 = \int_{-1}^{1} x^2 dx$
 #    and $w_1 x_1^3 + w_2 x_2^3 = 0 = \int_{-1}^{1} x^3 dx$ identically.
@@ -370,9 +370,9 @@ print(
 # #### How to Read the Smooth Quadrature Table
 #
 # - **Algebraic versus spectral convergence:** Doubling $n$ from $16$ to $32$ divides the composite
-#   trapezoid error by $2^2 = 4$ ( $1.32 \times 10^{-3} \to 3.30 \times 10^{-4}$ ) and Simpson's
-#   error by $2^4 = 16$ ( $2.13 \times 10^{-6} \to 1.33 \times 10^{-7}$ ). By contrast,
-#   `Gauss-Legendre` reaches $4.44 \times 10^{-16}$ (full IEEE 754 precision) with only $n = 8$
+#   trapezoid error by $2^2 = 4$ ( $4.67 \times 10^{-3} \to 1.17 \times 10^{-3}$ ) and Simpson's
+#   error by $2^4 = 16$ ( $3.95 \times 10^{-6} \to 2.46 \times 10^{-7}$ ). By contrast,
+#   `Gauss-Legendre` reaches $6.66 \times 10^{-16}$ (full IEEE 754 precision) with only $n = 8$
 #   function evaluations because $e^x \cos x$ is entire and its degree $15$ polynomial approximation
 #   error is already below unit roundoff.
 
@@ -424,7 +424,7 @@ show_figure(fig, "ch10_diff_vcurve_and_adaptive_gk")
 # (10.7) ), comparing composite Simpson, Gauss-Legendre, and double-exponential `q.tanh_sinh`. We
 # also integrate the eight-dimensional separable benchmark
 # $f_{\text{prod}}(\mathbf{x}) = \prod_{j=1}^{8} [1 + \frac{1}{2}(x_j - \frac{1}{2})]$ (exact integral
-# $1$ over $[0, 1]^8$ ) across sample budgets $N = 2^6, 2^7, \dots, 2^{16}$, comparing plain Monte
+# $1$ over $[0, 1]^8$ ) across sample budgets $N = 2^7, 2^8, \dots, 2^{16}$, comparing plain Monte
 # Carlo against Halton quasi-Monte Carlo.
 
 # %%
@@ -487,7 +487,7 @@ axes[0].loglog(
     lw=1.75,
     label="Double-exp tanh-sinh",
 )
-slope_triangle(axes[0], 16.0, 5.5e-2, -8.0 / 7.0, width_decades=0.45, label="slope $-8/7$", above=True, color=COLORS["crimson"])
+slope_triangle(axes[0], 16.0, 1.1e-1, -8.0 / 7.0, width_decades=0.45, label="slope $-8/7$", above=True, color=COLORS["crimson"])
 axes[0].set_xlim(5.0, 260.0)
 axes[0].set_ylim(3e-17, 1.2)
 axes[0].set_xlabel("Function evaluations $N_{\\mathrm{eval}}$ (-)")
@@ -513,27 +513,27 @@ show_figure(fig, "ch10_pipe_flow_and_qmc")
 # %% [markdown]
 # **Figure 10.2.** (a) Double-exponential tanh–sinh convergence on a wall-singular turbulent pipe-velocity profile where fixed polynomial rules stall. (b) Multidimensional error scaling of eight-dimensional Halton quasi-Monte Carlo versus $\mathcal{O}(N^{-1/2})$ pseudo-random Monte Carlo.
 #
-# ### How to Read Figures 1 and 2
+# ### How to Read Figures 10.1 and 10.2
 #
-# - **Figure 1(a) — Truncation-versus-roundoff V-curves (Tier 1 analytical derivative benchmark):**
+# - **Figure 10.1(a) — Truncation-versus-roundoff V-curves (Tier 1 analytical derivative benchmark):**
 #   Moving right to left (shrinking $h$ ), the forward, 3-point central, and 5-point central error
 #   curves descend at slopes $+1$, $+2$, and $+4$ respectively until hitting their theoretical
 #   dotted vertical optima $h_{\text{opt}} = \varepsilon_{\text{mach}}^{1/(p+1)}$, after which all
 #   three climb upward along the shared $h^{-1}$ cancellation slope. The dashed cerulean complex-step
 #   curve descends at slope $+2$ and then stays flat on the $10^{-16}$ machine-epsilon floor all the
 #   way to $h = 10^{-15}$ (and beyond) because equation (10.3) performs zero subtraction.
-# - **Figure 1(b) — Globally adaptive Gauss-Kronrod mesh (Tier 1 verified against SciPy QUADPACK):**
+# - **Figure 10.1(b) — Globally adaptive Gauss-Kronrod mesh (Tier 1 verified against SciPy QUADPACK):**
 #   Each cobalt dot plots the final width $\Delta x_i$ of an accepted subinterval against its
-#   midpoint. The heap refinement leaves coarse intervals of width $\Delta x \approx 0.125$ in the
-#   flat wings while bisecting down to $\Delta x \approx 4 \times 10^{-4}$ directly atop the sharp
+#   midpoint. The heap refinement leaves coarse intervals of width $\Delta x \approx 0.0625$ in the
+#   flat wings while bisecting down to $\Delta x \approx 3.9 \times 10^{-3}$ directly atop the sharp
 #   Lorentzian spikes at $x = 0.3$ and $x = 0.8$.
-# - **Figure 2(a) — Turbulent 1/7 power-law pipe flow (Tier 1 closed-form beta integral):**
+# - **Figure 10.2(a) — Turbulent 1/7 power-law pipe flow (Tier 1 closed-form beta integral):**
 #   Because $(1 - r / R)^{1/7}$ has an unbounded first derivative at $r = R$, composite Simpson loses
 #   its fourth-order convergence and crawls along the shallow $-8/7$ slope, while 40-point
-#   Gauss-Legendre reaches only $7.4 \times 10^{-6}$. The `tanh-sinh` coordinate map clusters
+#   Gauss-Legendre reaches only $3.53 \times 10^{-5}$. The `tanh-sinh` coordinate map clusters
 #   quadrature points exponentially near $r = R$ with doubly exponentially decaying weights,
-#   reaching $10^{-15}$ relative accuracy in roughly $140$ evaluations.
-# - **Figure 2(b) — Eight-dimensional hypercube quadrature (Tier 1 exact unit-mean product):**
+#   reaching $< 10^{-14}$ relative accuracy in $145$ evaluations.
+# - **Figure 10.2(b) — Eight-dimensional hypercube quadrature (Tier 1 exact unit-mean product):**
 #   Plain Monte Carlo tracks the predicted $N^{-1/2}$ standard-error line (requiring $100\times$ more
 #   samples for each extra decimal digit). After an initial transient at small $N$ caused by prime bases
 #   $17$ and $19$, Halton QMC transitions to nearly $N^{-1}$ decay and beats Monte Carlo by almost an
@@ -575,7 +575,7 @@ show_figure(fig, "ch10_pipe_flow_and_qmc")
 # for a first derivative ( $m = 1$ ), but the fourth-order formula's truncation error $C_4 h^4$
 # shrinks much faster than $C_1 h$ as $h$ decreases from $1$. Consequently, $C_4 h^4$ intersects the
 # $\varepsilon_{\text{mach}} / h$ rounding wall much earlier — at
-# $h_{\text{opt}} \sim \varepsilon_{\text{mach}}^{1/5} \approx 1.2 \times 10^{-3}$ rather than
+# $h_{\text{opt}} \sim \varepsilon_{\text{mach}}^{1/5} \approx 7.4 \times 10^{-4}$ rather than
 # $\varepsilon_{\text{mach}}^{1/2} \approx 1.5 \times 10^{-8}$ — where the rounding floor
 # $\varepsilon_{\text{mach}} / h_{\text{opt}}$ is five orders of magnitude smaller.
 # </details>
@@ -618,17 +618,17 @@ show_figure(fig, "ch10_pipe_flow_and_qmc")
 #    $E = 200\text{ GPa}$, Chapter 04) and solve $\mathbf{K}(\mathbf{A})\mathbf{u} = \mathbf{F}$ once
 #    using `fem.truss` to evaluate structural compliance $C(\mathbf{A}) = \mathbf{F}^{\mathsf{T}}\mathbf{u}$.
 #    Derive and evaluate the exact discrete adjoint gradient
-#    $\partial C / \partial A_k = -\mathbf{u}^{\mathsf{T}}(\partial \mathbf{K} / \partial A_k)\mathbf{u} = -(E / L_k)(\mathbf{t} _k^{\mathsf{T}}\mathbf{u} _k)^2$
+#    $\partial C / \partial A_k = -\mathbf{u}^{\mathsf{T}}(\partial \mathbf{K} / \partial A_k)\mathbf{u} = -(E / L_k)(\mathbf{t} _ k^{\mathsf{T}}\mathbf{u} _ k)^2$
 #    across all $21$ member cross-sectional areas from that *single* forward displacement vector,
-#    verify relative agreement $< 10^{-8}$ against $21$ central-difference truss solves, and identify
+#    verify relative agreement $< 10^{-8}$ against $42$ central-difference truss solves, and identify
 #    the three members where adding steel reduces compliance most strongly.
 # 3. **[Extend] Standalone recursive adaptive Simpson integrator versus double-exponential tanh-sinh:**
 #    Implement a standalone recursive function `adaptive_simpson_counted(f, a, b, tol)` with Lyness's
 #    Richardson error test $\lvert S_{\text{left}} + S_{\text{right}} - S_{\text{whole}} \rvert \le 15 \text{ tol}$
-#    and fifth-order correction $(S_{\text{left}} + S_{\text{right}} - S_{\text{whole}}) / 15$, reusing
+#    and degree-5 exact Richardson correction $(S_{\text{left}} + S_{\text{right}} - S_{\text{whole}}) / 15$, reusing
 #    endpoint and midpoint values so each bisection costs only $2$ new function evaluations. Count
 #    total evaluations on the turbulent $1/7$ power-law pipe-flow integral across
-#    $\text{tol} \in \{10^{-6}, 10^{-9}, 10^{-12}\}$ and compare its evaluation growth against
+#    $\text{tol} \in \{10^{-6}, 10^{-8}, 10^{-10}\}$ and compare its evaluation growth against
 #    `quadrature.tanh_sinh`.
 #
 # ### References

@@ -24,7 +24,7 @@ from engnumeric import ode, optimize as opt
 # ### Step-by-Step Mathematical Derivation
 #
 # Under planar gravity $g = 9.81\text{ m s}^{-2}$ and specific quadratic drag force
-# $-\mathbf{f} _{\text{drag}} / m = -k_{\text{drag}}\sqrt{\dot{x}^2 + \dot{y}^2}[\dot{x}, \dot{y}]^{\mathsf{T}}$,
+# $-\mathbf{f} _ {\text{drag}} / m = -k_{\text{drag}}\sqrt{\dot{x}^2 + \dot{y}^2}[\dot{x}, \dot{y}]^{\mathsf{T}}$,
 # horizontal range is defined implicitly by the landing root $y(t_{\text{hit}}; \alpha) = 0$
 # ( $t_{\text{hit}} > 0$ ):
 #
@@ -92,8 +92,8 @@ table(
 # %% [markdown]
 # ### Walkthrough of Printed Results and Engineering Interpretation
 #
-# - **Smoothness unlocks 11-to-14-evaluation Brent convergence:** At every drag level, Brent's
-#   parabolic-golden minimiser locates $\alpha^{\ast}$ to $10^{-6}$ degrees in just $11\text{--}14$
+# - **Smoothness unlocks 9-to-21-iteration Brent convergence:** At every drag level, Brent's
+#   parabolic-golden minimiser locates $\alpha^{\ast}$ to $10^{-6}$ degrees in $9\text{--}21$
 #   trajectory integrations because Hermite dense-output root-finding renders $R(\alpha)$ smooth down
 #   to machine precision.
 # - **Physical angle depression** ( $45.00^\circ \to 31.71^\circ$ ): At heavy drag
@@ -107,7 +107,7 @@ table(
 #
 # ### Problem Goal and Engineering Strategy
 #
-# Symplectic integrators are rightly celebrated for long-time Hamiltonian conservation — yet what
+# Symplectic integrators are widely used for long-time Hamiltonian conservation — yet what
 # happens when a fixed-step Störmer-Verlet integrator is applied to an extreme-eccentricity comet-like
 # orbit ( $e = 0.99$, periapsis $r_{\min} = 0.01$, apoapsis $r_{\max} = 1.99$ ) with the *same* total
 # force-evaluation budget as adaptive `ode.dopri45` over $10$ orbital periods ( $t \in [0, 20\pi]$ )?
@@ -125,10 +125,10 @@ table(
 # Stability and shadow-Hamiltonian convergence of fixed-step Störmer-Verlet require $h \lesssim 0.2 \tau_{\text{peri}} \approx 1.4 \times 10^{-4}$,
 # which over $10$ periods ( $20\pi \approx 62.83\text{ rad}$ ) would demand $> 450{,}000$ uniform steps.
 # By contrast, adaptive `dopri45` takes steps below $10^{-4}$ *only* during the brief periapsis
-# passages and large $\sim 0.3$ steps across the outer ellipse, finishing all $10$ revolutions in
-# fewer than $8{,}000$ evaluations. Giving fixed-step Störmer-Verlet that same budget forces a
-# uniform step $h = 20\pi / N_{\text{eval}} \approx 9 \times 10^{-3} \gg \tau_{\text{peri}}$ —
-# twelve times larger than the entire periapsis turnaround time — causing a catastrophic impulsive
+# passages and larger steps across the outer ellipse, finishing all $10$ revolutions in
+# $9{,}224$ evaluations. Giving fixed-step Störmer-Verlet that same budget forces a
+# uniform step $h = 20\pi / N_{\text{eval}} = 6.81 \times 10^{-3} \gg \tau_{\text{peri}}$ —
+# nearly ten times larger than the entire periapsis turnaround time — causing a catastrophic impulsive
 # slingshot error on the very first periapsis passage.
 
 # %%
@@ -192,7 +192,7 @@ axes[1].set_ylim(-0.65, 0.65)
 axes[1].set_xlabel("Orbital coordinate $x$ (-)")
 axes[1].set_ylabel("Orbital coordinate $y$ (-)")
 axes[1].legend(loc="lower left", fontsize=7.0)
-panel_label(axes[1], "(b)", "e = 0.99 orbit: adaptivity vs Verlet")
+panel_label(axes[1], "(b)", "$e = 0.99$ orbit: adaptivity vs Verlet")
 
 show_figure(fig, "sol12_drag_optimum_and_eccentric_kepler")
 
@@ -203,18 +203,18 @@ show_figure(fig, "sol12_drag_optimum_and_eccentric_kepler")
 #
 # - **Symplecticity does not replace step resolution:** Backward error analysis guarantees a shadow
 #   Hamiltonian only when the power series in $h / \tau_{\text{local}}$ converges. Because uniform
-#   $h = 8.4 \times 10^{-3}$ exceeds $\tau_{\text{peri}} = 7.1 \times 10^{-4}$ by more than an order
+#   $h = 6.81 \times 10^{-3}$ exceeds $\tau_{\text{peri}} = 7.09 \times 10^{-4}$ by nearly an order
 #   of magnitude, fixed-step Störmer-Verlet leaps straight into the $1 / r^2$ singularity near the
-#   origin and receives an unphysical $+200$ kinetic-energy kick, ejecting the body along a straight
-#   hyperbolic ray (`||q - q0|| > 1000`), whereas adaptive `dopri45` shrinks down to
-#   $h_{\min} = 2.8 \times 10^{-5}$ during periapsis and keeps all $10$ ellipses closed.
+#   origin and receives an unphysical $+673$ kinetic-energy kick, ejecting the body along a straight
+#   hyperbolic ray (`||q - q0|| > 2000`), whereas adaptive `dopri45` shrinks down to
+#   $h_{\min} = 1.35 \times 10^{-7}$ during periapsis and keeps all $10$ ellipses closed.
 #
 # ### How to Read the Verification Figure
 #
 # - **Panel (a) — Exercise 1 dual-axis ballistic design chart:** Solid cobalt circles track the steady
-#   decline of optimal launch angle $\alpha^{\ast}$ from $45.0^\circ$ down to $31.8^\circ$ as air
+#   decline of optimal launch angle $\alpha^{\ast}$ from $45.0^\circ$ down to $31.7^\circ$ as air
 #   drag rises, while dashed crimson squares track the steeper convex drop in achievable horizontal
-#   range $R^{\ast}$ from $254.8\text{ m}$ down to $50.4\text{ m}$.
+#   range $R^{\ast}$ from $254.8\text{ m}$ down to $36.3\text{ m}$.
 # - **Panel (b) — Exercise 2 orbital phase plane** ( $e = 0.99$ ): The thin cobalt ellipse traces all ten
 #   superimposed revolutions of `dopri45` whipping tightly around the black focus cross at $(0, 0)$,
 #   whereas the dashed crimson fixed-step Störmer-Verlet trajectory overshoots periapsis on pass 1
@@ -233,11 +233,11 @@ show_figure(fig, "sol12_drag_optimum_and_eccentric_kepler")
 #
 # ### Step-by-Step Mathematical Derivation
 #
-# Given $\mathbf{k} _1 = \mathbf{f}(t_n, \mathbf{y} _n)$ and $\mathbf{k} _2 = \mathbf{f}(t_n + h, \mathbf{y} _n + h\mathbf{k} _1)$,
-# forward Euler $\mathbf{y} _1 = \mathbf{y} _n + h\mathbf{k} _1$ has local error $\mathcal{O}(h^2)$,
-# while Heun's trapezoid $\mathbf{y} _2 = \mathbf{y} _n + \frac{h}{2}(\mathbf{k} _1 + \mathbf{k} _2)$ has
+# Given $\mathbf{k} _ 1 = \mathbf{f}(t_n, \mathbf{y} _ n)$ and $\mathbf{k} _ 2 = \mathbf{f}(t_n + h, \mathbf{y} _ n + h\mathbf{k} _ 1)$,
+# forward Euler $\mathbf{y} _ 1 = \mathbf{y} _ n + h\mathbf{k} _ 1$ has local error $\mathcal{O}(h^2)$,
+# while Heun's trapezoid $\mathbf{y} _ 2 = \mathbf{y} _ n + \frac{h}{2}(\mathbf{k} _ 1 + \mathbf{k} _ 2)$ has
 # local error $\mathcal{O}(h^3)$. Their difference
-# $\mathbf{y} _2 - \mathbf{y} _1 = \frac{h}{2}(\mathbf{k} _2 - \mathbf{k} _1) = \mathcal{O}(h^2)$
+# $\mathbf{y} _ 2 - \mathbf{y} _ 1 = \frac{h}{2}(\mathbf{k} _ 2 - \mathbf{k} _ 1) = \mathcal{O}(h^2)$
 # estimates the embedded first-order local error, so tightening $\text{tol}$ by a factor of $100$
 # must shrink $h$ by $100^{1/2} = 10$ (requiring $10\times$ more steps, compared with only
 # $100^{1/5} \approx 2.51\times$ more steps for a fifth-order pair).
@@ -296,7 +296,7 @@ table(
 #
 # - **Why high-order embedded pairs dominate nonstiff libraries:** Both `heun_euler_adaptive` and
 #   `dopri45` adapt step sizes across the orbit, yet tightening tolerance from $10^{-4}$ to $10^{-6}$
-#   multiplies `Heun-Euler 2(1)` evaluations ten-fold (`1 278` $\to$ `12 770` evaluations, still
-#   leaving a $1.26 \times 10^{-2}$ closure error), whereas `Dormand-Prince 5(4)` reaches $1.07 \times 10^{-3}$
-#   closure error in just `590` evaluations — over $21\times$ fewer function calls for $12\times$
+#   multiplies `Heun-Euler 2(1)` evaluations ten-fold (`1 220` $\to$ `12 716` evaluations, still
+#   leaving a $1.28 \times 10^{-2}$ closure error), whereas `Dormand-Prince 5(4)` reaches $1.07 \times 10^{-3}$
+#   closure error in just `596` evaluations — over $21\times$ fewer function calls for $12\times$
 #   better global accuracy.
