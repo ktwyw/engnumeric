@@ -74,12 +74,12 @@ flowchart TD
 ## Four Guided Self-Study Pathways
 
 ```{note}
-**First encounter with numerical methods?** `engnumeric` is written at an upper-undergraduate and first-year graduate level. If you prefer a gentler second-year entry point — one method per short lesson, plain `for` loops first, pocket-calculator walkthroughs, and side-by-side `SciPy` calls — start with the companion prequel [**Numerical Methods 101 in Python (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/).
+**Prefer a single-method, plain-loop starting point?** Before diving into full matrix factorizations, adaptive stiff integrators, and spectral or finite-element solvers here, see [**Numerical Methods 101 in Python (`numerical-methods-101`)**](https://ktwyw.github.io/numerical-methods-101/) — 15 focused lessons teaching one method per notebook with explicit `for`/`while` loops and side-by-side `SciPy` calls.
 ```
 
-Only first-year calculus, introductory matrix algebra, and basic Python syntax are assumed. Every chapter builds its core algorithm from scratch in 15 to 40 lines of transparent NumPy before calling `engnumeric`.
+Only single-variable calculus, introductory matrix algebra, and basic Python syntax are assumed. Every chapter builds its core algorithm from scratch in 15 to 40 lines of transparent NumPy before calling `engnumeric`.
 
-1. **Pathway A — Undergraduate Engineering Numerical Methods Core (~14 hours)**:
+1. **Pathway A — Core Numerical Methods (~14 hours)**:
    Read [Ch 00 (Vectorized NumPy)](../notebooks/00_python_for_numerical_computing.ipynb), [Ch 01 (IEEE 754 & Conditioning)](../notebooks/01_floating_point_and_error_analysis.ipynb), [Ch 02 (Scalar Roots)](../notebooks/02_roots_of_equations.ipynb), [Ch 04 (Direct Linear Solvers)](../notebooks/04_linear_systems_direct_methods.ipynb), [Ch 07 (Interpolation & Splines)](../notebooks/07_interpolation_and_approximation.ipynb), [Ch 08 (Least Squares)](../notebooks/08_least_squares_and_data_fitting.ipynb), [Ch 10 (Differentiation & Quadrature)](../notebooks/10_numerical_differentiation_and_integration.ipynb), [Ch 12 (Initial-Value ODEs)](../notebooks/12_initial_value_problems.ipynb), and [Ch 14 (Boundary-Value Problems)](../notebooks/14_boundary_value_problems_and_spectral_methods.ipynb).
 2. **Pathway B — Computational Mechanics, Transport Phenomena & PDEs (~15 hours)**:
    Start with [Ch 04 (LU/Cholesky/Thomas)](../notebooks/04_linear_systems_direct_methods.ipynb) and [Ch 05 (Preconditioned CG, GMRES & Multigrid)](../notebooks/05_iterative_methods_and_multigrid.ipynb), then study [Ch 13 (Stiff ODEs & Stability)](../notebooks/13_stiffness_and_stability.ipynb), [Ch 14 (Spectral & Sturm–Liouville BVPs)](../notebooks/14_boundary_value_problems_and_spectral_methods.ipynb), [Ch 15 (Parabolic & Hyperbolic PDEs)](../notebooks/15_parabolic_and_hyperbolic_pdes.ipynb), [Ch 16 (Elliptic PDEs & Finite Elements)](../notebooks/16_elliptic_pdes_and_finite_elements.ipynb), and culminate in [Ch 17 (Capstone: Cooling-Fin Design)](../notebooks/17_project_designing_a_cooling_fin.ipynb).

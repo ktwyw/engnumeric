@@ -31,7 +31,7 @@ Engineering computation turns physical conservation laws, constitutive equations
 
 > **Status:** version `1.2.0`. All 18 chapters and 18 worked-solution notebooks are complete, executed, and checked against 400 automated verification tests.
 
-> **New to numerical methods?** Start with the gentler second-year prequel [**`numerical-methods-101`**](https://github.com/ktwyw/numerical-methods-101) ([interactive book](https://ktwyw.github.io/numerical-methods-101/)): 15 short single-method lessons built with plain `for` loops, pocket-calculator tables, and side-by-side `SciPy` calls before stepping up to `engnumeric`.
+> **Looking for a single-method, plain-loop introduction first?** Start with [**`numerical-methods-101`**](https://github.com/ktwyw/numerical-methods-101) ([interactive book](https://ktwyw.github.io/numerical-methods-101/)): 15 focused lessons teaching one method per notebook with explicit `for`/`while` loops and side-by-side `SciPy` calls before moving to the matrix factorizations, stiff integrators, and spectral/FEM solvers in `engnumeric`.
 
 ## Why this book?
 
